@@ -39,6 +39,20 @@ public class GuardSightTests
     }
 
     [Test]
+    public void TheHeadCanBeAboveTheConeWhileTheChestIsInIt()
+    {
+        // A light low and close: the head is above the cone, and the chest, lower down, is inside it.
+        // This is why the guard looks for every part of the body and not only for the head.
+        const float lowLightAngle = 30f;
+        Vector3 down = Quaternion.Euler(lowLightAngle, 0f, 0f) * Vector3.forward;
+        Vector3 toHead = new Vector3(0f, 0.3f, 1f);
+        Vector3 toChest = new Vector3(0f, -0.4f, 1f);
+
+        Assert.IsFalse(GuardSight.InCone(down, toHead, Range, SpotAngle));
+        Assert.IsTrue(GuardSight.InCone(down, toChest, Range, SpotAngle));
+    }
+
+    [Test]
     public void SeenRightInFrontFillsInTheNearTime()
     {
         float exposure = GuardSight.NextExposure(0f, true, 0f, SecondsNear, SecondsFar, SecondsToForget, SecondsNear / 2f);

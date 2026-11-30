@@ -1,15 +1,20 @@
 using UnityEngine;
 
 /// <summary>
-/// The guard's eyes. He sees the hero when the hero is close enough, inside the cone of the flashlight,
-/// and no wall is between them. The rule of the game is "light is being seen", so the cone is the same as the flashlight's light.
+/// The guard's eyes. He sees the hero when any part of the hero's body (head, chest or knees) is close enough,
+/// inside the cone of the flashlight, and no wall is between them. The rule of the game is "light is being seen",
+/// so the cone is the same as the flashlight's light, and the guard sees only as far as the light is still bright.
 /// He doesn't catch at once: while he sees the hero the "exposure" fills up, faster when the hero is close,
 /// and it empties when the hero gets out of the light. A full exposure catches the hero: it raises PlayerCaught.
 /// </summary>
 public class GuardVision : MonoBehaviour
 {
-    [Tooltip("The hero's head (the camera). The guard looks for it")]
+    [Tooltip("The hero's head (the camera). The guard looks for it, and for the parts of the body below it")]
     [SerializeField] private Transform target;
+
+    [Tooltip("The parts of the body the guard looks for, in meters below the head: the head itself, the chest and the knees. "
+        + "The hero is seen when any of them is in the light")]
+    [SerializeField] private float[] bodyPartsBelowHead = { 0f, 0.35f, 1.05f };
 
     [Tooltip("The flashlight. The eyes take their range and their angle from it, so what is lit is what is seen")]
     [SerializeField] private Light flashlight;
@@ -17,17 +22,21 @@ public class GuardVision : MonoBehaviour
     [Tooltip("The layers that hide the hero: walls and the door")]
     [SerializeField] private LayerMask walls;
 
+    [Tooltip("The part of the flashlight's reach the guard sees in, from 0 to 1. The far end of a light is too dim to see anyone in")]
+    [Range(0f, 1f)]
+    [SerializeField] private float sightPartOfRange = 0.7f;
+
     [SerializeField] private GameEvent playerCaught;
     [SerializeField] private GameEvent heroAwake;
 
     [Tooltip("Seconds in the light, at the far end of the flashlight, until the guard is sure he sees the hero")]
-    [SerializeField] private float secondsToNoticeFar = 1.1f;
+    [SerializeField] private float secondsToNoticeFar = 0.5f;
 
     [Tooltip("The same, right in front of the guard. Between the two the time changes with the distance")]
-    [SerializeField] private float secondsToNoticeNear = 0.2f;
+    [SerializeField] private float secondsToNoticeNear = 0.1f;
 
     [Tooltip("Seconds out of the light until the guard stops looking for what he thought he saw")]
-    [SerializeField] private float secondsToForget = 1.5f;
+    [SerializeField] private float secondsToForget = 0.7f;
 
     [Tooltip("Seconds after a catch in which the guard sees nothing, so the hero is taken to his cell and is not caught twice")]
     [SerializeField] private float secondsBlindAfterCatch = 3f;
@@ -62,9 +71,8 @@ public class GuardVision : MonoBehaviour
             secondsLeftBlind -= Time.deltaTime;
             return;
         }
-        bool seen = heroIsAwake && CanSee(target.position);
-        // The part of the flashlight's reach the hero is at: 0 next to the guard, 1 at the far end.
-        float farPart = Vector3.Distance(flashlight.transform.position, target.position) / flashlight.range;
+        // Until the hero is awake nothing is seen, and farPart only counts while he is seen.
+        bool seen = ClosestSeenPart(out float farPart) && heroIsAwake;
         Exposure = GuardSight.NextExposure(Exposure, seen, farPart, secondsToNoticeNear, secondsToNoticeFar, secondsToForget, Time.deltaTime);
 
         if (Exposure >= 1f)
@@ -75,10 +83,30 @@ public class GuardVision : MonoBehaviour
         }
     }
 
-    private bool CanSee(Vector3 position)
+    /// <summary>
+    /// True when the guard sees any part of the hero's body. farPart says where the closest seen part is,
+    /// from 0 (next to the guard) to 1 (the far end of his sight): the closer it is, the faster he is sure.
+    /// </summary>
+    private bool ClosestSeenPart(out float farPart)
+    {
+        float sightRange = flashlight.range * sightPartOfRange;
+        float closest = float.MaxValue;
+        foreach (float belowHead in bodyPartsBelowHead)
+        {
+            Vector3 part = target.position + Vector3.down * belowHead;
+            if (CanSee(part, sightRange))
+            {
+                closest = Mathf.Min(closest, Vector3.Distance(flashlight.transform.position, part));
+            }
+        }
+        farPart = closest / sightRange;
+        return closest < float.MaxValue;
+    }
+
+    private bool CanSee(Vector3 position, float sightRange)
     {
         Vector3 eyes = flashlight.transform.position;
-        if (!GuardSight.InCone(flashlight.transform.forward, position - eyes, flashlight.range, flashlight.spotAngle))
+        if (!GuardSight.InCone(flashlight.transform.forward, position - eyes, sightRange, flashlight.spotAngle))
         {
             return false;
         }

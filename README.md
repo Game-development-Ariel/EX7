@@ -8,6 +8,7 @@
 * חלק ב של המטלה (רמה אחת בדו-ממד עם Tilemap) נמצא במאגר נפרד: [Game-development-Ariel/tilemap](https://github.com/Game-development-Ariel/tilemap)
 * מסמך העיצוב של המשחק, מהמטלה הקודמת: [dramatic-elements.md](https://github.com/Game-development-Ariel/ex5/blob/main/dramatic-elements.md)
 * הרכיבים הרשמיים (מטלה 4), עם חוויית השחקן והגבולות: [docs/formal-elements.md](docs/formal-elements.md)
+* דוח השימוש בבינה מלאכותית: [AI_REPORT.md](AI_REPORT.md)
 
 ## מצב העבודה
 

@@ -1,0 +1,146 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+/// <summary>
+/// The window that opens with Escape: the game stops, and the player can change the quick settings,
+/// restart the stage, or leave to the main menu. Escape again (or Resume) closes it.
+/// In a browser the first Escape only frees the mouse and never reaches the game, so the window also opens
+/// whenever the mouse stops being caught.
+/// </summary>
+public class PauseMenu : MonoBehaviour
+{
+    [SerializeField] private GameSettings settings;
+
+    [Tooltip("The window itself. It is hidden while the game runs")]
+    [SerializeField] private GameObject window;
+
+    [Tooltip("The main menu. While it is showing there is nothing to pause")]
+    [SerializeField] private GameObject mainMenu;
+
+    [Header("Buttons")]
+    [SerializeField] private Button resumeButton;
+    [SerializeField] private Button restartButton;
+    [SerializeField] private Button mainMenuButton;
+
+    [Header("Quick settings")]
+    [SerializeField] private Slider volumeSlider;
+    [SerializeField] private Slider mouseSpeedSlider;
+    [SerializeField] private Slider brightnessSlider;
+
+    [Tooltip("Opens and closes the window. Escape and P by default")]
+    [SerializeField] private InputAction pauseAction = new InputAction(type: InputActionType.Button);
+
+    private bool isOpen;
+    private bool mouseWasCaught;
+
+    private void Awake()
+    {
+        if (pauseAction.bindings.Count == 0)
+        {
+            pauseAction.AddBinding("<Keyboard>/escape");
+            pauseAction.AddBinding("<Keyboard>/p");
+            pauseAction.AddBinding("<Gamepad>/select");
+        }
+        window.SetActive(false);
+    }
+
+    private void OnEnable()
+    {
+        pauseAction.Enable();
+        resumeButton.onClick.AddListener(Close);
+        restartButton.onClick.AddListener(RestartStage);
+        mainMenuButton.onClick.AddListener(LeaveToMainMenu);
+        volumeSlider.onValueChanged.AddListener(settings.SetVolume);
+        mouseSpeedSlider.onValueChanged.AddListener(settings.SetMouseSpeed);
+        brightnessSlider.onValueChanged.AddListener(settings.SetBrightness);
+    }
+
+    private void OnDisable()
+    {
+        pauseAction.Disable();
+        resumeButton.onClick.RemoveListener(Close);
+        restartButton.onClick.RemoveListener(RestartStage);
+        mainMenuButton.onClick.RemoveListener(LeaveToMainMenu);
+        volumeSlider.onValueChanged.RemoveListener(settings.SetVolume);
+        mouseSpeedSlider.onValueChanged.RemoveListener(settings.SetMouseSpeed);
+        brightnessSlider.onValueChanged.RemoveListener(settings.SetBrightness);
+    }
+
+    private void Start()
+    {
+        // The sliders start at what the player chose last time.
+        volumeSlider.SetValueWithoutNotify(settings.Volume);
+        mouseSpeedSlider.SetValueWithoutNotify(settings.MouseSpeed);
+        brightnessSlider.SetValueWithoutNotify(settings.Brightness);
+    }
+
+    private void Update()
+    {
+        bool mouseIsCaught = Cursor.lockState == CursorLockMode.Locked;
+        bool mouseJustFreed = mouseWasCaught && !mouseIsCaught;
+        mouseWasCaught = mouseIsCaught;
+
+        if (mainMenu.activeInHierarchy)
+        {
+            return;
+        }
+        if (isOpen && pauseAction.WasPressedThisFrame())
+        {
+            Close();
+        }
+        else if (!isOpen && (pauseAction.WasPressedThisFrame() || mouseJustFreed))
+        {
+            Open();
+        }
+    }
+
+    private void Open()
+    {
+        isOpen = true;
+        window.SetActive(true);
+        // With a time scale of 0 nothing that uses Time.deltaTime moves: the guard, the film, the hero.
+        Time.timeScale = 0f;
+        AudioListener.pause = true;
+        Cursor.lockState = CursorLockMode.None;
+        EventSystem.current.SetSelectedGameObject(resumeButton.gameObject);
+    }
+
+    private void Close()
+    {
+        isOpen = false;
+        window.SetActive(false);
+        StartTimeAgain();
+        // The click or key that closed the window is a user action, so the browser lets the game catch the mouse again.
+        Cursor.lockState = CursorLockMode.Locked;
+        // A browser may refuse to catch the mouse right now (then the next click catches it). The window must not take
+        // that as "the mouse was just freed" and open again, so the mouse counts as free until it is really seen caught.
+        mouseWasCaught = false;
+    }
+
+    private void RestartStage()
+    {
+        SessionStart.GoStraightToStage = true;
+        Reload();
+    }
+
+    private void LeaveToMainMenu()
+    {
+        SessionStart.GoStraightToStage = false;
+        Reload();
+    }
+
+    private void Reload()
+    {
+        StartTimeAgain();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    private static void StartTimeAgain()
+    {
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+    }
+}

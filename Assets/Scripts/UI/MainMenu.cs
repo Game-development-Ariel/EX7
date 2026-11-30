@@ -46,6 +46,13 @@ public class MainMenu : MonoBehaviour
         // After "play again" the mouse is still caught by the game from the last round, and a menu needs a free mouse.
         Cursor.lockState = CursorLockMode.None;
         ShowFirstPage();
+
+        // "Restart" in the pause window asked to start right in the stage: the menu steps aside at once.
+        if (SessionStart.GoStraightToStage)
+        {
+            gameObject.SetActive(false);
+            gameStarted.Raise();
+        }
     }
 
     private void ShowFirstPage()

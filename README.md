@@ -57,6 +57,7 @@
 * **עכבר:** מבט. הלחיצה הראשונה תופסת את העכבר, ו-Esc משחרר אותו.
 * **WASD או חצים:** הליכה.
 * **E:** פתיחת הדלת.
+* **Esc או P:** חלון עצירה, עם הגדרות מהירות (עוצמת קול, מהירות עכבר, בהירות), Restart ו-Main menu.
 * **Enter או רווח:** דילוג על הפתיחה, מהפעם השנייה. Enter גם מתחיל מחדש אחרי סוף השלב.
 
 ## המחלקות
@@ -66,6 +67,8 @@
 | מחלקה | מה היא עושה |
 |---|---|
 | [MainMenu](Assets/Scripts/UI/MainMenu.cs), [ImageFlicker](Assets/Scripts/UI/ImageFlicker.cs) | התפריט הראשי: שני דפים, דעיכה ביציאה, והרמת GameStarted. ImageFlicker הוא האור שמהבהב מאחורי הכותרת |
+| [PauseMenu](Assets/Scripts/UI/PauseMenu.cs) | החלון שנפתח ב-Esc: עוצר את הזמן ואת הצליל, ומציע הגדרות מהירות, Restart (ישר לשלב, בלי התפריט והסרט) ו-Main menu. בדפדפן ה-Esc הראשון רק משחרר את העכבר, ולכן החלון נפתח גם כשהעכבר משתחרר |
+| [GameSettings](Assets/Scripts/Game/GameSettings.cs), [SessionStart](Assets/Scripts/Game/SessionStart.cs) | ההגדרות של השחקן: נשמרות ב-PlayerPrefs ומופעלות על הצליל, על העכבר ועל חשיפת התמונה. SessionStart הוא הפתק "להתחיל ישר בשלב" ששורד טעינה מחדש של הסצנה |
 | [OpeningTimeline](Assets/Scripts/Opening/OpeningTimeline.cs), [OpeningBeat](Assets/Scripts/Opening/OpeningBeat.cs) | הסרט כנתונים: רשימת חלקים, ולכל חלק זמן התחלה, כיתוב, המראה הרצוי, מהירות המעבר וצליל. משנים אותם ב-Inspector, בנכס [OpeningTimeline](Assets/Data/OpeningTimeline.asset) |
 | [OpeningLook](Assets/Scripts/Opening/OpeningLook.cs) | המראה של התמונה ברגע אחד: צבעי השמיים, ועוצמה מ-0 עד 1 לכל שכבה (ריקוד, אלומות, צמיד, בהלה, רקטות, עשן, נפילה, ידיים, שוליים, רעידה) |
 | [OpeningFilm](Assets/Scripts/Opening/OpeningFilm.cs) | מחכה ל-GameStarted מהתפריט, מנגן את ציר הזמן, מקרב את המראה שעל המסך למראה של החלק הנוכחי, מטפל בדילוג ובקפיאה, ובסוף מרים את OpeningFinished |
@@ -132,6 +135,7 @@
 | [PropBuilder](Assets/Scripts/Editor/PropBuilder.cs) | את החפצים: נורות, מזרן, דלי, יומן, קיר הספירה, דלת, ארגזים, שלולית, צינורות וכבלים |
 | [GuardBuilder](Assets/Scripts/Editor/GuardBuilder.cs) | את השומר ואת אלומת הפנס שלו |
 | [PostFxBuilder](Assets/Scripts/Editor/PostFxBuilder.cs) | את מראה התמונה: זוהר (bloom), שוליים כהים, גרעיניות וצבעים דהויים וחמים |
+| [PauseMenuBuilder](Assets/Scripts/Editor/PauseMenuBuilder.cs) | את חלון העצירה ואת שלושת המחוונים שלו |
 | [MenuBuilder](Assets/Scripts/Editor/MenuBuilder.cs) | את התפריט הראשי ואת ה-EventSystem שמעביר לו עכבר ומקלדת |
 | [OpeningBuilder](Assets/Scripts/Editor/OpeningBuilder.cs), [OpeningArtFactory](Assets/Scripts/Editor/OpeningArtFactory.cs) | את שכבות הסרט, ואת הציורים שלו (הרוקדים, היד, הצמיד, האלומות, שובלי הרקטות) |
 | [HudBuilder](Assets/Scripts/Editor/HudBuilder.cs), [GameAssets](Assets/Scripts/Editor/GameAssets.cs), [SetupTools](Assets/Scripts/Editor/SetupTools.cs), [ProjectBuilder](Assets/Scripts/Editor/ProjectBuilder.cs) | את הממשק, את הנכסים והחומרים, ואת הגרסה לדפדפן |

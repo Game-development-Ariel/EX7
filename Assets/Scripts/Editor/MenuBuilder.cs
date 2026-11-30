@@ -34,7 +34,7 @@ public static class MenuBuilder
         "Bring the water back to the mattress.\n" +
         "Stay out of the guard's flashlight.";
 
-    public static void Build(GameObject hud, Font titleFont, Font smallFont)
+    public static GameObject Build(GameObject hud, Font titleFont, Font smallFont)
     {
         AddEventSystem();
         // Without a raycaster the canvas doesn't know which button the mouse is over.
@@ -73,6 +73,7 @@ public static class MenuBuilder
         SetupTools.SetField(menu, "howToPlayButton", howTo);
         SetupTools.SetField(menu, "howToPlayPage", second.gameObject);
         SetupTools.SetField(menu, "backButton", back);
+        return background.gameObject;
     }
 
     /// <summary>The object that sends mouse and keyboard input to the buttons. A scene needs exactly one.</summary>
@@ -84,7 +85,7 @@ public static class MenuBuilder
     }
 
     /// <summary>A button that is only words. The words change color when the button is chosen and when it is pressed.</summary>
-    private static Button AddButton(Transform parent, string label, Font font, Vector2 position)
+    public static Button AddButton(Transform parent, string label, Font font, Vector2 position)
     {
         Text text = AddText(parent, label + " Button", font, 34, Color.white, position, ButtonSize);
         text.text = label;
@@ -102,7 +103,7 @@ public static class MenuBuilder
         return button;
     }
 
-    private static Image AddImage(Transform parent, string name, Sprite sprite, Color color, Vector2 position, Vector2 size)
+    public static Image AddImage(Transform parent, string name, Sprite sprite, Color color, Vector2 position, Vector2 size)
     {
         Image image = SetupTools.Child(parent, name).AddComponent<Image>();
         image.sprite = sprite;
@@ -112,7 +113,7 @@ public static class MenuBuilder
         return image;
     }
 
-    private static Text AddText(Transform parent, string name, Font font, int fontSize, Color color, Vector2 position, Vector2 size)
+    public static Text AddText(Transform parent, string name, Font font, int fontSize, Color color, Vector2 position, Vector2 size)
     {
         Text text = SetupTools.Child(parent, name).AddComponent<Text>();
         text.font = font;
@@ -124,7 +125,7 @@ public static class MenuBuilder
         return text;
     }
 
-    private static void Place(RectTransform rect, Vector2 position, Vector2 size)
+    public static void Place(RectTransform rect, Vector2 position, Vector2 size)
     {
         rect.anchorMin = Middle;
         rect.anchorMax = Middle;

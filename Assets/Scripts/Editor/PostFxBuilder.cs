@@ -24,7 +24,7 @@ public static class PostFxBuilder
     private const float Saturation = -14f;
     private static readonly Color WarmFilter = new Color(1f, 0.96f, 0.9f);
 
-    public static void Build(Camera camera)
+    public static Volume Build(Camera camera)
     {
         AssetDatabase.DeleteAsset(ProfilePath);
         VolumeProfile profile = ScriptableObject.CreateInstance<VolumeProfile>();
@@ -59,6 +59,7 @@ public static class PostFxBuilder
 
         // The camera ignores the volume until post-processing is turned on for it.
         camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+        return volume;
     }
 
     /// <summary>Adds one effect to the profile and saves it inside the profile's asset file.</summary>

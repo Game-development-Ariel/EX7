@@ -69,6 +69,12 @@ public class OpeningFilm : MonoBehaviour
     private void StartFilm()
     {
         hasStarted = true;
+        // "Restart" in the pause window asked to start right in the stage: the film ends before it begins.
+        if (SessionStart.GoStraightToStage)
+        {
+            SessionStart.GoStraightToStage = false;
+            Finish();
+        }
     }
 
     private void Update()

@@ -88,8 +88,11 @@ public static class SceneBuilder
 
         TutorialDirector director = BuildTutorial(hero.transform, journal.transform, door.transform, bottle.transform, mattress.transform);
         BuildSounds(film, danger);
+        // The settings need the picture's look (for brightness), and the HUD's pause window needs the settings.
+        GameSettings settings = game.AddComponent<GameSettings>();
+        SetupTools.SetField(settings, "mouseLook", hero.GetComponent<MouseLook>());
+        SetupTools.SetField(settings, "pictureLook", PostFxBuilder.Build(head.GetComponent<Camera>()));
         HudBuilder.Build(game, hero, director, film, danger);
-        PostFxBuilder.Build(head.GetComponent<Camera>());
 
         System.IO.Directory.CreateDirectory("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, GameAssets.ScenePath);

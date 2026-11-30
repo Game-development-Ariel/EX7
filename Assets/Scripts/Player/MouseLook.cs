@@ -23,6 +23,9 @@ public class MouseLook : MonoBehaviour
 
     private float tilt;
 
+    /// <summary>Multiplies the mouse speed. The player sets it in the quick settings.</summary>
+    public float SpeedFactor { get; set; } = 1f;
+
     private void Awake()
     {
         if (lookAction.bindings.Count == 0)
@@ -44,9 +47,14 @@ public class MouseLook : MonoBehaviour
 
     private void Update()
     {
+        // While the game is paused the mouse belongs to the pause window.
+        if (Time.timeScale == 0f)
+        {
+            return;
+        }
         CatchOrFreeTheMouse();
 
-        Vector2 look = lookAction.ReadValue<Vector2>() * sensitivity;
+        Vector2 look = lookAction.ReadValue<Vector2>() * (sensitivity * SpeedFactor);
         transform.Rotate(0f, look.x, 0f);
 
         // Moving the mouse up should tilt the head up, which is a negative angle around X.

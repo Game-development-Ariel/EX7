@@ -30,7 +30,7 @@ public static class MenuBuilder
         "MOUSE      look around\n" +
         "W A S D    walk\n" +
         "E          the action of the day, and open a door\n" +
-        "ENTER      skip the opening (from the second time)\n\n" +
+        "ENTER      skip the opening\n\n" +
         "Bring the water back to the mattress.\n" +
         "Stay out of the guard's flashlight.";
 

@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Plays the opening film, once the main menu says the game has started: it walks along the timeline and tells the screen and the sound when a new part starts.
-/// The player only watches. The first time the film can't be skipped, and from the second time a key skips it.
+/// The player only watches, and a key skips the film. Whether the skip works already on the first viewing is a choice in the Inspector.
 /// When it ends it raises OpeningFinished, and the hero opens his eyes.
 /// </summary>
 public class OpeningFilm : MonoBehaviour
@@ -21,7 +21,10 @@ public class OpeningFilm : MonoBehaviour
     [Tooltip("Seconds from the start of the film before the skip key works. The same Enter that pressed Begin must not skip the film")]
     [SerializeField] private float secondsBeforeSkipWorks = 1f;
 
-    [Tooltip("Skips the film, from the second viewing. Enter or Space by default")]
+    [Tooltip("When on, the skip key works from the first viewing. When off, only after the film was watched once to its end on this computer")]
+    [SerializeField] private bool canSkipFirstViewing = true;
+
+    [Tooltip("Skips the film. Enter or Space by default")]
     [SerializeField] private InputAction skipAction = new InputAction(type: InputActionType.Button);
 
     private int beatIndex = -1;
@@ -38,8 +41,8 @@ public class OpeningFilm : MonoBehaviour
     /// <summary>Seconds since the film started.</summary>
     public float Second { get; private set; }
 
-    /// <summary>True when the player already watched the film once, so the skip key works and the hint for it is shown.</summary>
-    public bool CanSkip => PlayerPrefs.GetInt(WatchedKey, 0) == 1;
+    /// <summary>True when the skip key works and the hint for it is shown: on the first viewing if the Inspector allows it, and always after the film was watched once.</summary>
+    public bool CanSkip => canSkipFirstViewing || PlayerPrefs.GetInt(WatchedKey, 0) == 1;
 
     /// <summary>True when the film ended because it was skipped (or the stage was restarted). The frozen days are skipped with it.</summary>
     public bool WasSkipped { get; private set; }
@@ -97,8 +100,9 @@ public class OpeningFilm : MonoBehaviour
             return;
         }
 
+        // -1 means no part has started yet (the first part may start after second 0).
         int index = timeline.BeatIndexAt(Second);
-        if (index != beatIndex)
+        if (index >= 0 && index != beatIndex)
         {
             beatIndex = index;
             beat = timeline.beats[index];
@@ -119,6 +123,8 @@ public class OpeningFilm : MonoBehaviour
     {
         isOver = true;
         PlayerPrefs.SetInt(WatchedKey, 1);
+        // In the browser PlayerPrefs reach the disk only on Save, and closing the tab is not a clean quit.
+        PlayerPrefs.Save();
         openingFinished.Raise();
     }
 }

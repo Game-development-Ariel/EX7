@@ -7,12 +7,11 @@ using UnityEngine;
 /// Any other tile (a room, a corner, a junction) gets a flat ceiling at the height of the top of the arch.
 /// Every open tile is its own small mesh, because a mesh is lit by at most eight lights and a long corridor passes many.
 /// The colliders are separate, simple boxes: one for the floor and one for every wall tile.
+/// Every tile gets its two materials (floor, walls) from the caller, so each area of a level can have its own floor.
 /// </summary>
 public static class TunnelBuilder
 {
-    private const string MeshesPath = "Assets/Meshes/TutorialTunnel.asset";
-
-    // The two materials of every tile's mesh.
+    // The two materials of every tile's mesh, in this order.
     private const int Floor = 0;
     private const int Concrete = 1;
 
@@ -41,13 +40,17 @@ public static class TunnelBuilder
         ArchAlongZ,
     }
 
-    public static GameObject Build(LevelLayout layout, Material floorMaterial, Material concreteMaterial)
+    /// <summary>
+    /// Builds the tunnel of a layout. The meshes are saved in one asset at meshesPath, one file for every level.
+    /// materialsOf gives the floor material and the wall material of a tile.
+    /// </summary>
+    public static GameObject Build(LevelLayout layout, string meshesPath, System.Func<Vector2Int, Material[]> materialsOf)
     {
         var tunnel = new GameObject("Tunnel");
         Transform tiles = SetupTools.Child(tunnel.transform, "Tiles").transform;
         Transform colliders = SetupTools.Child(tunnel.transform, "Colliders").transform;
 
-        AssetDatabase.DeleteAsset(MeshesPath);
+        AssetDatabase.DeleteAsset(meshesPath);
         Mesh firstMesh = null;
         for (int row = 0; row < layout.RowCount; row++)
         {
@@ -66,8 +69,8 @@ public static class TunnelBuilder
                 // All the meshes are saved inside one asset file: the first creates it and the others are added to it.
                 if (firstMesh == null)
                 {
-                    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(MeshesPath));
-                    AssetDatabase.CreateAsset(mesh, MeshesPath);
+                    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(meshesPath));
+                    AssetDatabase.CreateAsset(mesh, meshesPath);
                     firstMesh = mesh;
                 }
                 else
@@ -77,7 +80,7 @@ public static class TunnelBuilder
 
                 GameObject tile = SetupTools.Child(tiles, mesh.name);
                 tile.AddComponent<MeshFilter>().sharedMesh = mesh;
-                tile.AddComponent<MeshRenderer>().sharedMaterials = new[] { floorMaterial, concreteMaterial };
+                tile.AddComponent<MeshRenderer>().sharedMaterials = materialsOf(new Vector2Int(column, row));
                 tile.isStatic = true;
             }
         }
@@ -101,29 +104,25 @@ public static class TunnelBuilder
 
     private static bool IsDoor(LevelLayout layout, int column, int row)
     {
-        return layout.SymbolAt(column, row) == LevelLayout.Door;
+        return layout.IsDoor(column, row);
     }
 
-    /// <summary>Which ceiling a tile gets. A corridor has walls on both sides and is open at one end at least.</summary>
+    /// <summary>Which ceiling a tile gets. A corridor (a passage one tile wide) gets an arch, and a door or anything else a flat one.</summary>
     private static Ceiling CeilingOf(LevelLayout layout, int column, int row)
     {
         if (layout.IsWall(column, row) || IsDoor(layout, column, row))
         {
             return Ceiling.Flat;
         }
-        bool wallNorth = layout.IsWall(column, row - 1);
-        bool wallSouth = layout.IsWall(column, row + 1);
-        bool wallEast = layout.IsWall(column + 1, row);
-        bool wallWest = layout.IsWall(column - 1, row);
-        if (wallNorth && wallSouth && !(wallEast && wallWest))
+        switch (layout.PassageAt(column, row))
         {
-            return Ceiling.ArchAlongX;
+            case LevelLayout.Passage.AlongX:
+                return Ceiling.ArchAlongX;
+            case LevelLayout.Passage.AlongZ:
+                return Ceiling.ArchAlongZ;
+            default:
+                return Ceiling.Flat;
         }
-        if (wallEast && wallWest && !(wallNorth && wallSouth))
-        {
-            return Ceiling.ArchAlongZ;
-        }
-        return Ceiling.Flat;
     }
 
     private static Mesh BuildTile(LevelLayout layout, int column, int row)

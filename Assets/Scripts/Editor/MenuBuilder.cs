@@ -5,7 +5,9 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Builds the main menu on the HUD: a black screen with a weak, trembling glow like a far bulb, the game's name,
-/// two buttons (Begin, How to play) and a second page with the keys. The buttons are plain words that light up when chosen.
+/// the buttons (Begin, one button for every level, How to play) and a second page with the keys.
+/// The buttons are plain words that light up when chosen. Begin plays the opening and the tutorial in this scene,
+/// and a level's button opens that level's scene, so every level can be chosen and tested from the first screen.
 /// Positions are in pixels of the reference screen (1920 by 1080), measured from the middle of the screen.
 /// </summary>
 public static class MenuBuilder
@@ -30,9 +32,14 @@ public static class MenuBuilder
         "MOUSE      look around\n" +
         "W A S D    walk\n" +
         "E          the action of the day, and open a door\n" +
-        "ENTER      skip the opening (from the second time)\n\n" +
+        "ENTER      skip the opening\n\n" +
         "Bring the water back to the mattress.\n" +
-        "Stay out of the guard's flashlight.";
+        "Stay out of the guard's flashlight.\n" +
+        "In the levels, the cameras see with their light too.";
+
+    // The buttons of the first page, from the top down, this far apart.
+    private const float FirstButtonY = -40f;
+    private const float ButtonSpacing = 70f;
 
     public static GameObject Build(GameObject hud, Font titleFont, Font smallFont)
     {
@@ -53,8 +60,18 @@ public static class MenuBuilder
         Transform first = SetupTools.Child(background.transform, "First Page").AddComponent<RectTransform>();
         AddText(first, "Title", titleFont, 104, TitleColor, new Vector2(0f, 190f), new Vector2(1600f, 160f)).text = Title;
         AddText(first, "Subtitle", smallFont, 24, QuietColor, new Vector2(0f, 95f), new Vector2(1200f, 40f)).text = Subtitle;
-        Button begin = AddButton(first, "Begin", smallFont, new Vector2(0f, -80f));
-        Button howTo = AddButton(first, "How to play", smallFont, new Vector2(0f, -160f));
+        float y = FirstButtonY;
+        Button begin = AddButton(first, "Begin", smallFont, new Vector2(0f, y));
+        foreach (LevelSettings level in GameAssets.Levels)
+        {
+            y -= ButtonSpacing;
+            Button button = AddButton(first, level.menuLabel, smallFont, new Vector2(0f, y));
+            var fields = new UnityEditor.SerializedObject(button.gameObject.AddComponent<LoadSceneButton>());
+            fields.FindProperty("sceneName").stringValue = level.sceneName;
+            fields.ApplyModifiedPropertiesWithoutUndo();
+        }
+        y -= ButtonSpacing;
+        Button howTo = AddButton(first, "How to play", smallFont, new Vector2(0f, y));
         AddText(first, "Warning", smallFont, 20, QuietColor, new Vector2(0f, -470f), new Vector2(1400f, 36f)).text = Warning;
 
         Transform second = SetupTools.Child(background.transform, "How to Play Page").AddComponent<RectTransform>();
@@ -77,7 +94,7 @@ public static class MenuBuilder
     }
 
     /// <summary>The object that sends mouse and keyboard input to the buttons. A scene needs exactly one.</summary>
-    private static void AddEventSystem()
+    public static void AddEventSystem()
     {
         var eventSystem = new GameObject("EventSystem");
         eventSystem.AddComponent<EventSystem>();

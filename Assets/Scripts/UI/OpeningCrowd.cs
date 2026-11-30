@@ -26,6 +26,17 @@ public class OpeningCrowd : MonoBehaviour
     [Tooltip("How far a running figure leans into its run, in degrees")]
     [SerializeField] private float runLean = 16f;
 
+    [Tooltip("Beats of the music for one lean to the side and back while dancing")]
+    [SerializeField] private float beatsPerSway = 2f;
+
+    [Tooltip("The weakest dancer, as a part of the strongest. Every figure gets its own strength between the two")]
+    [Range(0f, 1f)]
+    [SerializeField] private float weakestEnergy = 0.6f;
+
+    [Tooltip("Fractions that give every figure its own place in the beat and its own strength. Any fractions that don't repeat quickly work")]
+    [SerializeField] private float phaseStep = 0.37f;
+    [SerializeField] private float energyStep = 0.61f;
+
     private Vector2[] homes;
     private float[] ranAway; // How far each figure has run from its place, in pixels.
     private float lastMovementTime = -1f;
@@ -43,7 +54,7 @@ public class OpeningCrowd : MonoBehaviour
     private void Update()
     {
         OpeningLook look = film.Look;
-        float beats = film.MovementTime * beatsPerMinute / 60f;
+        float beats = Waves.Beats(film.MovementTime, beatsPerMinute);
         // The time that passed on the film's own clock, which stands still while the film is frozen.
         float passed = lastMovementTime < 0f ? 0f : film.MovementTime - lastMovementTime;
         lastMovementTime = film.MovementTime;
@@ -51,19 +62,18 @@ public class OpeningCrowd : MonoBehaviour
         {
             RectTransform dancer = dancers[i];
             // Each figure gets its own numbers from its place in the list, so they don't all move as one.
-            float offset = (i * 0.37f) % 1f;
-            float energy = 0.6f + 0.4f * ((i * 0.61f) % 1f);
+            float offset = Waves.Spread(i, phaseStep);
+            float energy = Mathf.Lerp(weakestEnergy, 1f, Waves.Spread(i, energyStep));
             // Every second figure runs left and the others run right, so they cross each other: nobody knows where to run.
-            float side = i % 2 == 0 ? -1f : 1f;
+            float side = -Waves.Alternate(i);
 
             // |sin| is a bounce: up and down once every beat, never below the ground.
             float jump = Mathf.Abs(Mathf.Sin((beats + offset) * Mathf.PI)) * jumpHeight * energy * look.dance * dancer.rect.height;
             ranAway[i] += look.panic * runSpeed * energy * dancer.rect.width * passed;
 
             dancer.anchoredPosition = homes[i] + new Vector2(side * ranAway[i], jump);
-            float lean = Mathf.Sin((beats * 0.5f + offset) * 2f * Mathf.PI) * sway * look.dance - side * runLean * look.panic;
+            float lean = Waves.Sine(beats / beatsPerSway + offset) * sway * look.dance - side * runLean * look.panic;
             dancer.localRotation = Quaternion.Euler(0f, 0f, lean);
         }
     }
-
 }

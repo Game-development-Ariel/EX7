@@ -24,16 +24,21 @@ public class OpeningBracelet : MonoBehaviour
     [Tooltip("Seconds the band takes to move from one color to the next")]
     [SerializeField] private float secondsPerColor = 0.9f;
 
+    [Tooltip("How strong the glow around the band is, from 0 to 1")]
+    [Range(0f, 1f)]
+    [SerializeField] private float glowStrength = 0.6f;
+
     private void Update()
     {
         group.alpha = film.Look.bracelet;
 
-        // The whole part of the number picks the color and the rest says how far it is on the way to the next color.
-        float place = film.MovementTime / secondsPerColor;
-        int from = Mathf.FloorToInt(place) % partyColors.Length;
-        int to = (from + 1) % partyColors.Length;
-        Color color = Color.Lerp(partyColors[from], partyColors[to], place - Mathf.Floor(place));
+        // With no colors in the list the band keeps the color it has.
+        if (!Waves.Cycle(film.MovementTime, secondsPerColor, partyColors.Length, out int from, out int to, out float between))
+        {
+            return;
+        }
+        Color color = Color.Lerp(partyColors[from], partyColors[to], between);
         band.color = color;
-        glow.color = new Color(color.r, color.g, color.b, 0.6f);
+        glow.color = new Color(color.r, color.g, color.b, glowStrength);
     }
 }

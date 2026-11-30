@@ -45,10 +45,10 @@ public class GuardBody : MonoBehaviour
         float moved = (transform.position - lastPosition).magnitude;
         lastPosition = transform.position;
 
-        if (moved > 0.0001f)
+        if (moved > Waves.Tiny)
         {
             stridePart = Mathf.Repeat(stridePart + moved / strideLength, 1f);
-            swing = Mathf.Sin(stridePart * 2f * Mathf.PI);
+            swing = Waves.Sine(stridePart);
         }
         else
         {

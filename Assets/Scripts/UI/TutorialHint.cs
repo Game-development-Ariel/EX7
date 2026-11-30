@@ -68,7 +68,7 @@ public class TutorialHint : MonoBehaviour
 
     private void Update()
     {
-        float offset = Mathf.Sin(Time.time * arrowMovesPerSecond * 2f * Mathf.PI) * arrowDistance;
+        float offset = Waves.Sine(Time.time * arrowMovesPerSecond) * arrowDistance;
         movingArrow.anchoredPosition = arrowHome + Vector2.right * offset;
     }
 }

@@ -7,6 +7,9 @@ using UnityEngine.UI;
 /// </summary>
 public class OpeningRockets : MonoBehaviour
 {
+    // A trail's flight goes from 0 to 1. Any number above 1 means it is not flying and waits to be launched.
+    private const float Waiting = 2f;
+
     [SerializeField] private OpeningFilm film;
 
     [Tooltip("The trails. Each is a long thin picture, bright at its head, that is reused again and again")]
@@ -32,6 +35,12 @@ public class OpeningRockets : MonoBehaviour
     [Tooltip("The height of the horizon, in pixels from the middle of the screen. The trails start there")]
     [SerializeField] private float horizonHeight = -270f;
 
+    [Tooltip("The part of the flight in which a trail fades in at launch, and the part at the end in which it fades out")]
+    [Range(0.01f, 1f)]
+    [SerializeField] private float fadeInPart = 0.125f;
+    [Range(0.01f, 1f)]
+    [SerializeField] private float fadeOutPart = 0.33f;
+
     private Vector2[] starts;
     private float[] flown;      // How much of its flight each trail has done, from 0 to 1. Above 1 it waits for a launch.
     private float secondsToNextLaunch;
@@ -43,7 +52,7 @@ public class OpeningRockets : MonoBehaviour
         flown = new float[trails.Length];
         for (int i = 0; i < trails.Length; i++)
         {
-            flown[i] = 2f;
+            flown[i] = Waiting;
             Hide(trails[i]);
         }
     }
@@ -75,7 +84,7 @@ public class OpeningRockets : MonoBehaviour
 
             // It fades in quickly at launch and fades out at the end of the flight.
             Color color = trails[i].color;
-            color.a = Mathf.Clamp01(flown[i] * 8f) * Mathf.Clamp01((1f - flown[i]) * 3f);
+            color.a = Mathf.Clamp01(flown[i] / fadeInPart) * Mathf.Clamp01((1f - flown[i]) / fadeOutPart);
             trails[i].color = color;
         }
     }

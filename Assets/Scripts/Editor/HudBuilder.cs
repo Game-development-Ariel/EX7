@@ -67,6 +67,9 @@ public static class HudBuilder
         SetupTools.SetField(hint, "keysText", keysText);
         SetupTools.SetField(hint, "movingArrow", movingArrow);
 
+        // The menu is built last, so it is drawn over everything else until the player begins.
+        MenuBuilder.Build(hud, titleFont, thoughtFont);
+
         // Everything on the HUD goes on the UI layer, as Unity does for a canvas made from the menu.
         foreach (Transform part in hud.GetComponentsInChildren<Transform>(true))
         {

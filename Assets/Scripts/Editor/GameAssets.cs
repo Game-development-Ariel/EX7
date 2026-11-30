@@ -18,6 +18,7 @@ public static class GameAssets
     private const string UnlitShader = "Universal Render Pipeline/Unlit";
     private const string ParticleShader = "Universal Render Pipeline/Particles/Unlit";
 
+    public static GameEvent GameStarted => Event("GameStarted");
     public static GameEvent OpeningFinished => Event("OpeningFinished");
     public static GameEvent HeroAwake => Event("HeroAwake");
     public static GameEvent DoorOpened => Event("DoorOpened");

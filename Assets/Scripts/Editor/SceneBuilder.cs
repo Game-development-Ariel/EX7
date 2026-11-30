@@ -82,6 +82,7 @@ public static class SceneBuilder
         OpeningFilm film = game.AddComponent<OpeningFilm>();
         SetupTools.SetField(film, "timeline", GameAssets.Opening);
         SetupTools.SetField(film, "openingFinished", GameAssets.OpeningFinished);
+        SetupTools.SetField(film, "gameStarted", GameAssets.GameStarted);
         DangerMeter danger = game.AddComponent<DangerMeter>();
         SetupTools.SetArray(danger, "guards", new Object[] { guard });
 
@@ -390,6 +391,7 @@ public static class SceneBuilder
 
         // The short sounds get their own source, so they don't stop the loops.
         GameObject effects = AddSource(sounds.transform, "Effects", null, 1f).gameObject;
+        AddSound(effects, GameAssets.GameStarted, "Click");
         AddSound(effects, GameAssets.OpeningFinished, "Wake");
         AddSound(effects, GameAssets.PlayerCaught, "Caught");
         AddSound(effects, GameAssets.BottlePicked, "Water");

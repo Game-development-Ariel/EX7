@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Plays the opening film: it walks along the timeline and tells the screen and the sound when a new part starts.
+/// Plays the opening film, once the main menu says the game has started: it walks along the timeline and tells the screen and the sound when a new part starts.
 /// The player only watches. The first time the film can't be skipped, and from the second time a key skips it.
 /// When it ends it raises OpeningFinished, and the hero opens his eyes.
 /// </summary>
@@ -15,11 +15,18 @@ public class OpeningFilm : MonoBehaviour
     [SerializeField] private OpeningTimeline timeline;
     [SerializeField] private GameEvent openingFinished;
 
+    [Tooltip("Raised by the main menu when the player chose to begin. The film waits for it")]
+    [SerializeField] private GameEvent gameStarted;
+
+    [Tooltip("Seconds from the start of the film before the skip key works. The same Enter that pressed Begin must not skip the film")]
+    [SerializeField] private float secondsBeforeSkipWorks = 1f;
+
     [Tooltip("Skips the film, from the second viewing. Enter or Space by default")]
     [SerializeField] private InputAction skipAction = new InputAction(type: InputActionType.Button);
 
     private int beatIndex = -1;
     private bool isOver;
+    private bool hasStarted;
     private OpeningBeat beat;
 
     /// <summary>How the picture looks right now. The parts of the screen (sky, crowd, beams...) read it every frame.</summary>
@@ -50,22 +57,30 @@ public class OpeningFilm : MonoBehaviour
     private void OnEnable()
     {
         skipAction.Enable();
+        gameStarted.Subscribe(StartFilm);
     }
 
     private void OnDisable()
     {
         skipAction.Disable();
+        gameStarted.Unsubscribe(StartFilm);
+    }
+
+    private void StartFilm()
+    {
+        hasStarted = true;
     }
 
     private void Update()
     {
-        if (isOver)
+        if (isOver || !hasStarted)
         {
             return;
         }
 
         Second += Time.deltaTime;
-        if (Second >= timeline.totalSeconds || (CanSkip && skipAction.WasPressedThisFrame()))
+        bool skipped = CanSkip && Second >= secondsBeforeSkipWorks && skipAction.WasPressedThisFrame();
+        if (Second >= timeline.totalSeconds || skipped)
         {
             Finish();
             return;

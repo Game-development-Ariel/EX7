@@ -17,6 +17,7 @@
 
 ## תהליך הפתיחה: מה רואים
 
+0. **התפריט הראשי.** שם המשחק על מסך שחור, עם אור חלש שמהבהב כמו נורה רחוקה. "Begin" מתחיל את הסרט, ו-"How to play" פותח דף עם המקשים. הכפתורים עובדים בעכבר, וגם בחצים וב-Enter.
 1. **סרט הפתיחה** (55 שניות, בלי שליטה, לפי "הפתיחה, שנייה אחרי שנייה" במסמך העיצוב). הסרט הוא סצנה מונפשת בשכבות:
 
 | שנייה | מה רואים | מה שומעים |
@@ -64,9 +65,10 @@
 
 | מחלקה | מה היא עושה |
 |---|---|
+| [MainMenu](Assets/Scripts/UI/MainMenu.cs), [ImageFlicker](Assets/Scripts/UI/ImageFlicker.cs) | התפריט הראשי: שני דפים, דעיכה ביציאה, והרמת GameStarted. ImageFlicker הוא האור שמהבהב מאחורי הכותרת |
 | [OpeningTimeline](Assets/Scripts/Opening/OpeningTimeline.cs), [OpeningBeat](Assets/Scripts/Opening/OpeningBeat.cs) | הסרט כנתונים: רשימת חלקים, ולכל חלק זמן התחלה, כיתוב, המראה הרצוי, מהירות המעבר וצליל. משנים אותם ב-Inspector, בנכס [OpeningTimeline](Assets/Data/OpeningTimeline.asset) |
 | [OpeningLook](Assets/Scripts/Opening/OpeningLook.cs) | המראה של התמונה ברגע אחד: צבעי השמיים, ועוצמה מ-0 עד 1 לכל שכבה (ריקוד, אלומות, צמיד, בהלה, רקטות, עשן, נפילה, ידיים, שוליים, רעידה) |
-| [OpeningFilm](Assets/Scripts/Opening/OpeningFilm.cs) | מנגן את ציר הזמן, מקרב את המראה שעל המסך למראה של החלק הנוכחי, מטפל בדילוג ובקפיאה, ובסוף מרים את OpeningFinished |
+| [OpeningFilm](Assets/Scripts/Opening/OpeningFilm.cs) | מחכה ל-GameStarted מהתפריט, מנגן את ציר הזמן, מקרב את המראה שעל המסך למראה של החלק הנוכחי, מטפל בדילוג ובקפיאה, ובסוף מרים את OpeningFinished |
 | [OpeningSky](Assets/Scripts/UI/OpeningSky.cs), [OpeningBeams](Assets/Scripts/UI/OpeningBeams.cs), [OpeningCrowd](Assets/Scripts/UI/OpeningCrowd.cs), [OpeningRockets](Assets/Scripts/UI/OpeningRockets.cs), [OpeningSmoke](Assets/Scripts/UI/OpeningSmoke.cs), [OpeningBracelet](Assets/Scripts/UI/OpeningBracelet.cs), [OpeningHands](Assets/Scripts/UI/OpeningHands.cs) | שכבה אחת של התמונה כל אחת. כל שכבה קוראת את הערך שלה מ-OpeningFilm.Look ומציירת אותו |
 | [OpeningCamera](Assets/Scripts/UI/OpeningCamera.cs) | ה"מצלמה" של הסרט: רעידה, התקרבות לצמיד, והנפילה |
 | [OpeningScreen](Assets/Scripts/UI/OpeningScreen.cs) | הכיתוב, השוליים הכהים ורמז הדילוג |
@@ -130,6 +132,7 @@
 | [PropBuilder](Assets/Scripts/Editor/PropBuilder.cs) | את החפצים: נורות, מזרן, דלי, יומן, קיר הספירה, דלת, ארגזים, שלולית, צינורות וכבלים |
 | [GuardBuilder](Assets/Scripts/Editor/GuardBuilder.cs) | את השומר ואת אלומת הפנס שלו |
 | [PostFxBuilder](Assets/Scripts/Editor/PostFxBuilder.cs) | את מראה התמונה: זוהר (bloom), שוליים כהים, גרעיניות וצבעים דהויים וחמים |
+| [MenuBuilder](Assets/Scripts/Editor/MenuBuilder.cs) | את התפריט הראשי ואת ה-EventSystem שמעביר לו עכבר ומקלדת |
 | [OpeningBuilder](Assets/Scripts/Editor/OpeningBuilder.cs), [OpeningArtFactory](Assets/Scripts/Editor/OpeningArtFactory.cs) | את שכבות הסרט, ואת הציורים שלו (הרוקדים, היד, הצמיד, האלומות, שובלי הרקטות) |
 | [HudBuilder](Assets/Scripts/Editor/HudBuilder.cs), [GameAssets](Assets/Scripts/Editor/GameAssets.cs), [SetupTools](Assets/Scripts/Editor/SetupTools.cs), [ProjectBuilder](Assets/Scripts/Editor/ProjectBuilder.cs) | את הממשק, את הנכסים והחומרים, ואת הגרסה לדפדפן |
 
@@ -141,6 +144,7 @@
 
 ```mermaid
 flowchart LR
+    MainMenu ==> GameStarted([GameStarted]) ==> OpeningFilm
     OpeningFilm ==> OpeningFinished([OpeningFinished])
     OpeningFinished ==> EyesOpening
     OpeningFinished ==> OpeningScreen
@@ -206,12 +210,12 @@ flowchart LR
 
 | במסמך העיצוב | בגרסה הזאת |
 |---|---|
-| אזהרת תוכן לפני הפתיחה | אין עדיין |
+| אזהרת תוכן לפני הפתיחה, שצריך לאשר | שורת אזהרה בתחתית התפריט הראשי, בלי אישור |
 | בפתיחה: יריות, צעקות, אזעקה ומנוע של רכב | אין הקלטות כאלה. שומעים מוזיקה, דופק ונשימה |
 | הימים הקפואים (ימים 1 עד 5) לפני שלב 1 | הגיבור מתעורר ישר לשלב 1 |
 | להשתחרר מהחבל, דפי היומן, מקש ההאזנה, מצלמת אבטחה | אין עדיין. היומן הוא שורה אחת |
 | שומרים שמדברים מאחורי הדלת | השומר שותק |
-| תפריט ושלוש רמות נוספות (א2) | אין עדיין |
+| תפריט לבחירת רמה ושלוש רמות נוספות (א2) | יש תפריט ראשי, בלי בחירת רמה. הרמות עוד לא נבנו |
 
 השומר והחפצים בנויים מצורות פשוטות (גלילים, כדורים, קוביות). השומר מוחזק כהה בכוונה, כדי שייראה כצללית מול האור של הפנס שלו.
 

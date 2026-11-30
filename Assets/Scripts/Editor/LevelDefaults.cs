@@ -221,8 +221,9 @@ public static class LevelDefaults
             Dress(Zone.Cell, new Color(0.78f, 0.74f, 0.7f),
                 (PropKind.Bucket, 1), (PropKind.Journal, 1)),
             // Topic 8: hanging lamps, Palestinian flags and Hamas symbols along the corridors. The pipes and cables are on every corridor tile anyway.
+            // Four bulbs and not more: every light is worked out again in every frame, and in the browser that is what slows a level down.
             Dress(Zone.Corridor, new Color(0.95f, 0.9f, 0.85f),
-                (PropKind.HangingBulb, 6), (PropKind.PalestinianFlag, 3), (PropKind.HamasFlag, 2)),
+                (PropKind.HangingBulb, 4), (PropKind.PalestinianFlag, 3), (PropKind.HamasFlag, 2)),
             // Topic 8: a strong light, plastic chairs, tea, a radio, a fan, a weapon against the wall, mattresses, snacks, flags and a map.
             Dress(Zone.GuardRoom, new Color(1f, 0.86f, 0.7f),
                 (PropKind.StrongLamp, 1), (PropKind.PlasticChair, 3), (PropKind.TeaTable, 1), (PropKind.Radio, 1), (PropKind.Fan, 1),

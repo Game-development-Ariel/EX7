@@ -24,7 +24,7 @@ MonoBehaviour:
     floorTint: {r: 0.95, g: 0.9, b: 0.85, a: 1}
     props:
     - kind: 0
-      count: 6
+      count: 4
     - kind: 3
       count: 3
     - kind: 4

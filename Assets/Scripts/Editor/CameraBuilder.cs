@@ -51,7 +51,9 @@ public static class CameraBuilder
         eye.spotAngle = level.cameraConeAngle;
         eye.innerSpotAngle = level.cameraConeAngle / 2f;
         eye.intensity = LightIntensity;
-        eye.shadows = LightShadows.Soft; // So the light stops at the walls, as the camera's sight does.
+        // So the light stops at the walls, as the camera's sight does. Hard shadows cost much less than soft ones in the browser,
+        // and the edge of a camera's light can be sharp.
+        eye.shadows = LightShadows.Hard;
 
         GameObject beam = SetupTools.Child(eye.transform, "Beam");
         string beamPath = "Assets/Meshes/CameraBeam" + level.sceneName + ".asset";

@@ -31,6 +31,10 @@ public class HeroSteps : MonoBehaviour
 
     private void PlayStep()
     {
+        if (steps.Length == 0)
+        {
+            return; // No step sounds were given: the steps are silent.
+        }
         source.PlayOneShot(steps[Random.Range(0, steps.Length)], volume);
     }
 }

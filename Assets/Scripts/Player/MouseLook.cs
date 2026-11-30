@@ -1,3 +1,4 @@
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -21,6 +22,9 @@ public class MouseLook : MonoBehaviour
     [SerializeField]
     private InputAction lookAction = new InputAction(type: InputActionType.Value, expectedControlType: nameof(Vector2));
 
+    [Tooltip("The stick gives -1 to 1 and the mouse gives pixels, so the stick is multiplied by this to turn at a speed close to the mouse")]
+    [SerializeField] private float gamepadStickScale = 15f;
+
     private float tilt;
 
     /// <summary>Multiplies the mouse speed. The player sets it in the quick settings.</summary>
@@ -31,7 +35,8 @@ public class MouseLook : MonoBehaviour
         if (lookAction.bindings.Count == 0)
         {
             lookAction.AddBinding("<Mouse>/delta");
-            lookAction.AddBinding("<Gamepad>/rightStick").WithProcessor("scaleVector2(x=15,y=15)");
+            string scale = gamepadStickScale.ToString(CultureInfo.InvariantCulture);
+            lookAction.AddBinding("<Gamepad>/rightStick").WithProcessor($"scaleVector2(x={scale},y={scale})");
         }
     }
 

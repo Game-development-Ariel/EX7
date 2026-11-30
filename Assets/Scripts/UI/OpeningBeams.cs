@@ -22,6 +22,13 @@ public class OpeningBeams : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float brightest = 0.55f;
 
+    [Tooltip("How dim a beam gets at the low point of every beat, as a part of its brightness")]
+    [Range(0f, 1f)]
+    [SerializeField] private float dimmestPulse = 0.6f;
+
+    [Tooltip("How far apart the beams are in their sweeps, as a part of a sweep. Any fraction that doesn't repeat quickly works")]
+    [SerializeField] private float phaseStep = 0.17f;
+
     private float[] restAngles;
 
     private void Start()
@@ -36,13 +43,13 @@ public class OpeningBeams : MonoBehaviour
     private void Update()
     {
         float time = film.MovementTime;
-        // The pulse goes between 0.6 and 1, once every beat.
-        float pulse = 0.8f + 0.2f * Mathf.Sin(time * beatsPerMinute / 60f * 2f * Mathf.PI);
+        // The pulse goes between dimmestPulse and 1, once every beat.
+        float pulse = Mathf.Lerp(dimmestPulse, 1f, Waves.Sine01(Waves.Beats(time, beatsPerMinute)));
         for (int i = 0; i < beams.Length; i++)
         {
             // Every beam is at another point of its sweep, and neighbors sweep in opposite directions.
-            float direction = i % 2 == 0 ? 1f : -1f;
-            float angle = restAngles[i] + direction * Mathf.Sin((time * sweepsPerSecond + i * 0.17f) * 2f * Mathf.PI) * sweep;
+            float direction = Waves.Alternate(i);
+            float angle = restAngles[i] + direction * Waves.Sine(time * sweepsPerSecond + Waves.Spread(i, phaseStep)) * sweep;
             beams[i].rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
 
             Color color = beams[i].color;

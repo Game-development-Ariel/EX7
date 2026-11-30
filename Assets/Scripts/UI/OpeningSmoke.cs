@@ -25,6 +25,17 @@ public class OpeningSmoke : MonoBehaviour
     [Tooltip("How much a cloud grows every second, as a part of its size")]
     [SerializeField] private float growth = 0.12f;
 
+    [Tooltip("The slowest cloud, as a part of the fastest. Every cloud gets its own speed between the two")]
+    [Range(0f, 1f)]
+    [SerializeField] private float slowestCloud = 0.6f;
+
+    [Tooltip("A fraction that gives every cloud its own speed. Any fraction that doesn't repeat quickly works")]
+    [SerializeField] private float speedStep = 0.53f;
+
+    [Tooltip("How solid the clouds are at full smoke, from 0 to 1")]
+    [Range(0f, 1f)]
+    [SerializeField] private float cloudsAtFullSmoke = 0.85f;
+
     private float lastMovementTime;
 
     private void Update()
@@ -37,12 +48,12 @@ public class OpeningSmoke : MonoBehaviour
         {
             // The clouds only move while there is smoke, so they start from their places when the attack begins.
             RectTransform cloud = clouds[i].rectTransform;
-            float speed = 0.6f + 0.4f * ((i * 0.53f) % 1f);
+            float speed = Mathf.Lerp(slowestCloud, 1f, Waves.Spread(i, speedStep));
             cloud.anchoredPosition += Vector2.up * (riseSpeed * speed * smoke * passed);
             cloud.localScale += Vector3.one * (growth * smoke * passed);
 
             Color color = clouds[i].color;
-            color.a = smoke * 0.85f;
+            color.a = smoke * cloudsAtFullSmoke;
             clouds[i].color = color;
         }
 

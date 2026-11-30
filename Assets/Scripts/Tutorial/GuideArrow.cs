@@ -55,7 +55,7 @@ public class GuideArrow : MonoBehaviour
             return;
         }
         // Sin goes between -1 and 1, so the arrow moves bobDistance up and down around its height.
-        float bob = Mathf.Sin(Time.time * bobsPerSecond * 2f * Mathf.PI) * bobDistance;
+        float bob = Waves.Sine(Time.time * bobsPerSecond) * bobDistance;
         transform.position = target.position + Vector3.up * (height + bob);
         transform.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
     }

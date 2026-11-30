@@ -22,6 +22,9 @@ public class GuardWalk : MonoBehaviour
     [Tooltip("Seconds he stands at every point")]
     [SerializeField] private float secondsAtEveryPoint = 1.5f;
 
+    [Tooltip("He walks only when he faces the next point to within this many degrees, so he turns a corner in place")]
+    [SerializeField] private float facingAngle = 5f;
+
     [Tooltip("Raised when the opening film ends. The guard stands still until then")]
     [SerializeField] private GameEvent startWalking;
 
@@ -70,7 +73,7 @@ public class GuardWalk : MonoBehaviour
         Quaternion facing = Quaternion.LookRotation(toTarget);
         transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, turnSpeed * Time.deltaTime);
         // He walks only when he almost faces the way, so he turns a corner in place and doesn't slide sideways.
-        if (Quaternion.Angle(transform.rotation, facing) < 5f)
+        if (Quaternion.Angle(transform.rotation, facing) < facingAngle)
         {
             transform.position = Vector3.MoveTowards(transform.position, target, speed * Time.deltaTime);
         }

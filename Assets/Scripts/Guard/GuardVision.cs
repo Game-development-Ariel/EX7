@@ -62,18 +62,10 @@ public class GuardVision : MonoBehaviour
             secondsLeftBlind -= Time.deltaTime;
             return;
         }
-        if (heroIsAwake && CanSee(target.position))
-        {
-            // The part of the flashlight's reach the hero is at: 0 next to the guard, 1 at the far end.
-            float farPart = Vector3.Distance(flashlight.transform.position, target.position) / flashlight.range;
-            float secondsToNotice = Mathf.Lerp(secondsToNoticeNear, secondsToNoticeFar, farPart);
-            Exposure += Time.deltaTime / secondsToNotice;
-        }
-        else
-        {
-            Exposure -= Time.deltaTime / secondsToForget;
-        }
-        Exposure = Mathf.Clamp01(Exposure);
+        bool seen = heroIsAwake && CanSee(target.position);
+        // The part of the flashlight's reach the hero is at: 0 next to the guard, 1 at the far end.
+        float farPart = Vector3.Distance(flashlight.transform.position, target.position) / flashlight.range;
+        Exposure = GuardSight.NextExposure(Exposure, seen, farPart, secondsToNoticeNear, secondsToNoticeFar, secondsToForget, Time.deltaTime);
 
         if (Exposure >= 1f)
         {
@@ -86,15 +78,9 @@ public class GuardVision : MonoBehaviour
     private bool CanSee(Vector3 position)
     {
         Vector3 eyes = flashlight.transform.position;
-        Vector3 toTarget = position - eyes;
-        if (toTarget.magnitude > flashlight.range)
+        if (!GuardSight.InCone(flashlight.transform.forward, position - eyes, flashlight.range, flashlight.spotAngle))
         {
-            return false; // Too far.
-        }
-        // spotAngle is the full angle of the cone, so half of it is allowed to each side.
-        if (Vector3.Angle(flashlight.transform.forward, toTarget) > flashlight.spotAngle / 2f)
-        {
-            return false; // Outside the cone.
+            return false;
         }
         // Linecast is true when something on the wall layers is on the straight line between the two points.
         return !Physics.Linecast(eyes, position, walls);

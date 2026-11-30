@@ -41,7 +41,7 @@ public class HeadBob : MonoBehaviour
                 StepLanded?.Invoke();
             }
             // One full sine wave for every step: the head is lowest when the foot lands.
-            bob = -Mathf.Cos(stepPart * 2f * Mathf.PI) * height;
+            bob = -Mathf.Cos(stepPart * Waves.FullTurn) * height;
         }
         else
         {

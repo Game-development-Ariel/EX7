@@ -31,7 +31,7 @@
 | 40 עד 45 | ידיים נכנסות משני צדי המסך, ואז שחור | נשימה |
 | 50 עד 55 | "The seventh of October." | שקט |
 
-   לא רואים פנים, לא רואים מי יורה ולא רואים אף אחד נפגע. בפעם הראשונה אי אפשר לדלג, ומהפעם השנייה Enter מדלג.
+   לא רואים פנים, לא רואים מי יורה ולא רואים אף אחד נפגע. Enter מדלג על הסרט, כבר בפעם הראשונה (אפשר לכבות את זה ב-Inspector של OpeningFilm, בשדה Can Skip First Viewing).
 
 2. **ההתעוררות.** העיניים נפתחות לאט, נעצמות שוב, ונפתחות. הגיבור שוכב ליד המזרן ומסתכל על דלת התא.
 
@@ -70,7 +70,7 @@
 * **WASD או חצים:** הליכה.
 * **E:** פתיחת הדלת.
 * **Esc או P:** חלון עצירה, עם הגדרות מהירות (עוצמת קול, מהירות עכבר, בהירות), Restart ו-Main menu.
-* **Enter או רווח:** דילוג על הפתיחה, מהפעם השנייה. Enter גם מתחיל מחדש אחרי סוף השלב.
+* **Enter או רווח:** דילוג על הפתיחה. Enter גם מתחיל מחדש אחרי סוף השלב.
 
 ## המחלקות
 
@@ -100,6 +100,7 @@
 | [TutorialStep](Assets/Scripts/Tutorial/TutorialStep.cs) | צעד אחד: מחשבה, מקשים, יעד לחץ, ו"מתי נגמר" |
 | [LookAroundStep](Assets/Scripts/Tutorial/LookAroundStep.cs), [ReachStep](Assets/Scripts/Tutorial/ReachStep.cs), [EventStep](Assets/Scripts/Tutorial/EventStep.cs) | שלושת סוגי הצעדים: הסתובב מספיק, הגיע למקום, או שאירוע הורם |
 | [GuideArrow](Assets/Scripts/Tutorial/GuideArrow.cs) | החץ התלת-ממדי שמרחף מעל היעד של הצעד |
+| [ScreenEdge](Assets/Scripts/UI/ScreenEdge.cs) | החשבון של הסמן: איפה הוא על המסך, ולאן החץ שלו פונה כשהיעד בצד או מאחור |
 | [TargetIndicator](Assets/Scripts/UI/TargetIndicator.cs) | הסמן על המסך: על היעד כשהוא בשדה הראייה, ובשולי המסך עם חץ לכיוון שלו כשהוא בצד או מאחור. מציג גם מרחק |
 | [TutorialHint](Assets/Scripts/UI/TutorialHint.cs) | תיבת המקשים והמחשבה של הצעד |
 
@@ -122,6 +123,7 @@
 | [GuardWalk](Assets/Scripts/Guard/GuardWalk.cs) | השומר הולך בין נקודות המסלול. הוא מתחיל ללכת רק כשסרט הפתיחה נגמר, כדי שהצעדים שלו לא יישמעו בזמן הסרט |
 | [GuardBody](Assets/Scripts/Guard/GuardBody.cs) | הרגליים והיד מתנדנדות לפי המרחק שהוא באמת עבר, כך שהרגליים לא מחליקות |
 | [GuardVision](Assets/Scripts/Guard/GuardVision.cs) | רואה רק את מה שבתוך אור הפנס (מרחק, זווית, ו-Linecast שבודק שאין קיר באמצע), וממלא את החשיפה |
+| [GuardSight](Assets/Scripts/Guard/GuardSight.cs) | החשבון של העיניים, בלי אובייקטים של יוניטי כדי שאפשר לבדוק אותו: האם מקום בתוך החרוט של הפנס, ואיך החשיפה מתמלאת ומתרוקנת |
 | [DangerMeter](Assets/Scripts/Game/DangerMeter.cs) | הסכנה כרגע, מ-0 עד 1: החשיפה הגבוהה ביותר מכל השומרים |
 | [DangerVignette](Assets/Scripts/UI/DangerVignette.cs), [Heartbeat](Assets/Scripts/Audio/Heartbeat.cs) | שולי המסך מתכהים והדופק מתגבר לפי הסכנה |
 
@@ -133,6 +135,7 @@
 | [Door](Assets/Scripts/Level/Door.cs) | דלת התא, שנפתחת על ציר |
 | [WaterBottle](Assets/Scripts/Items/WaterBottle.cs), [MattressGoal](Assets/Scripts/Items/MattressGoal.cs) | הבקבוק והמזרן |
 | [LightFlicker](Assets/Scripts/Effects/LightFlicker.cs), [Billboard](Assets/Scripts/Effects/Billboard.cs) | נורה שמהבהבת, והילה שפונה תמיד למצלמה |
+| [Waves](Assets/Scripts/Effects/Waves.cs) | החשבון המשותף לכל מה שזז בדפוס חוזר: קצב המוזיקה, גלי סינוס, רעש חלק, ומעבר על רשימה שחוזרת על עצמה. מספרים שחוזרים בהרבה מקומות (שניות בדקה, סיבוב שלם) מקבלים כאן שם אחד |
 | [TutorialRound](Assets/Scripts/Game/TutorialRound.cs), [RestartKey](Assets/Scripts/Game/RestartKey.cs) | החוקים של השלב (מחיר ההיתפסות, הניצחון), והתחלה מחדש |
 | [GameEvent](Assets/Scripts/Events/GameEvent.cs) | אירוע כנכס: השולח והמאזינים לא מכירים זה את זה |
 | [ThoughtLine](Assets/Scripts/UI/ThoughtLine.cs), [ThoughtOnEvent](Assets/Scripts/UI/ThoughtOnEvent.cs), [HopeBar](Assets/Scripts/UI/HopeBar.cs), [SoundOnEvent](Assets/Scripts/Audio/SoundOnEvent.cs), [LoopOnEvent](Assets/Scripts/Audio/LoopOnEvent.cs), [WalkingSteps](Assets/Scripts/Audio/WalkingSteps.cs) | המחשבות, מד התקווה והצלילים |
@@ -225,6 +228,9 @@ flowchart LR
 | [LevelLayoutTests](Assets/Tests/EditMode/LevelLayoutTests.cs) | קריאת המפה: קירות, מיקום בעולם, חיפוש תווים, מסלול השומר |
 | [FrozenDaysPlanTests](Assets/Tests/EditMode/FrozenDaysPlanTests.cs) | סך השינוי בתקווה בימים הקפואים, כדי שמי שמדלג יגיע לאותה תקווה (30) |
 | [OpeningLookTests](Assets/Tests/EditMode/OpeningLookTests.cs) | המראה של הסרט מתקרב ליעד בלי לעבור אותו, לשני הכיוונים |
+| [GuardSightTests](Assets/Tests/EditMode/GuardSightTests.cs) | מה בתוך החרוט של הפנס (קרוב, רחוק מדי, בצד, מאחור), והחשיפה: מתמלאת מהר יותר מקרוב, מתרוקנת, ונשארת בין 0 ל-1 |
+| [ScreenEdgeTests](Assets/Tests/EditMode/ScreenEdgeTests.cs) | הסמן: נשאר על היעד כשהוא בשדה הראייה, נדחף לשוליים כשהוא בצד או מאחור, והחץ פונה לכיוון הנכון |
+| [WavesTests](Assets/Tests/EditMode/WavesTests.cs) | קצב המוזיקה, גלי הסינוס, הפיזור על רשימה, הרעש, והמעבר על רשימה שחוזרת (כולל רשימה ריקה) |
 
 ## מה עוד לא בנוי
 

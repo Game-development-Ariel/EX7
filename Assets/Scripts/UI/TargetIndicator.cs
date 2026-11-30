@@ -65,35 +65,12 @@ public class TargetIndicator : MonoBehaviour
             return;
         }
 
-        // Viewport coordinates: (0,0) is the bottom left of the screen, (1,1) the top right, and z is the distance ahead.
         Vector3 onScreen = view.WorldToViewportPoint(target.position + Vector3.up * heightAbovePlace);
-        Vector2 fromMiddle = new Vector2(onScreen.x - 0.5f, onScreen.y - 0.5f);
-        bool behind = onScreen.z < 0f;
-        if (behind)
-        {
-            // A point behind the camera comes out mirrored, so it is flipped back, and it always belongs at the edge.
-            fromMiddle = -fromMiddle;
-        }
+        Vector2 fromMiddle = ScreenEdge.Place(onScreen, edge, out bool outOfView);
+        // Out of view the arrow points the way to turn. In view the marker is on the place, and the arrow points down at it.
+        arrow.localRotation = outOfView ? Quaternion.Euler(0f, 0f, ScreenEdge.ArrowAngle(fromMiddle)) : Quaternion.identity;
 
-        bool outOfView = behind || Mathf.Abs(fromMiddle.x) > edge || Mathf.Abs(fromMiddle.y) > edge;
-        if (outOfView)
-        {
-            if (fromMiddle.sqrMagnitude < 0.0001f)
-            {
-                fromMiddle = Vector2.down; // Exactly behind: there is no side to prefer.
-            }
-            // Stretch the direction until it touches the square of the allowed area.
-            fromMiddle *= edge / Mathf.Max(Mathf.Abs(fromMiddle.x), Mathf.Abs(fromMiddle.y));
-            // The arrow picture points down, which is -90 degrees, so 90 is added to turn it to the direction.
-            float angle = Mathf.Atan2(fromMiddle.y, fromMiddle.x) * Mathf.Rad2Deg + 90f;
-            arrow.localRotation = Quaternion.Euler(0f, 0f, angle);
-        }
-        else
-        {
-            arrow.localRotation = Quaternion.identity;
-        }
-
-        Vector2 anchor = new Vector2(0.5f + fromMiddle.x, 0.5f + fromMiddle.y);
+        Vector2 anchor = ScreenEdge.Middle + fromMiddle;
         marker.anchorMin = anchor;
         marker.anchorMax = anchor;
         distanceText.text = Mathf.RoundToInt(distance) + " m";

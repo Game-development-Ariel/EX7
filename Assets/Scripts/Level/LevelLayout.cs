@@ -24,6 +24,10 @@ public class LevelLayout : ScriptableObject
     public const char Bucket = 'K';
     public const char Puddle = 'P';
 
+    // The guard's route is the digits 1 to 9 on the map, so a route has up to nine points.
+    public const char FirstRouteDigit = '1';
+    public const char LastRouteDigit = '9';
+
     [Tooltip("The rows of the map. Row 0 is the north side. All the rows have the same length")]
     public string[] rows = new string[0];
 
@@ -97,7 +101,7 @@ public class LevelLayout : ScriptableObject
     public List<Vector2Int> GuardRoute()
     {
         var route = new List<Vector2Int>();
-        for (char digit = '1'; digit <= '9'; digit++)
+        for (char digit = FirstRouteDigit; digit <= LastRouteDigit; digit++)
         {
             List<Vector2Int> places = FindAll(digit);
             if (places.Count == 0)

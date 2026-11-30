@@ -7,6 +7,9 @@ using UnityEngine;
 [RequireComponent(typeof(Light))]
 public class LightFlicker : MonoBehaviour
 {
+    // Bulbs start somewhere in the first this-many units of the noise. Far enough apart that no two tremble alike.
+    private const float NoiseStartsSpread = 100f;
+
     [Tooltip("How far the light drifts below its full strength, as a part of it. 0.15 means down to 85%")]
     [Range(0f, 1f)]
     [SerializeField] private float drift = 0.15f;
@@ -34,7 +37,7 @@ public class LightFlicker : MonoBehaviour
         bulb = GetComponent<Light>();
         fullIntensity = bulb.intensity;
         // Every bulb starts at another place of the noise, so they don't tremble together.
-        noiseStart = Random.value * 100f;
+        noiseStart = Random.value * NoiseStartsSpread;
     }
 
     private void Update()
@@ -44,7 +47,7 @@ public class LightFlicker : MonoBehaviour
         float intensity = fullIntensity * (1f - drift * noise);
 
         // The chance of a dip starting in this frame: dips per second times the length of the frame.
-        if (dipSecondsLeft <= 0f && Random.value < dipsPerMinute / 60f * Time.deltaTime)
+        if (dipSecondsLeft <= 0f && Random.value < dipsPerMinute / Waves.SecondsPerMinute * Time.deltaTime)
         {
             dipSecondsLeft = dipSeconds;
         }

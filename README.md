@@ -6,7 +6,8 @@
 
 מסמך העיצוב ([הרכיבים הרשמיים, מטלה 4](docs/formal-elements.md)) הגדיר את המשחק בתלת-ממד. הגרסאות הדו-ממדיות במטלות 3 ו-4 היו אב-טיפוס, כדי לבדוק את הרעיון מהר. לכן כאן, בחלק א, המשחק האמיתי בתלת-ממד, וחלק ב (הרמה "בממד האחר") בדו-ממד, עם Tilemap.
 
-* **לשחק:** (הקישור לאיץ' ייכנס כאן אחרי ההעלאה)
+* **לשחק:** https://game-dev-ariel.itch.io/ex6-light-in-the-tunnel
+* חלק ב בדפדפן: https://game-dev-ariel.itch.io/ex6-tilemap
 * חלק ב של המטלה (רמה אחת בדו-ממד עם Tilemap) נמצא במאגר נפרד: [Game-development-Ariel/tilemap](https://github.com/Game-development-Ariel/tilemap)
 * מסמך העיצוב של המשחק, מהמטלה הקודמת: [dramatic-elements.md](https://github.com/Game-development-Ariel/ex5/blob/main/dramatic-elements.md)
 * הרכיבים הרשמיים (מטלה 4), עם חוויית השחקן והגבולות: [docs/formal-elements.md](docs/formal-elements.md)

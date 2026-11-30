@@ -71,6 +71,8 @@ public static class HeroBuilder
         SetupTools.SetField(freeze, "movement", movement);
         SetupTools.SetField(freeze, "look", look);
         SetupTools.SetField(freeze, "heroAwake", GameAssets.HeroAwake);
+        SetupTools.SetField(freeze, "playerCaught", GameAssets.PlayerCaught);
+        SetupTools.SetField(freeze, "heroRecovered", GameAssets.HeroRecovered);
         SetupTools.SetField(freeze, "levelWon", GameAssets.LevelWon);
         return hero;
     }

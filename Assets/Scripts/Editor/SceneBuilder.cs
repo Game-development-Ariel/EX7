@@ -311,7 +311,7 @@ public static class SceneBuilder
         GameObject effects = AddSource(sounds.transform, "Effects", null, 1f).gameObject;
         AddSound(effects, GameAssets.GameStarted, "Click");
         AddSound(effects, GameAssets.OpeningFinished, "Wake");
-        AddSound(effects, GameAssets.PlayerCaught, "Caught");
+        AddSound(effects, GameAssets.PlayerCaught, GameAssets.BeatingSound);
         AddSound(effects, GameAssets.BottlePicked, "Water");
         AddSound(effects, GameAssets.DoorOpened, "CrateTouch");
         AddSound(effects, GameAssets.LevelWon, "Win");

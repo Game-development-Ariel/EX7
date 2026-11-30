@@ -96,7 +96,7 @@
 | [OpeningScreen](Assets/Scripts/UI/OpeningScreen.cs) | הכיתוב, השוליים הכהים ורמז הדילוג |
 | [OpeningAudio](Assets/Scripts/Audio/OpeningAudio.cs) | המוזיקה של המסיבה והצליל של כל חלק |
 | [RocketAlarm](Assets/Scripts/Audio/RocketAlarm.cs) | האזעקה ו"צבע אדום" בזמן ההתקפה: נשמעים לפי כמות הרקטות, הסירנה חלשה ברקע והקול בולט מעליה |
-| [EyesOpening](Assets/Scripts/UI/EyesOpening.cs) | העיניים שנפתחות. בסוף מורם EyesOpen, והימים הקפואים מתחילים. גם המסך השחור של היתפסות ושל סוף השלב |
+| [EyesOpening](Assets/Scripts/UI/EyesOpening.cs) | העיניים שנפתחות. בסוף מורם EyesOpen, והימים הקפואים מתחילים. גם המסך השחור של היתפסות ושל סוף השלב. אחרי היתפסות העיניים נשארות סגורות כל זמן שנשמעות המכות, ואז מורם HeroRecovered |
 
 ### שלב הלימוד
 
@@ -122,7 +122,7 @@
 | [TurnMeter](Assets/Scripts/Player/TurnMeter.cs) | סופר כמה מעלות הגיבור הסתובב (לצעד הראשון) |
 | [Hope](Assets/Scripts/Player/Hope.cs), [HopeLight](Assets/Scripts/Player/HopeLight.cs) | התקווה (עם רצפה), והאור סביב הגיבור שגדל איתה |
 | [BottleCarrier](Assets/Scripts/Player/BottleCarrier.cs), [HeldBottle](Assets/Scripts/Player/HeldBottle.cs) | האם הגיבור נושא את הבקבוק, והבקבוק שנראה ביד |
-| [PlayerFreeze](Assets/Scripts/Player/PlayerFreeze.cs), [PlayerRespawn](Assets/Scripts/Player/PlayerRespawn.cs) | אין שליטה בזמן הסרט ואחרי סוף השלב, והחזרה לתא אחרי היתפסות |
+| [PlayerFreeze](Assets/Scripts/Player/PlayerFreeze.cs), [PlayerRespawn](Assets/Scripts/Player/PlayerRespawn.cs) | אין שליטה בזמן הסרט, בזמן שהעיניים סגורות אחרי היתפסות ואחרי סוף השלב, והחזרה לתא אחרי היתפסות |
 | [SlowZone](Assets/Scripts/Level/SlowZone.cs) | ההריסות במסדרון שקרס: בתוכן הגיבור הולך בחצי מהירות |
 
 ### השומר והסכנה
@@ -207,6 +207,8 @@ flowchart LR
     PlayerCaught ==> PlayerRespawn
     PlayerCaught ==> BottleCarrier
     PlayerCaught ==> EyesOpening
+    PlayerCaught ==> PlayerFreeze
+    EyesOpening ==> HeroRecovered([HeroRecovered]) ==> PlayerFreeze
     BottleCarrier ==> BottlePicked([BottlePicked]) ==> EventStep
     BottleCarrier ==> BottleDelivered([BottleDelivered]) ==> TutorialRound
     TutorialRound ==> LevelWon([LevelWon])
@@ -321,5 +323,9 @@ flowchart LR
 הסצנות נבנות מקוד. אחרי שינוי במפה, בנכס של רמה או בכלי העורך מריצים `Tools > Tunnel > Build All Scenes` (או רק `Build Tutorial Scene` / `Build Level Scenes`). את הטקסטורות ואת ציורי הסרט צובעים מחדש ב-`Tools > Tunnel > Paint Textures` וב-`Tools > Tunnel > Paint Opening Pictures`.
 
 **בדפדפן:** לכל הפלטפורמות יש נכס רינדור אחד (`Assets/Settings/Mobile_RPAsset`), עם צללים לאורות נקודתיים. בלי זה כל המשטחים המוארים יוצאים שחורים ב-WebGL, אז לא לכבות שם את Additional Lights > Cast Shadows. בנייה לדפדפן: `Tools > Tunnel > Build WebGL` (יוצאת לתיקייה `../ex6-webgl-build`, מחוץ למאגר).
+
+## קרדיטים
+
+צליל המכות כשנתפסים (`Beating.wav`) נבנה משני צלילים חינמיים של [Mixkit](https://mixkit.co/free-sound-effects/punch/), ברישיון Mixkit (בלי חובת קרדיט): "Strong punches to the body" ו-"Body cutting impact".
 
 </div>

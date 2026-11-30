@@ -31,10 +31,14 @@ public static class GameAssets
     public static GameEvent HeroAwake => Event("HeroAwake");
     public static GameEvent DoorOpened => Event("DoorOpened");
     public static GameEvent PlayerCaught => Event("PlayerCaught");
+    public static GameEvent HeroRecovered => Event("HeroRecovered");
     public static GameEvent BottlePicked => Event("BottlePicked");
     public static GameEvent BottleDropped => Event("BottleDropped");
     public static GameEvent BottleDelivered => Event("BottleDelivered");
     public static GameEvent LevelWon => Event("LevelWon");
+
+    // The blows heard in the dark when the hero is caught. The eyes stay shut for as long as it plays.
+    public const string BeatingSound = "Beating";
 
     private static GameEvent Event(string name)
     {

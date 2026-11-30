@@ -266,7 +266,15 @@ public static class HudBuilder
         SetupTools.SetField(eyes, "openingFinished", GameAssets.OpeningFinished);
         SetupTools.SetField(eyes, "eyesOpen", GameAssets.EyesOpen);
         SetupTools.SetField(eyes, "playerCaught", GameAssets.PlayerCaught);
+        SetupTools.SetField(eyes, "heroRecovered", GameAssets.HeroRecovered);
         SetupTools.SetField(eyes, "levelWon", GameAssets.LevelWon);
+
+        // The eyes close, stay shut and open again: the shut part is what is left of the blows after the closing.
+        var eyesFields = new UnityEditor.SerializedObject(eyes);
+        float closing = eyesFields.FindProperty("secondsToClose").floatValue;
+        float blows = GameAssets.Sound(GameAssets.BeatingSound).length;
+        eyesFields.FindProperty("blackSecondsWhenCaught").floatValue = Mathf.Max(0f, blows - closing);
+        eyesFields.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void AddThought(GameObject hud, ThoughtLine line, GameEvent gameEvent, string thought, float seconds)

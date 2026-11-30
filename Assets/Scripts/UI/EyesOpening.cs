@@ -5,7 +5,8 @@ using UnityEngine.UI;
 /// <summary>
 /// The black of closed eyes. After the opening film the eyes open slowly, close once more like a heavy blink, and open.
 /// When they are open it raises EyesOpen, and the frozen days begin.
-/// The same black closes for a moment when the hero is caught, and closes for good when the stage ends.
+/// The same black closes when the hero is caught, for as long as the blows are heard, and then raises HeroRecovered.
+/// It closes for good when the stage ends.
 /// </summary>
 public class EyesOpening : MonoBehaviour
 {
@@ -15,6 +16,10 @@ public class EyesOpening : MonoBehaviour
     [SerializeField] private GameEvent openingFinished;
     [SerializeField] private GameEvent eyesOpen;
     [SerializeField] private GameEvent playerCaught;
+
+    [Tooltip("Raised when the eyes are open again after being caught. From then the player controls the hero again")]
+    [SerializeField] private GameEvent heroRecovered;
+
     [SerializeField] private GameEvent levelWon;
 
     [Header("Waking up")]
@@ -27,6 +32,7 @@ public class EyesOpening : MonoBehaviour
 
     [Header("Caught, and the end of the stage")]
     [SerializeField] private float secondsToClose = 0.5f;
+    [Tooltip("Seconds the eyes stay fully shut after being caught. The builder sets it so the black lasts as long as the blows")]
     [SerializeField] private float blackSecondsWhenCaught = 0.6f;
     [SerializeField] private float secondsBeforeEndFade = 2f;
 
@@ -79,6 +85,7 @@ public class EyesOpening : MonoBehaviour
         yield return FadeTo(1f, secondsToClose);
         yield return new WaitForSeconds(blackSecondsWhenCaught);
         yield return FadeTo(0f, secondsToClose);
+        heroRecovered.Raise();
     }
 
     private IEnumerator CloseSlowly()

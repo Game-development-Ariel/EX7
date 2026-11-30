@@ -235,7 +235,7 @@ public static class LevelSceneBuilder
 
         GameObject effects = SceneBuilder.AddSource(sounds.transform, "Effects", null, 1f).gameObject;
         SceneBuilder.AddSound(effects, GameAssets.OpeningFinished, "Wake");
-        SceneBuilder.AddSound(effects, GameAssets.PlayerCaught, "Caught");
+        SceneBuilder.AddSound(effects, GameAssets.PlayerCaught, GameAssets.BeatingSound);
         SceneBuilder.AddSound(effects, GameAssets.DoorOpened, "CrateTouch");
     }
 }

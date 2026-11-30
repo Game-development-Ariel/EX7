@@ -37,24 +37,32 @@ public class TutorialHint : MonoBehaviour
     private void OnEnable()
     {
         director.StepStarted += Show;
+        director.StepReturned += ShowKeys;
     }
 
     private void OnDisable()
     {
         director.StepStarted -= Show;
+        director.StepReturned -= ShowKeys;
     }
 
     private void Show(TutorialStep step)
+    {
+        ShowKeys(step);
+        if (step != null && step.Thought != "")
+        {
+            thoughts.Show(step.Thought, thoughtSeconds);
+        }
+    }
+
+    /// <summary>Only the keys box. Used alone when the director goes back to a step, so the thought of what just happened stays.</summary>
+    private void ShowKeys(TutorialStep step)
     {
         bool hasKeys = step != null && step.Keys != "";
         keysBox.SetActive(hasKeys);
         if (hasKeys)
         {
             keysText.text = step.Keys;
-        }
-        if (step != null && step.Thought != "")
-        {
-            thoughts.Show(step.Thought, thoughtSeconds);
         }
     }
 

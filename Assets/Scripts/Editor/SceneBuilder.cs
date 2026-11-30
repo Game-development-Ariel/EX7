@@ -34,7 +34,7 @@ public static class SceneBuilder
     private static readonly Vector3 HeldBottleTilt = new Vector3(-12f, 0f, 14f);
 
     private static readonly Vector3 MattressTriggerSize = new Vector3(1.5f, 1.5f, 2.3f);
-    private const float BottleTriggerRadius = 1.15f;
+    private const float BottleTriggerRadius = 1.45f;
 
     private const string ArrowSpotName = "Arrow Spot";
     // The arrow floats 1.2 meters above its target, so this puts it at about head height in the doorway.
@@ -329,6 +329,8 @@ public static class SceneBuilder
         EventStep take = AddStep<EventStep>(tutorial, "4 Take the Water",
             "Steps. A flashlight.\nIf the light finds me, they take me back.", "Avoid the light.  Hide in the niches", bottle);
         SetupTools.SetField(take, "doneWhenRaised", GameAssets.BottlePicked);
+        // Caught with the water: it goes back to the crates, and the tutorial goes back to this step.
+        SetupTools.SetField(take, "undoneWhenRaised", GameAssets.BottleDropped);
 
         // The thought of this step is shown by the HUD on BottlePicked, so the step itself has none.
         EventStep bringBack = AddStep<EventStep>(tutorial, "5 Back to the Mattress", "", "Bring the water back to the mattress", mattress);

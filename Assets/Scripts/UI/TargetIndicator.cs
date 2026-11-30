@@ -41,11 +41,13 @@ public class TargetIndicator : MonoBehaviour
     private void OnEnable()
     {
         director.StepStarted += PointAt;
+        director.StepReturned += PointAt;
     }
 
     private void OnDisable()
     {
         director.StepStarted -= PointAt;
+        director.StepReturned -= PointAt;
     }
 
     private void PointAt(TutorialStep step)

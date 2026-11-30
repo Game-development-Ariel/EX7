@@ -96,7 +96,7 @@
 |---|---|
 | [FrozenDays](Assets/Scripts/FrozenDays/FrozenDays.cs), [FrozenDay](Assets/Scripts/FrozenDays/FrozenDay.cs), [FrozenDaysPlan](Assets/Scripts/FrozenDays/FrozenDaysPlan.cs) | הימים הקפואים: רשימת הימים היא נכס ([FrozenDays.asset](Assets/Data/FrozenDays.asset)), והרכיב עובר עליהם לפי הסדר, משנה את התקווה, ובסוף מקים את הגיבור ומרים את HeroAwake |
 | [FrozenDaysView](Assets/Scripts/UI/FrozenDaysView.cs), [TunnelVision](Assets/Scripts/UI/TunnelVision.cs) | התצוגה של הימים (כותרת היום על שחור, מחשבות, הסיבה ליד מד התקווה, הפעולה של היום), ושדה הראייה שנפתח עם התקווה |
-| [TutorialDirector](Assets/Scripts/Tutorial/TutorialDirector.cs) | מריץ את צעדי ההדרכה אחד אחרי השני |
+| [TutorialDirector](Assets/Scripts/Tutorial/TutorialDirector.cs) | מריץ את צעדי ההדרכה אחד אחרי השני. אם צעד שהושלם בוטל (הגיבור נתפס עם המים והם חזרו לארגזים), הוא חוזר אליו, והחץ מצביע שוב על המים |
 | [TutorialStep](Assets/Scripts/Tutorial/TutorialStep.cs) | צעד אחד: מחשבה, מקשים, יעד לחץ, ו"מתי נגמר" |
 | [LookAroundStep](Assets/Scripts/Tutorial/LookAroundStep.cs), [ReachStep](Assets/Scripts/Tutorial/ReachStep.cs), [EventStep](Assets/Scripts/Tutorial/EventStep.cs) | שלושת סוגי הצעדים: הסתובב מספיק, הגיע למקום, או שאירוע הורם |
 | [GuideArrow](Assets/Scripts/Tutorial/GuideArrow.cs) | החץ התלת-ממדי שמרחף מעל היעד של הצעד |
@@ -119,7 +119,7 @@
 
 | מחלקה | מה היא עושה |
 |---|---|
-| [GuardWalk](Assets/Scripts/Guard/GuardWalk.cs) | השומר הולך בין נקודות המסלול |
+| [GuardWalk](Assets/Scripts/Guard/GuardWalk.cs) | השומר הולך בין נקודות המסלול. הוא מתחיל ללכת רק כשסרט הפתיחה נגמר, כדי שהצעדים שלו לא יישמעו בזמן הסרט |
 | [GuardBody](Assets/Scripts/Guard/GuardBody.cs) | הרגליים והיד מתנדנדות לפי המרחק שהוא באמת עבר, כך שהרגליים לא מחליקות |
 | [GuardVision](Assets/Scripts/Guard/GuardVision.cs) | רואה רק את מה שבתוך אור הפנס (מרחק, זווית, ו-Linecast שבודק שאין קיר באמצע), וממלא את החשיפה |
 | [DangerMeter](Assets/Scripts/Game/DangerMeter.cs) | הסכנה כרגע, מ-0 עד 1: החשיפה הגבוהה ביותר מכל השומרים |

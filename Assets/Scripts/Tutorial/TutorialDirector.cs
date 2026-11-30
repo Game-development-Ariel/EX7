@@ -4,6 +4,7 @@ using UnityEngine;
 /// <summary>
 /// Runs the tutorial: one step at a time, in order. When the current step is done it starts the next.
 /// It starts when the hero wakes up. The hint on the HUD and the arrow listen to StepStarted.
+/// If the step before the current one is undone (the hero lost the water), it goes back to that step.
 /// </summary>
 public class TutorialDirector : MonoBehaviour
 {
@@ -17,6 +18,9 @@ public class TutorialDirector : MonoBehaviour
 
     /// <summary>Raised when a step starts. After the last step it is raised once with null: nothing left to teach.</summary>
     public event Action<TutorialStep> StepStarted;
+
+    /// <summary>Raised when the director goes back to a step that was undone. The arrow points at it again, without the step's opening thought.</summary>
+    public event Action<TutorialStep> StepReturned;
 
     private void OnEnable()
     {
@@ -36,7 +40,13 @@ public class TutorialDirector : MonoBehaviour
     private void Update()
     {
         bool isRunning = current >= 0 && current < steps.Length;
-        if (isRunning && steps[current].IsDone)
+        if (isRunning && current > 0 && steps[current - 1].WasUndone)
+        {
+            current--;
+            steps[current].Begin();
+            StepReturned?.Invoke(steps[current]);
+        }
+        else if (isRunning && steps[current].IsDone)
         {
             StartStep(current + 1);
         }

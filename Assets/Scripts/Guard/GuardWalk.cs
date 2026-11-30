@@ -3,6 +3,7 @@ using UnityEngine;
 /// <summary>
 /// The guard walks between the points of his route, in order, and goes back to the first after the last.
 /// At every point he stands a moment. He turns toward where he walks, and his flashlight turns with him.
+/// He starts walking only when the opening film is over, so his steps are not heard during the film.
 /// </summary>
 public class GuardWalk : MonoBehaviour
 {
@@ -21,11 +22,34 @@ public class GuardWalk : MonoBehaviour
     [Tooltip("Seconds he stands at every point")]
     [SerializeField] private float secondsAtEveryPoint = 1.5f;
 
+    [Tooltip("Raised when the opening film ends. The guard stands still until then")]
+    [SerializeField] private GameEvent startWalking;
+
+    private bool isWalking;
     private int next;
     private float secondsLeftStanding;
 
+    private void OnEnable()
+    {
+        startWalking.Subscribe(StartWalking);
+    }
+
+    private void OnDisable()
+    {
+        startWalking.Unsubscribe(StartWalking);
+    }
+
+    private void StartWalking()
+    {
+        isWalking = true;
+    }
+
     private void Update()
     {
+        if (!isWalking)
+        {
+            return;
+        }
         if (secondsLeftStanding > 0f)
         {
             secondsLeftStanding -= Time.deltaTime;

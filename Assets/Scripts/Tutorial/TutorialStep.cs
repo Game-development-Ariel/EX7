@@ -23,7 +23,13 @@ public abstract class TutorialStep : MonoBehaviour
     /// <summary>True when the player did what the step asks. The director then moves to the next step.</summary>
     public abstract bool IsDone { get; }
 
-    /// <summary>Called once when the step becomes the current one.</summary>
+    /// <summary>
+    /// True when a step that was done is not done any more, for example the water was taken and then lost.
+    /// The director then goes back to this step. Most steps can't be undone.
+    /// </summary>
+    public virtual bool WasUndone => false;
+
+    /// <summary>Called when the step becomes the current one, the first time and every time the director comes back to it.</summary>
     public virtual void Begin()
     {
     }

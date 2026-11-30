@@ -122,6 +122,9 @@ public static class PropBuilder
         hum.spatialBlend = 1f; // A 3D sound: it is heard only near the bulb.
         hum.rolloffMode = AudioRolloffMode.Linear;
         hum.maxDistance = HumMaxDistance;
+        // The hum starts when the opening film ends. During the film the tunnel is silent.
+        hum.playOnAwake = false;
+        SetupTools.SetField(bulb.AddComponent<LoopOnEvent>(), "gameEvent", GameAssets.OpeningFinished);
     }
 
     public static void MattressShapes(Transform mattress)

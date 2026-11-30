@@ -71,7 +71,9 @@ public static class GuardBuilder
         body.height = 1.8f;
         body.radius = 0.28f;
         body.center = Vector3.up * 0.9f;
-        SetupTools.SetArray(guard.AddComponent<GuardWalk>(), "route", points);
+        GuardWalk walk = guard.AddComponent<GuardWalk>();
+        SetupTools.SetArray(walk, "route", points);
+        SetupTools.SetField(walk, "startWalking", GameAssets.OpeningFinished);
 
         BuildBody(guard);
         Light flashlight = BuildFlashlight(guard.transform);
@@ -124,11 +126,11 @@ public static class GuardBuilder
             PropBuilder.Shape(leg, "Foot", PrimitiveType.Cube, new Vector3(0f, -LimbScale.y * 2f + FootScale.y / 2f, 0.07f), FootScale, vest);
         }
 
-        GuardBody walk = guard.AddComponent<GuardBody>();
-        SetupTools.SetField(walk, "leftLeg", leftLeg);
-        SetupTools.SetField(walk, "rightLeg", rightLeg);
-        SetupTools.SetField(walk, "freeArm", freeArm);
-        SetupTools.SetField(walk, "upperBody", upper);
+        GuardBody body = guard.AddComponent<GuardBody>();
+        SetupTools.SetField(body, "leftLeg", leftLeg);
+        SetupTools.SetField(body, "rightLeg", rightLeg);
+        SetupTools.SetField(body, "freeArm", freeArm);
+        SetupTools.SetField(body, "upperBody", upper);
     }
 
     /// <summary>A limb that hangs from a pivot: the pivot is at the joint, and the capsule's middle is half its length below it.</summary>

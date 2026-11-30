@@ -12,12 +12,15 @@ using UnityEngine.UI;
 /// </summary>
 public class PauseMenu : MonoBehaviour
 {
+    // The main menu is in the first scene of the build: the tutorial's scene. The levels go back to it.
+    private const int MainMenuScene = 0;
+
     [SerializeField] private GameSettings settings;
 
     [Tooltip("The window itself. It is hidden while the game runs")]
     [SerializeField] private GameObject window;
 
-    [Tooltip("The main menu. While it is showing there is nothing to pause")]
+    [Tooltip("The main menu. While it is showing there is nothing to pause. Empty in a level, which has no menu of its own")]
     [SerializeField] private GameObject mainMenu;
 
     [Header("Buttons")]
@@ -83,7 +86,7 @@ public class PauseMenu : MonoBehaviour
         bool mouseJustFreed = mouseWasCaught && !mouseIsCaught;
         mouseWasCaught = mouseIsCaught;
 
-        if (mainMenu.activeInHierarchy)
+        if (mainMenu != null && mainMenu.activeInHierarchy)
         {
             return;
         }
@@ -123,19 +126,19 @@ public class PauseMenu : MonoBehaviour
     private void RestartStage()
     {
         SessionStart.GoStraightToStage = true;
-        Reload();
+        Load(SceneManager.GetActiveScene().buildIndex);
     }
 
     private void LeaveToMainMenu()
     {
         SessionStart.GoStraightToStage = false;
-        Reload();
+        Load(MainMenuScene);
     }
 
-    private void Reload()
+    private void Load(int sceneIndex)
     {
         StartTimeAgain();
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        SceneManager.LoadScene(sceneIndex);
     }
 
     private static void StartTimeAgain()

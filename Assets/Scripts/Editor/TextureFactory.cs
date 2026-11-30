@@ -19,7 +19,7 @@ public static class TextureFactory
 
     /// <summary>For one pixel: the color, and the height (0 low, 1 high) that the normal map is made from.</summary>
     // Bump this number after changing how a texture is painted, so the scene builder paints them again.
-    private const int Version = 5;
+    private const int Version = 6;
     private const string VersionFile = Folder + "version.txt";
 
     private delegate void Painter(float u, float v, out Color color, out float height);
@@ -34,10 +34,13 @@ public static class TextureFactory
         Paint("Wood", PaintWood);
         Paint("Cloth", PaintCloth);
         Paint("Sack", PaintSack);
+        Paint("PalestinianFlag", PaintPalestinianFlag);
+        Paint("HamasFlag", PaintHamasFlag);
+        Paint("WallMap", PaintWallMap);
         PaintTallyMarks();
         File.WriteAllText(VersionFile, Version.ToString());
         AssetDatabase.Refresh();
-        foreach (string name in new[] { "Concrete", "Earth", "Metal", "Wood", "Cloth", "Sack" })
+        foreach (string name in new[] { "Concrete", "Earth", "Metal", "Wood", "Cloth", "Sack", "PalestinianFlag", "HamasFlag", "WallMap" })
         {
             ImportAsNormalMap(Folder + name + "_Normal.png");
         }
@@ -186,6 +189,68 @@ public static class TextureFactory
 
         height = 0.5f + 0.35f * (weave - 0.5f) + 0.2f * (dirt - 0.5f);
         color = Tint(new Color(0.55f, 0.48f, 0.36f), 0.65f + 0.5f * dirt + 0.15f * (weave - 0.5f));
+    }
+
+    /// <summary>
+    /// The Palestinian flag, hung on the walls of the corridors and the guards' room (topic 8 of the design):
+    /// black, white and green stripes from the top down, and a red triangle at the side of the pole.
+    /// The texture is square and the flag's shape is twice as wide as tall, so the picture is stretched across it.
+    /// </summary>
+    private static void PaintPalestinianFlag(float u, float v, out Color color, out float height)
+    {
+        // The triangle's point is a third of the way across, in the middle of the height.
+        const float trianglePoint = 1f / 3f;
+        float cloth = Fbm(u, v, 6, 3, 83);
+        height = 0.5f + 0.1f * (cloth - 0.5f);
+        Color stripe;
+        if (u < trianglePoint * (1f - Mathf.Abs(v - 0.5f) * 2f))
+        {
+            stripe = new Color(0.8f, 0.08f, 0.14f);
+        }
+        else if (v > 2f / 3f)
+        {
+            stripe = new Color(0.06f, 0.06f, 0.06f);
+        }
+        else if (v > 1f / 3f)
+        {
+            stripe = new Color(0.93f, 0.92f, 0.88f);
+        }
+        else
+        {
+            stripe = new Color(0.02f, 0.47f, 0.24f);
+        }
+        color = Tint(stripe, 0.85f + 0.3f * cloth);
+    }
+
+    /// <summary>
+    /// The green flag of Hamas: a green cloth with a band of white writing across the middle.
+    /// The writing is drawn as white strokes, not as real letters (real Arabic writing is checked with an Arabic speaker first, as the design says).
+    /// </summary>
+    private static void PaintHamasFlag(float u, float v, out Color color, out float height)
+    {
+        const float bandBottom = 0.38f;
+        const float bandTop = 0.62f;
+        float cloth = Fbm(u, v, 6, 3, 97);
+        // Thin wavy strokes inside the band, like a line of handwriting.
+        float strokes = StretchedNoise(u, v, 24, 2, 101);
+        bool writing = v > bandBottom && v < bandTop && strokes > 0.62f;
+        height = 0.5f + 0.1f * (cloth - 0.5f);
+        color = Tint(writing ? new Color(0.95f, 0.95f, 0.92f) : new Color(0.04f, 0.5f, 0.24f), 0.85f + 0.3f * cloth);
+    }
+
+    /// <summary>The map on the guards' wall: old paper with a grid and the lines of roads and borders.</summary>
+    private static void PaintWallMap(float u, float v, out Color color, out float height)
+    {
+        const float gridLines = 8f;
+        const float gridWidth = 0.04f;
+        float paper = Fbm(u, v, 5, 4, 113);
+        float grid = Mathf.Max(Line(u * gridLines, gridWidth), Line(v * gridLines, gridWidth));
+        // The roads and borders: where a smooth noise crosses a level.
+        float roads = 1f - Ramp(0f, 0.012f, Mathf.Abs(Noise(u, v, 4, 127) - 0.5f));
+        height = 0.5f;
+        Color ink = new Color(0.35f, 0.22f, 0.15f);
+        Color baseColor = Tint(new Color(0.86f, 0.8f, 0.64f), 0.85f + 0.25f * paper);
+        color = Color.Lerp(baseColor, ink, Mathf.Max(grid * 0.35f, roads * 0.8f));
     }
 
     /// <summary>

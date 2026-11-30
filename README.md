@@ -13,11 +13,11 @@
 | סעיף | מצב |
 |---|---|
 | **א1, תהליך הפתיחה** | עובד מתחילתו ועד סופו: סרט הפתיחה, ההתעוררות ושלב הלימוד. נבדק גם בעורך וגם בדפדפן |
-| **א2, שלוש רמות נוספות ותפריט** | עוד לא התחלנו. התשתית מוכנה: כל רמה היא נכס [LevelLayout](Assets/Scripts/Level/LevelLayout.cs) של טקסט, ו-[TunnelBuilder](Assets/Scripts/Editor/TunnelBuilder.cs) בונה ממנו מנהרה |
+| **א2, שלוש רמות נוספות ותפריט** | שלוש מפות (קלה, בינונית, קשה) לפי השלבים 2 עד 4 בחזון, עם שומרים שמסיירים, מצלמות אבטחה שמסתובבות, תפאורה לכל אזור ופיזיקה. בתפריט הראשי יש כפתור לכל רמה. פירוט בפרק [שלוש הרמות והתפריט](#שלוש-הרמות-והתפריט-א2) |
 
 ## תהליך הפתיחה: מה רואים
 
-0. **התפריט הראשי.** שם המשחק על מסך שחור, עם אור חלש שמהבהב כמו נורה רחוקה. "Begin" מתחיל את הסרט, ו-"How to play" פותח דף עם המקשים. הכפתורים עובדים בעכבר, וגם בחצים וב-Enter.
+0. **התפריט הראשי.** שם המשחק על מסך שחור, עם אור חלש שמהבהב כמו נורה רחוקה. "Begin" מתחיל את הסרט ושלב הלימוד. מתחתיו יש כפתור לכל אחת משלוש הרמות, ו-"How to play" פותח דף עם המקשים. הכפתורים עובדים בעכבר, וגם בחצים וב-Enter.
 1. **סרט הפתיחה** (55 שניות, בלי שליטה, לפי "הפתיחה, שנייה אחרי שנייה" במסמך העיצוב). הסרט הוא סצנה מונפשת בשכבות:
 
 | שנייה | מה רואים | מה שומעים |
@@ -88,6 +88,7 @@
 | [OpeningCamera](Assets/Scripts/UI/OpeningCamera.cs) | ה"מצלמה" של הסרט: רעידה, התקרבות לצמיד, והנפילה |
 | [OpeningScreen](Assets/Scripts/UI/OpeningScreen.cs) | הכיתוב, השוליים הכהים ורמז הדילוג |
 | [OpeningAudio](Assets/Scripts/Audio/OpeningAudio.cs) | המוזיקה של המסיבה והצליל של כל חלק |
+| [RocketAlarm](Assets/Scripts/Audio/RocketAlarm.cs) | האזעקה ו"צבע אדום" בזמן ההתקפה: נשמעים לפי כמות הרקטות, הסירנה חלשה ברקע והקול בולט מעליה |
 | [EyesOpening](Assets/Scripts/UI/EyesOpening.cs) | העיניים שנפתחות. בסוף מורם EyesOpen, והימים הקפואים מתחילים. גם המסך השחור של היתפסות ושל סוף השלב |
 
 ### שלב הלימוד
@@ -115,23 +116,31 @@
 | [Hope](Assets/Scripts/Player/Hope.cs), [HopeLight](Assets/Scripts/Player/HopeLight.cs) | התקווה (עם רצפה), והאור סביב הגיבור שגדל איתה |
 | [BottleCarrier](Assets/Scripts/Player/BottleCarrier.cs), [HeldBottle](Assets/Scripts/Player/HeldBottle.cs) | האם הגיבור נושא את הבקבוק, והבקבוק שנראה ביד |
 | [PlayerFreeze](Assets/Scripts/Player/PlayerFreeze.cs), [PlayerRespawn](Assets/Scripts/Player/PlayerRespawn.cs) | אין שליטה בזמן הסרט ואחרי סוף השלב, והחזרה לתא אחרי היתפסות |
+| [SlowZone](Assets/Scripts/Level/SlowZone.cs) | ההריסות במסדרון שקרס: בתוכן הגיבור הולך בחצי מהירות |
 
 ### השומר והסכנה
 
 | מחלקה | מה היא עושה |
 |---|---|
-| [GuardWalk](Assets/Scripts/Guard/GuardWalk.cs) | השומר הולך בין נקודות המסלול. הוא מתחיל ללכת רק כשסרט הפתיחה נגמר, כדי שהצעדים שלו לא יישמעו בזמן הסרט |
+| [GuardWalk](Assets/Scripts/Guard/GuardWalk.cs) | השומר הולך בין נקודות המסלול, ועומד בכל נקודה כמה שניות שהמסלול קובע. הוא מתחיל ללכת רק כשסרט הפתיחה נגמר, כדי שהצעדים שלו לא יישמעו בזמן הסרט |
+| [CameraSweep](Assets/Scripts/Guard/CameraSweep.cs) | מצלמת אבטחה מסתובבת מצד לצד בגל סינוס ([החשבון](Assets/Scripts/Guard/CameraSweep.cs#L35)). העיניים שלה הן GuardVision רגיל, כי גם אצלה **אור הוא להיראות** |
 | [GuardBody](Assets/Scripts/Guard/GuardBody.cs) | הרגליים והיד מתנדנדות לפי המרחק שהוא באמת עבר, כך שהרגליים לא מחליקות |
 | [GuardVision](Assets/Scripts/Guard/GuardVision.cs) | רואה רק את מה שבתוך אור הפנס (מרחק, זווית, ו-Linecast שבודק שאין קיר באמצע), וממלא את החשיפה |
 | [GuardSight](Assets/Scripts/Guard/GuardSight.cs) | החשבון של העיניים, בלי אובייקטים של יוניטי כדי שאפשר לבדוק אותו: האם מקום בתוך החרוט של הפנס, ואיך החשיפה מתמלאת ומתרוקנת |
-| [DangerMeter](Assets/Scripts/Game/DangerMeter.cs) | הסכנה כרגע, מ-0 עד 1: החשיפה הגבוהה ביותר מכל השומרים |
+| [DangerMeter](Assets/Scripts/Game/DangerMeter.cs) | הסכנה כרגע, מ-0 עד 1: החשיפה הגבוהה ביותר מכל השומרים והמצלמות |
 | [DangerVignette](Assets/Scripts/UI/DangerVignette.cs), [Heartbeat](Assets/Scripts/Audio/Heartbeat.cs) | שולי המסך מתכהים והדופק מתגבר לפי הסכנה |
 
 ### העולם, החוקים והשאר
 
 | מחלקה | מה היא עושה |
 |---|---|
-| [LevelLayout](Assets/Scripts/Level/LevelLayout.cs) | המפה של רמה כטקסט, תו לכל משבצת |
+| [LevelLayout](Assets/Scripts/Level/LevelLayout.cs) | המפה של רמה כטקסט, תו לכל משבצת, עם [המקרא המשותף](Assets/Scripts/Level/LevelLayout.cs#L60) ורשימת השומרים. יודעת לבדוק את עצמה: [תווים לא מוכרים](Assets/Scripts/Level/LevelLayout.cs#L243), [התא](Assets/Scripts/Level/LevelLayout.cs#L277) (מילוי מהמזרן עד הדלת), [מרחק בצעדים](Assets/Scripts/Level/LevelLayout.cs#L307) (חיפוש לרוחב) ו[הליכה בקו ישר](Assets/Scripts/Level/LevelLayout.cs#L332) |
+| [GuardRoute](Assets/Scripts/Level/GuardRoute.cs) | המסלול של שומר אחד: עצירות (משבצת ושניות) ומהירות. [בודק](Assets/Scripts/Level/GuardRoute.cs#L34) שכל קטע הוא קו ישר על רצפה, כדי ששומר לא יעבור דרך סלע |
+| [LevelSettings](Assets/Scripts/Level/LevelSettings.cs) | רמה אחת: המפה, השם בתפריט, הכיתוב בתחילת הרמה, והמצלמות (רוחב החרוט, זווית הסיבוב וקצב) |
+| [LevelDressing](Assets/Scripts/Level/LevelDressing.cs) | התפאורה של כל הרמות: צבע הרצפה והחפצים של כל אזור, [שכבות האדמה](Assets/Scripts/Level/LevelDressing.cs#L106) במנהרה שהוא חופר, והאור הרך שמסמן מקום שקט |
+| [LevelZones](Assets/Scripts/Level/LevelZones.cs) | מחלקת את המפה לאזורים (תא, מסדרון, חדר השומרים, מחסן, חדר החשמל, המנהרה), ו[בוחרת](Assets/Scripts/Level/LevelZones.cs#L104) איפה כל חפץ עומד. חפץ על הרצפה לא עומד במעבר צר, בפתח או בדרך של שומר, ו[הפיזור](Assets/Scripts/Level/LevelZones.cs#L161) קבוע, בלי אקראיות |
+| [LevelStart](Assets/Scripts/Game/LevelStart.cs) | מתחיל רמה בלי סרט: מעלה את האירוע של סוף הסרט, וכשהעיניים נפתחות נותן שליטה |
+| [LoadSceneButton](Assets/Scripts/UI/LoadSceneButton.cs) | כפתור בתפריט שפותח סצנה של רמה |
 | [Door](Assets/Scripts/Level/Door.cs) | דלת התא, שנפתחת על ציר |
 | [WaterBottle](Assets/Scripts/Items/WaterBottle.cs), [MattressGoal](Assets/Scripts/Items/MattressGoal.cs) | הבקבוק והמזרן |
 | [LightFlicker](Assets/Scripts/Effects/LightFlicker.cs), [Billboard](Assets/Scripts/Effects/Billboard.cs) | נורה שמהבהבת, והילה שפונה תמיד למצלמה |
@@ -146,14 +155,18 @@
 
 | מחלקה | מה היא בונה |
 |---|---|
-| [SceneBuilder](Assets/Scripts/Editor/SceneBuilder.cs) | את כל הסצנה: מבקש את החלקים משאר הבונים ומחבר אותם |
+| [SceneBuilder](Assets/Scripts/Editor/SceneBuilder.cs) | את כל הסצנה של שלב הלימוד: מבקש את החלקים משאר הבונים ומחבר אותם |
+| [LevelSceneBuilder](Assets/Scripts/Editor/LevelSceneBuilder.cs) | את הסצנה של כל רמה מהנכס שלה ([הבנייה](Assets/Scripts/Editor/LevelSceneBuilder.cs#L73)). לפני הבנייה [בודק את המפה](Assets/Scripts/Editor/LevelSceneBuilder.cs#L41) וכותב כל בעיה |
+| [LevelDefaults](Assets/Scripts/Editor/LevelDefaults.cs) | את הערכים הראשונים של נכסי הרמות: [המפות מהחזון](Assets/Scripts/Editor/LevelDefaults.cs#L59), [המסלולים](Assets/Scripts/Editor/LevelDefaults.cs#L141) מהטקסט שמתחת לכל מפה, ו[התפאורה](Assets/Scripts/Editor/LevelDefaults.cs#L210) מנושא 8. רץ רק כשנכס חסר |
+| [LevelPropBuilder](Assets/Scripts/Editor/LevelPropBuilder.cs) | את החפצים של הרמות: [מסתורים](Assets/Scripts/Editor/LevelPropBuilder.cs#L330), [שקי חול](Assets/Scripts/Editor/LevelPropBuilder.cs#L366), [הריסות](Assets/Scripts/Editor/LevelPropBuilder.cs#L458), [אדמה שעוד לא נחפרה](Assets/Scripts/Editor/LevelPropBuilder.cs#L482), ו[התפאורה של כל אזור](Assets/Scripts/Editor/LevelPropBuilder.cs#L197) |
+| [CameraBuilder](Assets/Scripts/Editor/CameraBuilder.cs), [HeroBuilder](Assets/Scripts/Editor/HeroBuilder.cs) | את מצלמת האבטחה (גוף, עדשה, חרוט אור וזמזום), ואת הגיבור שמשותף לכל הסצנות |
 | [TunnelBuilder](Assets/Scripts/Editor/TunnelBuilder.cs), [MeshParts](Assets/Scripts/Editor/MeshParts.cs) | את הקירות, הרצפה והתקרה מהמפה. משבצת עם קירות משני הצדדים היא מסדרון ומקבלת תקרה מקושתת |
-| [TextureFactory](Assets/Scripts/Editor/TextureFactory.cs) | את הטקסטורות (בטון, אדמה, מתכת, עץ, בד) ואת מפות הנורמלים שלהן, מרעש שחוזר על עצמו בלי תפר |
+| [TextureFactory](Assets/Scripts/Editor/TextureFactory.cs) | את הטקסטורות (בטון, אדמה, מתכת, עץ, בד, שק, דגל פלסטין, דגל חמאס, מפה) ואת מפות הנורמלים שלהן, מרעש שחוזר על עצמו בלי תפר |
 | [PropBuilder](Assets/Scripts/Editor/PropBuilder.cs) | את החפצים: נורות, מזרן, דלי, יומן, קיר הספירה, דלת, ארגזים, שלולית, צינורות וכבלים |
 | [GuardBuilder](Assets/Scripts/Editor/GuardBuilder.cs) | את השומר ואת אלומת הפנס שלו |
 | [PostFxBuilder](Assets/Scripts/Editor/PostFxBuilder.cs) | את מראה התמונה: זוהר (bloom), שוליים כהים, גרעיניות וצבעים דהויים וחמים |
 | [PauseMenuBuilder](Assets/Scripts/Editor/PauseMenuBuilder.cs) | את חלון העצירה ואת שלושת המחוונים שלו |
-| [MenuBuilder](Assets/Scripts/Editor/MenuBuilder.cs) | את התפריט הראשי ואת ה-EventSystem שמעביר לו עכבר ומקלדת |
+| [MenuBuilder](Assets/Scripts/Editor/MenuBuilder.cs) | את התפריט הראשי, עם [כפתור לכל רמה](Assets/Scripts/Editor/MenuBuilder.cs#L65), ואת ה-EventSystem שמעביר לו עכבר ומקלדת |
 | [OpeningBuilder](Assets/Scripts/Editor/OpeningBuilder.cs), [OpeningArtFactory](Assets/Scripts/Editor/OpeningArtFactory.cs) | את שכבות הסרט, ואת הציורים שלו (הרוקדים, היד, הצמיד, האלומות, שובלי הרקטות) |
 | [HudBuilder](Assets/Scripts/Editor/HudBuilder.cs), [GameAssets](Assets/Scripts/Editor/GameAssets.cs), [SetupTools](Assets/Scripts/Editor/SetupTools.cs), [ProjectBuilder](Assets/Scripts/Editor/ProjectBuilder.cs) | את הממשק, את הנכסים והחומרים, ואת הגרסה לדפדפן |
 
@@ -199,25 +212,48 @@ flowchart LR
 
 ### המפה של שלב הלימוד
 
-המפה היא טקסט בנכס [TutorialLayout](Assets/Data/TutorialLayout.asset). `#` קיר, `.` רצפה, `@` הגיבור, `S` המזרן, `N` היומן, `K` הדלי, `D` הדלת, `W` המים, `L` נורה, `P` שלולית, והספרות הן נקודות המסלול של השומר לפי הסדר. שתי המשבצות הבודדות מצפון ומדרום לטבעת הן גומחות המסתור.
+המפה היא טקסט בנכס [TutorialLayout](Assets/Data/TutorialLayout.asset), עם אותו מקרא של כל הרמות (בפרק הבא). `#` קיר, `.` רצפה, `@` הגיבור, `S` המזרן, `N` היומן, `K` הדלי, `D` הדלת, `W` המים, `L` נורה, `P` שלולית. שתי המשבצות הבודדות מצפון ומדרום לטבעת הן גומחות המסתור. המסלול של השומר הוא רשימה בנכס, ולא ספרות על המפה: ארבע הפינות של הטבעת, (6,2), (16,2), (16,6) ו-(6,6), ועמידה של שנייה וחצי בכל אחת.
 
 <div dir="ltr">
 
 ```
 #######################
 ###########.###########
-#S.L.#1.........2######
+#S@L.#...........######
 #....#.#########.######
-#N.@.D.#########L.W####
+#N...D.#########L.W####
 #K...#.#########.######
-#....#4.P..L....3######
+#....#..P..L.....######
 ###########.###########
 #######################
 ```
 
 </div>
 
-## בדיקות יחידה
+## שלוש הרמות והתפריט (א2)
+
+שלוש הרמות הן השלבים 2, 3 ו-4 בחזון של המשחק (`story-and-levels.md`), ו"מפת המשחק" ב[מסמך העיצוב](https://github.com/Game-development-Ariel/ex5/blob/main/dramatic-elements.md). התפאורה לקוחה מנושא 8 שם (בניית עולם), ורוחב החרוט של המצלמות מנושא 1.2. המפות הועתקו כמו שהן מהתרשימים, והמסלולים של השומרים מהטקסט שמתחת לכל תרשים. כל רמה היא סצנה נפרדת, ובתפריט הראשי יש כפתור לכל אחת. בחלון העצירה (Esc), "Main menu" חוזר לתפריט.
+
+| רמה | בחזון | מה יש במפה | שומרים | מצלמות |
+|---|---|---|---|---|
+| **קלה** | שלב 2, "יום 23" | התא, המסדרון, חדר השומרים, המחסן, ופנייה עם קיר של שקי חול וסימני ספירה של הקודמים | אחד, מסייר מחדר השומרים עד המחסן ועוצר 5 שניות בכל קצה | אחת, חרוט של 45 מעלות |
+| **בינונית** | שלב 3, "יום 140" | אותה מנהרה שתי שורות נמוך יותר, ועוד חדר החשמל (עם כבל ושומר יושב) והמסדרון שקרס (הריסות שעוברים בהן בחצי מהירות, וכבל שני) | שניים: המסייר, ושומר שיושב 20 שניות בחדר החשמל ואז הולך עד הפנייה וחוזר | שתיים, 60 מעלות |
+| **קשה** | שלב 4, "הלילה" | הכול, ועוד המנהרה שהוא חופר: שלושה מטרים חפורים מאחורי השקים (שהוזזו הצידה), ואחריהם אדמה בשלוש שכבות (חול, חומה ולחה, כהה), השורש והיציאה. המזרן הוא המקום השקט היחיד | שלושה: השניים מהבינונית, ושומר שיוצא מחדר השומרים כל דקה בערך ובודק את דלת התא | שתיים, 75 מעלות, מסתובבות מהר יותר |
+
+**מה חי ברמות:** השומרים הולכים במסלולים שלהם, המצלמות מסתובבות, ושניהם תופסים עם אותו GuardVision של שלב הלימוד. מי שנתפס חוזר למזרן. דלת התא נפתחת ב-E. אין עדיין משימות, חפירה או תקווה ברמות: זה השלב הבא.
+
+**התפאורה לפי נושא 8:** לכל אזור צבע רצפה משלו וחפצים משלו. בחדר השומרים יש אור חזק, כיסאות פלסטיק, תה, רדיו, מאוורר, נשק, מזרנים, חטיפים, דגלים ומפה. במחסן יש ארגזי סיוע, בקבוקי מים ושקי קמח, ובחדר החשמל לוחות חשמל ומנורה שבורה. במסדרונות יש נורות תלויות, דגלי פלסטין ודגלי חמאס. ארגזים, כיסאות ושקי חול חוסמים מעבר, ושאר החפצים לא. מקום שקט (המזרן וכל `Q`) מסומן באור חם ועמום. את כל זה משנים בנכס [LevelDressing](Assets/Data/Levels/LevelDressing.asset), בלי קוד.
+
+**המקרא המשותף** (ב-[LevelLayout](Assets/Scripts/Level/LevelLayout.cs)): `#` סלע, `C` `V` מצלמה על הקיר, `T` סימני ספירה על הקיר. רצפה: `.` (תא או מסדרון), `r` חדר השומרים, `s` מחסן, `e` חדר החשמל. על הרצפה: `@` הגיבור (בלעדיו הוא מתחיל על המזרן), `S` מזרן, `N` יומן, `D` דלת התא, `d` דלת חדר החשמל, `W` מים, `F` אוכל, `L` נורה, `M` מנורה שבורה, `K` דלי, `P` שלולית, `H` מסתור, `Q` פינה שקטה, `B` שקי חול, `c` כבל, `g` כיסא של שומר, `x` הריסות. המנהרה שהוא חופר: `=` חפור, `~` אדמה, `Y` השורש, `O` היציאה. שני תווים שונים מהתרשימים בחזון, כי המקרא כבר השתמש בהם: הכבלים (שם `1` ו-`2`) הם כאן `c`, והמנורה השבורה (שם `L`) היא כאן `M`.
+
+**מה מתכווננים מהעורך:** כל רמה היא שני נכסים ב-`Assets/Data/Levels`: המפה (`EasyLayout`, עם רשימת השומרים, העצירות והשניות) וההגדרות (`EasyLevel`, עם השם בתפריט, הכיתוב והמצלמות). אחרי שינוי מריצים `Tools > Tunnel > Build All Scenes`.
+
+**הבדלים מהחזון, בכוונה או לבינתיים:**
+* הסיבוב של השומר המסייר לוקח כ-50 שניות ולא 30, כי בתלת-ממד הוא הולך במהירות של אדם. המהירות היא שדה במסלול.
+* בחזון שומר 2 הולך "מחדר החשמל עד הפנייה". כאן הוא יוצא דרך הדלת של החדר, ולכן היא פתוחה תמיד.
+* במסתור שבתוך המסדרון יש ערימת ארגזים לעמוד מאחוריה. מסתור בקצה סגור הוא גומחה, והסלע עצמו מסתיר.
+* כתובות בערבית עוד אין, כי לפי מסמך העיצוב כל כיתוב בערבית נבדק קודם עם דובר ערבית. בדגל חמאס הכתב מצויר כקווים לבנים.
+
 
 ב-[Assets/Tests/EditMode](Assets/Tests/EditMode), מ-Window > General > Test Runner:
 
@@ -225,12 +261,16 @@ flowchart LR
 |---|---|
 | [OpeningTimelineTests](Assets/Tests/EditMode/OpeningTimelineTests.cs) | איזה חלק של הסרט מתנגן בכל שנייה |
 | [TurnMeterTests](Assets/Tests/EditMode/TurnMeterTests.cs) | הסיבוב מצטבר לשני הכיוונים, ומעבר דרך 360 נספר נכון |
-| [LevelLayoutTests](Assets/Tests/EditMode/LevelLayoutTests.cs) | קריאת המפה: קירות, מיקום בעולם, חיפוש תווים, מסלול השומר |
+| [LevelLayoutTests](Assets/Tests/EditMode/LevelLayoutTests.cs) | קריאת המפה: קירות (גם מצלמה על קיר), דלתות, אדמה שלא נחפרה, איפה הגיבור מתחיל, תווים לא מוכרים ושורות באורך שונה, מעברים צרים, התא, מרחק בצעדים והליכה בקו ישר |
 | [FrozenDaysPlanTests](Assets/Tests/EditMode/FrozenDaysPlanTests.cs) | סך השינוי בתקווה בימים הקפואים, כדי שמי שמדלג יגיע לאותה תקווה (30) |
 | [OpeningLookTests](Assets/Tests/EditMode/OpeningLookTests.cs) | המראה של הסרט מתקרב ליעד בלי לעבור אותו, לשני הכיוונים |
 | [GuardSightTests](Assets/Tests/EditMode/GuardSightTests.cs) | מה בתוך החרוט של הפנס (קרוב, רחוק מדי, בצד, מאחור), והחשיפה: מתמלאת מהר יותר מקרוב, מתרוקנת, ונשארת בין 0 ל-1 |
 | [ScreenEdgeTests](Assets/Tests/EditMode/ScreenEdgeTests.cs) | הסמן: נשאר על היעד כשהוא בשדה הראייה, נדחף לשוליים כשהוא בצד או מאחור, והחץ פונה לכיוון הנכון |
 | [WavesTests](Assets/Tests/EditMode/WavesTests.cs) | קצב המוזיקה, גלי הסינוס, הפיזור על רשימה, הרעש, והמעבר על רשימה שחוזרת (כולל רשימה ריקה) |
+| [GuardRouteTests](Assets/Tests/EditMode/GuardRouteTests.cs) | מסלול סביב טבעת תקין, קטע דרך סלע או באלכסון הוא בעיה (גם הקטע שחוזר להתחלה), ואילו משבצות השומר דורך עליהן |
+| [LevelZonesTests](Assets/Tests/EditMode/LevelZonesTests.cs) | התא והמסדרון נבדלים בדלת, חפץ שייך לאזור שסביבו, אין חפצים בפתח, במעבר צר או בדרך של שומר, הפיזור השווה, ושכבות האדמה |
+| [CameraSweepTests](Assets/Tests/EditMode/CameraSweepTests.cs) | המצלמה מתחילה באמצע, מגיעה לשני הקצוות ברבע ובשלושה רבעים, וחוזרת אחרי סיבוב שלם, בלי לעבור את הקצוות |
+| [LevelAssetsTests](Assets/Tests/EditMode/LevelAssetsTests.cs) | הנכסים האמיתיים: כל מפה מלבן של תווים מהמקרא, עם מזרן ודלת אחת. כל שומר יכול ללכת במסלול שלו. כל רמה קשה מהקודמת (יותר שומרים ומצלמות, וחרוט רחב יותר) |
 
 ## מה עוד לא בנוי
 
@@ -241,7 +281,7 @@ flowchart LR
 | בימים הקפואים: המגש, הצחוק, החבל והצמיד נראים ונשמעים | הימים בנויים, אבל האירועים מסופרים במחשבות של הגיבור בלבד. אין עדיין מגש, חבל או צליל צחוק |
 | להשתחרר מהחבל, דפי היומן, מקש ההאזנה, מצלמת אבטחה | אין עדיין. היומן הוא שורה אחת |
 | שומרים שמדברים מאחורי הדלת | השומר שותק |
-| תפריט לבחירת רמה ושלוש רמות נוספות (א2) | יש תפריט ראשי, בלי בחירת רמה. הרמות עוד לא נבנו |
+| ברמות: משימות, חפירה, תקווה, הפצצות, חוק החלון | המפות בנויות, השומרים והמצלמות תופסים. המשחק עצמו ברמות עוד לא |
 
 השומר והחפצים בנויים מצורות פשוטות (גלילים, כדורים, קוביות). השומר מוחזק כהה בכוונה, כדי שייראה כצללית מול האור של הפנס שלו.
 
@@ -249,9 +289,9 @@ flowchart LR
 
 1. אחרי `git clone` מריצים `git lfs pull`, כי התמונות והצלילים שמורים ב-Git LFS.
 2. ב-Unity Hub פותחים את התיקייה של המאגר, בגרסה 6000.3.25f1.
-3. פותחים את הסצנה `Assets/Scenes/Tutorial` ולוחצים Play.
+3. פותחים את הסצנה `Assets/Scenes/Tutorial` ולוחצים Play. מהתפריט אפשר לבחור את שלב הלימוד או כל אחת מהרמות.
 
-הסצנה נבנית מקוד. אחרי שינוי במפה או בכלי העורך מריצים `Tools > Tunnel > Build Tutorial Scene`. את הטקסטורות ואת ציורי הסרט צובעים מחדש ב-`Tools > Tunnel > Paint Textures` וב-`Tools > Tunnel > Paint Opening Pictures`.
+הסצנות נבנות מקוד. אחרי שינוי במפה, בנכס של רמה או בכלי העורך מריצים `Tools > Tunnel > Build All Scenes` (או רק `Build Tutorial Scene` / `Build Level Scenes`). את הטקסטורות ואת ציורי הסרט צובעים מחדש ב-`Tools > Tunnel > Paint Textures` וב-`Tools > Tunnel > Paint Opening Pictures`.
 
 **בדפדפן:** לכל הפלטפורמות יש נכס רינדור אחד (`Assets/Settings/Mobile_RPAsset`), עם צללים לאורות נקודתיים. בלי זה כל המשטחים המוארים יוצאים שחורים ב-WebGL, אז לא לכבות שם את Additional Lights > Cast Shadows. בנייה לדפדפן: `Tools > Tunnel > Build WebGL` (יוצאת לתיקייה `../ex6-webgl-build`, מחוץ למאגר).
 

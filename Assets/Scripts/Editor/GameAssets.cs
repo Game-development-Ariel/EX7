@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -9,6 +10,7 @@ using UnityEngine;
 public static class GameAssets
 {
     public const string ScenePath = "Assets/Scenes/Tutorial.unity";
+    private const string ScenesFolder = "Assets/Scenes/";
     public const string WallsLayer = "Walls";
 
     private const string EventsFolder = "Assets/Data/Events/";
@@ -17,6 +19,11 @@ public static class GameAssets
     private const string LitShader = "Universal Render Pipeline/Lit";
     private const string UnlitShader = "Universal Render Pipeline/Unlit";
     private const string ParticleShader = "Universal Render Pipeline/Particles/Unlit";
+
+    private static readonly Color EarthTint = new Color(0.95f, 0.9f, 0.85f);
+    private static readonly Color ConcreteTint = new Color(0.9f, 0.88f, 0.84f);
+    private const float EarthSmoothness = 0.12f;
+    private const float ConcreteSmoothness = 0.15f;
 
     public static GameEvent GameStarted => Event("GameStarted");
     public static GameEvent OpeningFinished => Event("OpeningFinished");
@@ -54,23 +61,68 @@ public static class GameAssets
             if (layout == null)
             {
                 layout = SetupTools.Asset<LevelLayout>(path);
-                layout.rows = new[]
-                {
-                    "#######################",
-                    "###########.###########",
-                    "#S@L.#1.........2######",
-                    "#....#.#########.######",
-                    "#N...D.#########L.W####",
-                    "#K...#.#########.######",
-                    "#....#4.P..L....3######",
-                    "###########.###########",
-                    "#######################",
-                };
-                layout.wallHeight = 2.5f;
+                LevelDefaults.FillTutorial(layout);
                 EditorUtility.SetDirty(layout);
             }
             return layout;
         }
+    }
+
+    /// <summary>The three levels after the tutorial, easy first. Each is created from the design's stages if it is missing.</summary>
+    public static LevelSettings[] Levels => LevelDefaults.Levels();
+
+    /// <summary>The dressing that all the levels share (see LevelDressing).</summary>
+    public static LevelDressing Dressing => LevelDefaults.Dressing();
+
+    /// <summary>The scene file of a level.</summary>
+    public static string LevelScenePath(LevelSettings level)
+    {
+        return ScenesFolder + level.sceneName + ".unity";
+    }
+
+    /// <summary>
+    /// Puts the tutorial and every level that has a scene file in the build's list of scenes. The tutorial is first,
+    /// because the game opens with its main menu, and the levels' pause window goes back to scene 0.
+    /// </summary>
+    public static void PutScenesInTheBuild()
+    {
+        var scenes = new List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(ScenePath, true) };
+        foreach (LevelSettings level in Levels)
+        {
+            string path = LevelScenePath(level);
+            if (File.Exists(path))
+            {
+                scenes.Add(new EditorBuildSettingsScene(path, true));
+            }
+        }
+        EditorBuildSettings.scenes = scenes.ToArray();
+    }
+
+    /// <summary>The paths of all the scenes in the build, in order.</summary>
+    public static string[] ScenesInTheBuild()
+    {
+        var paths = new List<string>();
+        foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
+        {
+            paths.Add(scene.path);
+        }
+        return paths.ToArray();
+    }
+
+    // The tunnel's own surfaces: earth on the floor and concrete on the walls and the ceiling.
+    public static Material EarthFloor => Surface("Earth", "Earth", EarthTint, EarthSmoothness);
+    public static Material ConcreteWall => Surface("Concrete", "Concrete", ConcreteTint, ConcreteSmoothness);
+
+    /// <summary>The earth floor of one area, in that area's color.</summary>
+    public static Material ZoneFloor(Zone zone, Color tint)
+    {
+        return Surface("Floor" + zone, "Earth", tint, EarthSmoothness);
+    }
+
+    /// <summary>The earth of the tunnel the hero digs, in the color of one layer (0 is the first, the sand).</summary>
+    public static Material EarthLayer(int layer, Color tint)
+    {
+        return Surface("EarthLayer" + layer, "Earth", tint, EarthSmoothness);
     }
 
     /// <summary>

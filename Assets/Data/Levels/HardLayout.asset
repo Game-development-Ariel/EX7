@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c38d29f9e7f68943b550828a2bb6288, type: 3}
+  m_Name: HardLayout
+  m_EditorClassIdentifier: LightInTheTunnel::LevelLayout
+  rows:
+  - '##################################'
+  - '############ceee##################'
+  - '############eeeg##################'
+  - '#......######d####rrrMrr##########'
+  - '#.S....####C#.####rrrrrr##########'
+  - '#......D.H........rrrrrr##########'
+  - '#......####.######################'
+  - '#......####.######################'
+  - '###########.H###########V#########'
+  - '###~~~~===B..........xxx......c###'
+  - '#~~~###########T.#################'
+  - '#Y###########ssssss###############'
+  - '#O###########sFWsss###############'
+  - '#############ssssss###############'
+  - '##################################'
+  - '##################################'
+  tileSize: 1.5
+  wallHeight: 2.5
+  guards:
+  - stops:
+    - tile: {x: 18, y: 5}
+      seconds: 5
+    - tile: {x: 11, y: 5}
+      seconds: 0
+    - tile: {x: 11, y: 9}
+      seconds: 0
+    - tile: {x: 16, y: 9}
+      seconds: 0
+    - tile: {x: 16, y: 11}
+      seconds: 5
+    - tile: {x: 16, y: 9}
+      seconds: 0
+    - tile: {x: 11, y: 9}
+      seconds: 0
+    - tile: {x: 11, y: 5}
+      seconds: 0
+    speed: 1.4
+  - stops:
+    - tile: {x: 15, y: 2}
+      seconds: 20
+    - tile: {x: 13, y: 2}
+      seconds: 0
+    - tile: {x: 13, y: 5}
+      seconds: 0
+    - tile: {x: 11, y: 5}
+      seconds: 0
+    - tile: {x: 11, y: 9}
+      seconds: 0
+    - tile: {x: 11, y: 5}
+      seconds: 0
+    - tile: {x: 13, y: 5}
+      seconds: 0
+    - tile: {x: 13, y: 2}
+      seconds: 0
+    speed: 1.4
+  - stops:
+    - tile: {x: 20, y: 4}
+      seconds: 27
+    - tile: {x: 20, y: 5}
+      seconds: 0
+    - tile: {x: 8, y: 5}
+      seconds: 3
+    - tile: {x: 20, y: 5}
+      seconds: 0
+    speed: 1.4

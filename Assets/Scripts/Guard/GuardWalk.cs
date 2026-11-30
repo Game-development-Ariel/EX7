@@ -2,7 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// The guard walks between the points of his route, in order, and goes back to the first after the last.
-/// At every point he stands a moment. He turns toward where he walks, and his flashlight turns with him.
+/// At every point he stands as long as the route says (0 at a corner he only turns at). He turns toward where he walks,
+/// and his flashlight turns with him.
 /// He starts walking only when the opening film is over, so his steps are not heard during the film.
 /// </summary>
 public class GuardWalk : MonoBehaviour
@@ -19,8 +20,8 @@ public class GuardWalk : MonoBehaviour
     [Tooltip("How fast he turns, in degrees per second")]
     [SerializeField] private float turnSpeed = 120f;
 
-    [Tooltip("Seconds he stands at every point")]
-    [SerializeField] private float secondsAtEveryPoint = 1.5f;
+    [Tooltip("Seconds he stands at each point of the route, in the same order. A missing number counts as 0")]
+    [SerializeField] private float[] secondsAtPoints = new float[0];
 
     [Tooltip("He walks only when he faces the next point to within this many degrees, so he turns a corner in place")]
     [SerializeField] private float facingAngle = 5f;
@@ -65,8 +66,8 @@ public class GuardWalk : MonoBehaviour
         if (toTarget.magnitude <= ReachedDistance)
         {
             // % wraps around: after the last point comes the first.
+            secondsLeftStanding = next < secondsAtPoints.Length ? secondsAtPoints[next] : 0f;
             next = (next + 1) % route.Length;
-            secondsLeftStanding = secondsAtEveryPoint;
             return;
         }
 

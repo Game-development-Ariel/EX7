@@ -63,10 +63,10 @@ public static class PropBuilder
     private const float PuddleSize = 1.1f;
     private const float PuddleThickness = 0.003f;
 
-    private static Material Concrete => GameAssets.Surface("Concrete", "Concrete", new Color(0.9f, 0.88f, 0.84f), 0.15f);
-    private static Material Metal => GameAssets.Surface("Metal", "Metal", Color.white, 0.45f, 0.6f);
-    private static Material Wood => GameAssets.Surface("Wood", "Wood", Color.white, 0.2f);
-    private static Material Cloth => GameAssets.Surface("Cloth", "Cloth", Color.white, 0.05f);
+    public static Material Metal => GameAssets.Surface("Metal", "Metal", Color.white, 0.45f, 0.6f);
+    public static Material Wood => GameAssets.Surface("Wood", "Wood", Color.white, 0.2f);
+    public static Material Cloth => GameAssets.Surface("Cloth", "Cloth", Color.white, 0.05f);
+    public static Material CableBlack => GameAssets.Plain("Cable", CableColor);
 
     /// <summary>A child with a primitive shape and no collider. The position is relative to the parent.</summary>
     public static GameObject Shape(Transform parent, string name, PrimitiveType type, Vector3 position, Vector3 scale, Material material)
@@ -92,8 +92,11 @@ public static class PropBuilder
         return glow;
     }
 
-    /// <summary>A bulb that hangs from the ceiling on a wire: the glass, the light with its flicker, a soft halo and a quiet hum.</summary>
-    public static void Bulb(Transform parent, Vector3 floorPlace, float ceilingHeight)
+    /// <summary>
+    /// A bulb that hangs from the ceiling on a wire: the glass, the light with its flicker, a soft halo and a quiet hum.
+    /// Shadows cost a lot for a light that shines all around, so a level with many bulbs builds most of them without.
+    /// </summary>
+    public static void Bulb(Transform parent, Vector3 floorPlace, float ceilingHeight, bool castShadows = true)
     {
         GameObject bulb = SetupTools.Child(parent, "Bulb");
         bulb.transform.position = floorPlace + Vector3.up * (ceilingHeight - BulbDrop);
@@ -112,7 +115,7 @@ public static class PropBuilder
         light.color = BulbLight;
         light.range = BulbRange;
         light.intensity = BulbIntensity;
-        light.shadows = LightShadows.Soft;
+        light.shadows = castShadows ? LightShadows.Soft : LightShadows.None;
         bulb.AddComponent<LightFlicker>();
 
         AudioSource hum = bulb.AddComponent<AudioSource>();
@@ -163,16 +166,29 @@ public static class PropBuilder
     }
 
     /// <summary>
+    /// The tally marks on a wall tile, on its face toward the open tile next to it: the marks of the captives who were here before.
+    /// </summary>
+    public static void TallyMarksOnWall(Transform parent, LevelLayout layout, Vector2Int wallTile)
+    {
+        Vector3 toOpen = LevelLayout.WorldDirection(layout.FirstOpenSide(wallTile));
+        GameObject marks = Shape(parent, "Tally Marks", PrimitiveType.Quad, Vector3.zero, new Vector3(TallySize.x, TallySize.y, 1f),
+            GameAssets.Decal("TallyMarks", "TallyMarks"));
+        // A quad is seen from its -Z side, so its -Z must face the open tile, where the player stands.
+        marks.transform.SetPositionAndRotation(
+            layout.TileCenter(wallTile) + toOpen * (layout.tileSize / 2f + DecalGap) + Vector3.up * TallyHeight, Quaternion.LookRotation(-toOpen));
+    }
+
+    /// <summary>
     /// The cell door: a metal panel with a handle and a closed hatch. The returned object is the hinge, at one edge of the doorway.
     /// If there are walls north and south of the door, people pass east-west and the panel lies along Z.
     /// </summary>
-    public static GameObject Door(LevelLayout layout, Vector2Int place)
+    public static GameObject Door(LevelLayout layout, Vector2Int place, string name = "Cell Door")
     {
         bool passEastWest = layout.IsWall(place.x, place.y - 1) && layout.IsWall(place.x, place.y + 1);
         float half = layout.tileSize / 2f;
         float height = TunnelBuilder.DoorHeight;
 
-        var hinge = new GameObject("Cell Door");
+        var hinge = new GameObject(name);
         // The panel is built along the hinge's own Z. For a north-south passage the hinge is turned a quarter circle.
         hinge.transform.rotation = Quaternion.Euler(0f, passEastWest ? 0f : 90f, 0f);
         hinge.transform.position = layout.TileCenter(place.x, place.y) + hinge.transform.forward * half;

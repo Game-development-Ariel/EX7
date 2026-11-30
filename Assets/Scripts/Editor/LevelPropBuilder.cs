@@ -1,0 +1,637 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Builds the things of the levels from a few simple shapes each: the things the map marks with a symbol (sandbags, rubble,
+/// hiding places, food, cables, the earth of the tunnel he digs) and the dressing of every area (LevelDressing).
+/// Things that stand against a wall are built on an "anchor": an empty object on the wall's face whose forward (+Z)
+/// points into the room, so every thing is described once, the same way, whatever wall it stands against.
+/// As topic 8 of the design says, the hero walks through most things, and only crates, chairs and sandbags block the way.
+/// Sizes are in meters.
+/// </summary>
+public static class LevelPropBuilder
+{
+    // A thing stands this far from its wall, so the two don't flicker through each other.
+    private const float WallGap = 0.02f;
+
+    // ---- hiding places and sandbags
+    private static readonly Vector3 HidingCrateSize = new Vector3(0.62f, 0.85f, 0.55f);
+    private const int HidingCrateStack = 2; // Two crates on each other are taller than the hero's eyes.
+    private static readonly Vector3 SandbagSize = new Vector3(0.6f, 0.22f, 0.36f);
+    private const int SandbagRows = 5;
+    private const int SandbagsInRow = 2;
+    // When the hero has already dug behind the sandbags, he pulled them to one side, and the pile is this deep.
+    private const float PulledAsidePileDepth = 0.45f;
+
+    // ---- rubble
+    private const int RubbleStones = 7;
+    private const float RubbleStoneSize = 0.32f;
+    private const float RubbleTriggerHeight = 1f;
+    private const int RubbleSeed = 140; // A fixed seed, so the stones lie the same way every time the level is built.
+
+    // ---- lamps
+    private static readonly Color StrongLightColor = new Color(1f, 0.95f, 0.85f);
+    private const float StrongLightIntensity = 6f;
+    private const float StrongLightRange = 10f;
+    private static readonly Color LampShadeColor = new Color(0.2f, 0.22f, 0.2f);
+    private static readonly Vector3 LampShadeSize = new Vector3(0.36f, 0.1f, 0.36f);
+    private static readonly Color BrokenGlassColor = new Color(0.4f, 0.42f, 0.4f);
+    private const float LampDrop = 0.45f;
+    private const float LampWireThickness = 0.012f;
+
+    // ---- things on the walls
+    private static readonly Vector2 FlagSize = new Vector2(1f, 0.5f);
+    private static readonly Vector2 MapSize = new Vector2(0.8f, 0.55f);
+    private const float ClothThickness = 0.01f;
+    private const float WallThingHeight = 1.35f; // Below where the arch of a corridor starts, so it hangs on the straight wall.
+    private static readonly Vector3 PanelSize = new Vector3(0.6f, 0.9f, 0.18f);
+    private const float PanelHeight = 1.3f;
+    private static readonly Vector3 SwitchSize = new Vector3(0.06f, 0.1f, 0.05f);
+    private const int SwitchesInPanel = 4;
+
+    // ---- the guards' room
+    private static readonly Color PlasticColor = new Color(0.85f, 0.84f, 0.78f);
+    private static readonly Vector3 SeatSize = new Vector3(0.45f, 0.05f, 0.45f);
+    private const float SeatHeight = 0.45f;
+    private static readonly Vector3 ChairBackSize = new Vector3(0.45f, 0.45f, 0.04f);
+    private const float LegThickness = 0.03f;
+    private static readonly Vector3 TableTopSize = new Vector3(0.7f, 0.04f, 0.45f);
+    private const float TableHeight = 0.5f;
+    private static readonly Vector3 KettleSize = new Vector3(0.14f, 0.1f, 0.14f);
+    private static readonly Vector3 CupSize = new Vector3(0.06f, 0.04f, 0.06f);
+    private static readonly Color TeaGlassColor = new Color(0.75f, 0.45f, 0.2f);
+    private static readonly Vector3 RadioSize = new Vector3(0.32f, 0.18f, 0.12f);
+    private static readonly Color RadioColor = new Color(0.12f, 0.12f, 0.12f);
+    private const float AntennaLength = 0.35f;
+    private const float FanPoleHeight = 1.1f;
+    private const float FanHeadSize = 0.4f;
+    private static readonly Vector3 RifleSize = new Vector3(0.05f, 0.9f, 0.07f);
+    private const float RifleLean = 15f;
+    private static readonly Vector3 GuardMattressSize = new Vector3(1.3f, 0.1f, 0.65f);
+    private static readonly Color GuardMattressColor = new Color(0.55f, 0.3f, 0.28f);
+    private static readonly Vector3 SnackSize = new Vector3(0.16f, 0.06f, 0.22f);
+    private static readonly Color[] SnackColors = { new Color(0.9f, 0.3f, 0.2f), new Color(0.95f, 0.75f, 0.2f), new Color(0.3f, 0.5f, 0.85f) };
+
+    // ---- the storeroom
+    private static readonly Vector3 AidCrateSize = new Vector3(0.7f, 0.55f, 0.6f);
+    private static readonly Vector3 BottleSize = new Vector3(0.08f, 0.13f, 0.08f);
+    private static readonly Color WaterColor = new Color(0.55f, 0.8f, 1f);
+    private const int BottlesInPack = 3; // A pack is 3 by 2 bottles.
+    private static readonly Vector3 SackSize = new Vector3(0.55f, 0.32f, 0.4f);
+    private static readonly Color BreadColor = new Color(0.8f, 0.6f, 0.35f);
+    private static readonly Vector3 BreadSize = new Vector3(0.14f, 0.1f, 0.14f);
+
+    // ---- the cables and the electrical room
+    private const int CableCoilParts = 10;
+    private const float CableCoilRadius = 0.18f;
+    private static readonly Color CableGlowColor = new Color(1f, 0.85f, 0.6f);
+    private const float CableGlowRange = 1.8f;
+    private const float CableGlowIntensity = 0.5f;
+
+    // ---- the tunnel he digs
+    private static readonly Color RootColor = new Color(0.32f, 0.22f, 0.14f);
+    private const int RootParts = 5;
+    private const float RootThickness = 0.07f;
+    private static readonly Color NightAirColor = new Color(0.55f, 0.65f, 0.9f);
+    private const float NightAirIntensity = 0.5f;
+    private const float NightAirRange = 3f;
+
+    private static Material Sack => GameAssets.Surface("Sack", "Sack", Color.white, 0.05f);
+    private static Material Stone => GameAssets.ConcreteWall;
+
+    /// <summary>The things every map can have, the tutorial's too: bulbs, the bucket, puddles, and the pipe and cable along every corridor.</summary>
+    public static void MapProps(LevelLayout layout, Transform tunnel)
+    {
+        Transform props = SetupTools.Child(tunnel, "Props").transform;
+        for (int row = 0; row < layout.RowCount; row++)
+        {
+            for (int column = 0; column < layout.ColumnCount; column++)
+            {
+                Vector3 place = layout.TileCenter(column, row);
+                switch (layout.SymbolAt(column, row))
+                {
+                    case LevelLayout.Bulb:
+                        PropBuilder.Bulb(props, place, layout.wallHeight);
+                        break;
+                    case LevelLayout.Bucket:
+                        PropBuilder.Bucket(props, place);
+                        break;
+                    case LevelLayout.Puddle:
+                        PropBuilder.Puddle(props, place);
+                        break;
+                }
+
+                Vector3 corridor = TunnelBuilder.CorridorDirection(layout, column, row);
+                if (corridor != Vector3.zero)
+                {
+                    PropBuilder.PipeAndCable(props, layout, place, corridor);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// The things the levels' maps mark with a symbol. The doors, the mattress and the cameras have scripts, so the
+    /// level's builder builds them. digLayers is the earth layer of every tile of the tunnel he digs.
+    /// </summary>
+    public static void SymbolProps(LevelLayout layout, LevelDressing dressing, Dictionary<Vector2Int, int> digLayers, Transform tunnel)
+    {
+        Transform props = SetupTools.Child(tunnel, "Level Things").transform;
+        for (int row = 0; row < layout.RowCount; row++)
+        {
+            for (int column = 0; column < layout.ColumnCount; column++)
+            {
+                var tile = new Vector2Int(column, row);
+                switch (layout.SymbolAt(tile))
+                {
+                    case LevelLayout.Hiding:
+                        HidingPlace(props, layout, tile);
+                        break;
+                    case LevelLayout.Quiet:
+                    case LevelLayout.Mattress:
+                        QuietLight(props, layout, dressing, tile);
+                        break;
+                    case LevelLayout.Sandbags:
+                        Sandbags(props, layout, tile);
+                        break;
+                    case LevelLayout.TallyMarks:
+                        PropBuilder.TallyMarksOnWall(props, layout, tile);
+                        break;
+                    case LevelLayout.Food:
+                        Food(Anchor(props, "Food", layout, tile));
+                        break;
+                    case LevelLayout.Water:
+                        PropBuilder.WaterOnCrates(layout.TileCenter(tile), out _).transform.SetParent(props, true);
+                        break;
+                    case LevelLayout.BrokenLamp:
+                        BrokenLamp(props, layout, tile);
+                        break;
+                    case LevelLayout.Cable:
+                        CableCoil(props, layout, tile);
+                        break;
+                    case LevelLayout.GuardSeat:
+                        PlasticChair(Anchor(props, "Guard's Chair", layout, tile), false);
+                        break;
+                    case LevelLayout.Rubble:
+                        Rubble(props, layout, tile);
+                        break;
+                    case LevelLayout.Earth:
+                        EarthBlock(props, layout, tile, dressing, digLayers);
+                        break;
+                    case LevelLayout.Root:
+                        Root(EarthBlock(props, layout, tile, dressing, digLayers), layout);
+                        break;
+                    case LevelLayout.WayOut:
+                        PropBuilder.Glow(props, NightAirColor, NightAirRange, NightAirIntensity).transform.position =
+                            layout.TileCenter(tile) + Vector3.up * layout.wallHeight;
+                        break;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Spreads the things of every area over its tiles, as the dressing lists them. Floor things never stand on the
+    /// tiles in guardsWay, so a guard never walks through a chair.
+    /// </summary>
+    public static void Dress(LevelLayout layout, LevelDressing dressing, HashSet<Vector2Int> guardsWay, Transform tunnel)
+    {
+        Transform parent = SetupTools.Child(tunnel, "Dressing").transform;
+        Dictionary<Vector2Int, Zone> zones = LevelZones.Map(layout);
+        foreach (ZoneDressing zone in dressing.zones)
+        {
+            // Not every level has every area: the electrical room opens only on day 140.
+            if (!zones.ContainsValue(zone.zone))
+            {
+                continue;
+            }
+            foreach (PropPlace place in new[] { PropPlace.Floor, PropPlace.Wall, PropPlace.Ceiling })
+            {
+                // Every thing of this area that stands in this kind of place, one entry for each copy.
+                var things = new List<PropKind>();
+                foreach (PropCount count in zone.props)
+                {
+                    if (PropCount.PlaceOf(count.kind) == place)
+                    {
+                        for (int i = 0; i < count.count; i++)
+                        {
+                            things.Add(count.kind);
+                        }
+                    }
+                }
+                List<Vector2Int> candidates = LevelZones.Candidates(layout, zones, zone.zone, place, guardsWay);
+                List<Vector2Int> spots = LevelZones.PickEvenly(candidates, things.Count);
+                if (spots.Count < things.Count)
+                {
+                    Debug.LogWarning($"{layout.name}: the {zone.zone} has room for {spots.Count} of its {things.Count} {place} things.");
+                }
+                for (int i = 0; i < spots.Count; i++)
+                {
+                    Build(things[i], parent, layout, spots[i]);
+                }
+            }
+        }
+    }
+
+    private static void Build(PropKind kind, Transform parent, LevelLayout layout, Vector2Int tile)
+    {
+        Vector3 ceiling = layout.TileCenter(tile);
+        switch (kind)
+        {
+            case PropKind.HangingBulb:
+                PropBuilder.Bulb(parent, ceiling, layout.wallHeight, false);
+                break;
+            case PropKind.StrongLamp:
+                StrongLamp(parent, layout, tile);
+                break;
+            case PropKind.BrokenLamp:
+                BrokenLamp(parent, layout, tile);
+                break;
+            case PropKind.PalestinianFlag:
+                WallCloth(Anchor(parent, "Palestinian Flag", layout, tile), "PalestinianFlag", FlagSize);
+                break;
+            case PropKind.HamasFlag:
+                WallCloth(Anchor(parent, "Hamas Flag", layout, tile), "HamasFlag", FlagSize);
+                break;
+            case PropKind.WallMap:
+                WallCloth(Anchor(parent, "Map", layout, tile), "WallMap", MapSize);
+                break;
+            case PropKind.ElectricPanel:
+                ElectricPanel(Anchor(parent, "Electric Panel", layout, tile));
+                break;
+            case PropKind.PlasticChair:
+                PlasticChair(Anchor(parent, "Plastic Chair", layout, tile), true);
+                break;
+            case PropKind.TeaTable:
+                TeaTable(Anchor(parent, "Tea Table", layout, tile));
+                break;
+            case PropKind.Radio:
+                Radio(Anchor(parent, "Radio", layout, tile));
+                break;
+            case PropKind.Fan:
+                Fan(Anchor(parent, "Fan", layout, tile));
+                break;
+            case PropKind.Rifle:
+                Rifle(Anchor(parent, "Rifle", layout, tile));
+                break;
+            case PropKind.GuardMattress:
+                GuardMattress(Anchor(parent, "Guard's Mattress", layout, tile));
+                break;
+            case PropKind.SnackBags:
+                SnackBags(Anchor(parent, "Snacks", layout, tile));
+                break;
+            case PropKind.AidCrate:
+                AidCrate(Anchor(parent, "Aid Crate", layout, tile));
+                break;
+            case PropKind.WaterPack:
+                WaterPack(Anchor(parent, "Water Pack", layout, tile));
+                break;
+            case PropKind.FlourSack:
+                FlourSack(Anchor(parent, "Flour Sack", layout, tile));
+                break;
+            case PropKind.Bucket:
+                PropBuilder.Bucket(parent, layout.TileCenter(tile));
+                break;
+            case PropKind.Journal:
+                PropBuilder.JournalShapes(Anchor(parent, "Journal", layout, tile));
+                break;
+        }
+    }
+
+    /// <summary>
+    /// An empty object on the face of the first wall next to a tile, turned so its forward (+Z) points away from the wall,
+    /// into the tile. A tile with no wall gets an anchor in its middle.
+    /// </summary>
+    private static Transform Anchor(Transform parent, string name, LevelLayout layout, Vector2Int tile)
+    {
+        Transform anchor = SetupTools.Child(parent, name).transform;
+        Vector2Int side = layout.FirstWallSide(tile);
+        Vector3 toWall = LevelLayout.WorldDirection(side);
+        Vector3 place = layout.TileCenter(tile) + toWall * (layout.tileSize / 2f - WallGap);
+        Quaternion facing = side == Vector2Int.zero ? Quaternion.identity : Quaternion.LookRotation(-toWall);
+        anchor.SetPositionAndRotation(side == Vector2Int.zero ? layout.TileCenter(tile) : place, facing);
+        return anchor;
+    }
+
+    /// <summary>A shape that stops the hero and hides him from the guards' eyes, like a wall.</summary>
+    private static GameObject Solid(GameObject shape)
+    {
+        shape.AddComponent<BoxCollider>();
+        shape.layer = LayerMask.NameToLayer(GameAssets.WallsLayer);
+        return shape;
+    }
+
+    // ---------------------------------------------------------------- the things of the map
+
+    /// <summary>
+    /// A hiding place. A dead end (walls on three sides) is a niche, and the rock itself hides the hero.
+    /// Anywhere else it is a stack of crates against the wall, taller than his eyes, to stand behind.
+    /// </summary>
+    private static void HidingPlace(Transform parent, LevelLayout layout, Vector2Int tile)
+    {
+        int walls = 0;
+        foreach (Vector2Int side in LevelLayout.FourSides)
+        {
+            walls += layout.IsWall(tile + side) ? 1 : 0;
+        }
+        const int DeadEndWalls = 3;
+        if (walls >= DeadEndWalls)
+        {
+            return;
+        }
+        Transform anchor = Anchor(parent, "Hiding Crates", layout, tile);
+        for (int i = 0; i < HidingCrateStack; i++)
+        {
+            Solid(PropBuilder.Shape(anchor, "Crate", PrimitiveType.Cube,
+                new Vector3(0f, HidingCrateSize.y * (i + 0.5f), HidingCrateSize.z / 2f), HidingCrateSize, PropBuilder.Wood));
+        }
+    }
+
+    /// <summary>The soft light over a quiet place, so the player can find it. The dressing sets its color and strength.</summary>
+    private static void QuietLight(Transform parent, LevelLayout layout, LevelDressing dressing, Vector2Int tile)
+    {
+        if (dressing.quietLightIntensity <= 0f)
+        {
+            return;
+        }
+        Light glow = PropBuilder.Glow(parent, dressing.quietLightColor, dressing.quietLightRange, dressing.quietLightIntensity);
+        glow.name = "Quiet Place";
+        glow.transform.position = layout.TileCenter(tile) + Vector3.up * (layout.wallHeight / 2f);
+    }
+
+    /// <summary>
+    /// A wall of sandbags across a tile. If the tunnel he digs starts behind it, he has already pulled the bags
+    /// to one side, and the pile leaves the way into the tunnel open.
+    /// </summary>
+    private static void Sandbags(Transform parent, LevelLayout layout, Vector2Int tile)
+    {
+        bool pulledAside = false;
+        foreach (Vector2Int side in LevelLayout.FourSides)
+        {
+            pulledAside |= layout.SymbolAt(tile + side) == LevelLayout.Dug;
+        }
+        Transform anchor = Anchor(parent, "Sandbags", layout, tile);
+        float depth = pulledAside ? PulledAsidePileDepth : layout.tileSize - WallGap * 2f;
+        int bagsDeep = Mathf.Max(1, Mathf.RoundToInt(depth / SandbagSize.z));
+        for (int row = 0; row < SandbagRows; row++)
+        {
+            for (int along = 0; along < SandbagsInRow; along++)
+            {
+                for (int deep = 0; deep < bagsDeep; deep++)
+                {
+                    // Every second row is shifted by half a bag, like bricks.
+                    float shift = row % 2 == 0 ? 0f : SandbagSize.x / 2f;
+                    float x = (along - (SandbagsInRow - 1) / 2f) * SandbagSize.x + shift - SandbagSize.x / 4f;
+                    var place = new Vector3(x, SandbagSize.y * (row + 0.5f), SandbagSize.z * (deep + 0.5f));
+                    PropBuilder.Shape(anchor, "Sandbag", PrimitiveType.Cube, place, SandbagSize, Sack);
+                }
+            }
+        }
+        // One box blocks the way and the guards' eyes, instead of a collider on every bag.
+        GameObject block = SetupTools.Child(anchor, "Block");
+        block.transform.localPosition = new Vector3(0f, SandbagSize.y * SandbagRows / 2f, depth / 2f);
+        BoxCollider box = block.AddComponent<BoxCollider>();
+        box.size = new Vector3(layout.tileSize, SandbagSize.y * SandbagRows, depth);
+        block.layer = LayerMask.NameToLayer(GameAssets.WallsLayer);
+    }
+
+    /// <summary>Food on a crate in the storeroom: loaves of bread and cans.</summary>
+    private static void Food(Transform anchor)
+    {
+        AidCrate(anchor);
+        for (int i = 0; i < 3; i++)
+        {
+            PropBuilder.Shape(anchor, "Bread", PrimitiveType.Sphere,
+                new Vector3((i - 1) * BreadSize.x * 1.3f, AidCrateSize.y + BreadSize.y / 2f, AidCrateSize.z / 2f), BreadSize,
+                GameAssets.Plain("Bread", BreadColor));
+        }
+    }
+
+    /// <summary>A lamp fixture hanging from the ceiling, its glass broken. No light: the design takes its bulb for the hero's lamp.</summary>
+    private static void BrokenLamp(Transform parent, LevelLayout layout, Vector2Int tile)
+    {
+        Transform lamp = LampFixture(parent, "Broken Lamp", layout, tile);
+        PropBuilder.Shape(lamp, "Broken Glass", PrimitiveType.Sphere, Vector3.down * LampShadeSize.y, Vector3.one * LampShadeSize.y,
+            GameAssets.Plain("BrokenGlass", BrokenGlassColor)).transform.localRotation = Quaternion.Euler(0f, 0f, 40f);
+    }
+
+    /// <summary>The guards' strong light: a fixture with a bright bulb that doesn't flicker. Their room is lit, his cell is not.</summary>
+    private static void StrongLamp(Transform parent, LevelLayout layout, Vector2Int tile)
+    {
+        Transform lamp = LampFixture(parent, "Strong Lamp", layout, tile);
+        Light light = lamp.gameObject.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = StrongLightColor;
+        light.intensity = StrongLightIntensity;
+        light.range = StrongLightRange;
+    }
+
+    /// <summary>A shade on a wire, hanging from the middle of a tile's ceiling. The returned object is the shade.</summary>
+    private static Transform LampFixture(Transform parent, string name, LevelLayout layout, Vector2Int tile)
+    {
+        Transform lamp = SetupTools.Child(parent, name).transform;
+        lamp.position = layout.TileCenter(tile) + Vector3.up * (layout.wallHeight - LampDrop);
+        PropBuilder.Shape(lamp, "Wire", PrimitiveType.Cylinder, Vector3.up * (LampDrop / 2f),
+            new Vector3(LampWireThickness, LampDrop / 2f, LampWireThickness), PropBuilder.CableBlack);
+        PropBuilder.Shape(lamp, "Shade", PrimitiveType.Cylinder, Vector3.zero, LampShadeSize, GameAssets.Plain("LampShade", LampShadeColor));
+        return lamp;
+    }
+
+    /// <summary>A coil of cable on the floor, with a faint glow: one of the parts he takes to build his lamp.</summary>
+    private static void CableCoil(Transform parent, LevelLayout layout, Vector2Int tile)
+    {
+        Transform coil = Anchor(parent, "Cable", layout, tile);
+        float partLength = 2f * Mathf.PI * CableCoilRadius / CableCoilParts;
+        for (int i = 0; i < CableCoilParts; i++)
+        {
+            float angle = 360f * i / CableCoilParts;
+            Quaternion around = Quaternion.Euler(0f, angle, 0f);
+            Vector3 place = new Vector3(0f, LegThickness, CableCoilRadius * 2f) + around * (Vector3.forward * CableCoilRadius);
+            // A cylinder stands along Y, so it is laid down and turned along the circle.
+            PropBuilder.Shape(coil, "Coil", PrimitiveType.Cylinder, place, new Vector3(LegThickness, partLength / 2f, LegThickness), PropBuilder.CableBlack)
+                .transform.localRotation = around * Quaternion.Euler(0f, 90f, 90f);
+        }
+        PropBuilder.Glow(coil, CableGlowColor, CableGlowRange, CableGlowIntensity).transform.localPosition = new Vector3(0f, 0.4f, CableCoilRadius * 2f);
+    }
+
+    /// <summary>Rubble of the corridor that fell in: broken stones, and a trigger that slows the hero to half his speed.</summary>
+    private static void Rubble(Transform parent, LevelLayout layout, Vector2Int tile)
+    {
+        Transform rubble = SetupTools.Child(parent, "Rubble").transform;
+        rubble.position = layout.TileCenter(tile);
+        var random = new System.Random(RubbleSeed + tile.x * layout.RowCount + tile.y);
+        float half = layout.tileSize / 2f;
+        for (int i = 0; i < RubbleStones; i++)
+        {
+            var place = new Vector3(((float)random.NextDouble() - 0.5f) * half * 2f, 0f, ((float)random.NextDouble() - 0.5f) * half * 2f);
+            float size = RubbleStoneSize * (0.5f + (float)random.NextDouble());
+            PropBuilder.Shape(rubble, "Stone", PrimitiveType.Cube, place, new Vector3(size, size * 0.6f, size * 0.8f), Stone)
+                .transform.localRotation = Quaternion.Euler((float)random.NextDouble() * 40f, (float)random.NextDouble() * 360f, 0f);
+        }
+        BoxCollider trigger = rubble.gameObject.AddComponent<BoxCollider>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector3(layout.tileSize, RubbleTriggerHeight, layout.tileSize);
+        trigger.center = Vector3.up * (RubbleTriggerHeight / 2f);
+        rubble.gameObject.AddComponent<SlowZone>();
+    }
+
+    /// <summary>
+    /// Earth that is not dug yet: a block that fills the tile, in the color of its layer. It stops the hero and the guards' eyes.
+    /// Digging (later) only has to remove the block.
+    /// </summary>
+    private static Transform EarthBlock(Transform parent, LevelLayout layout, Vector2Int tile, LevelDressing dressing, Dictionary<Vector2Int, int> digLayers)
+    {
+        int layer = digLayers.TryGetValue(tile, out int found) ? found : 0;
+        Color color = dressing.earthLayers.Length > 0 ? dressing.earthLayers[layer] : Color.white;
+        GameObject block = Solid(PropBuilder.Shape(parent, "Earth", PrimitiveType.Cube, Vector3.zero,
+            new Vector3(layout.tileSize, layout.wallHeight, layout.tileSize), GameAssets.EarthLayer(layer, color)));
+        block.transform.position = layout.TileCenter(tile) + Vector3.up * (layout.wallHeight / 2f);
+        return block.transform;
+    }
+
+    /// <summary>The roots of a tree across the last block of earth: the last thing between him and the sky.</summary>
+    private static void Root(Transform block, LevelLayout layout)
+    {
+        block.name = "Root";
+        Material wood = GameAssets.Plain("Root", RootColor);
+        for (int i = 0; i < RootParts; i++)
+        {
+            // The block is scaled to the tile, so the roots are placed in its own units (from -0.5 to 0.5), sticking out of its faces.
+            var place = new Vector3(0f, (i - RootParts / 2f) / RootParts, 0f);
+            Vector3 scale = new Vector3(RootThickness / layout.tileSize, 0.6f, RootThickness / layout.tileSize);
+            PropBuilder.Shape(block, "Root", PrimitiveType.Cylinder, place, scale, wood)
+                .transform.localRotation = Quaternion.Euler(70f + i * 9f, i * 37f, 0f);
+        }
+    }
+
+    // ---------------------------------------------------------------- the dressing of the areas
+
+    /// <summary>A flag or a map: a thin cloth with a painted picture, on the wall at the height of the eyes.</summary>
+    private static void WallCloth(Transform anchor, string texture, Vector2 size)
+    {
+        PropBuilder.Shape(anchor, "Cloth", PrimitiveType.Cube, new Vector3(0f, WallThingHeight, ClothThickness),
+            new Vector3(size.x, size.y, ClothThickness), GameAssets.Surface(texture, texture, Color.white, 0.05f));
+    }
+
+    private static void ElectricPanel(Transform anchor)
+    {
+        PropBuilder.Shape(anchor, "Panel", PrimitiveType.Cube, new Vector3(0f, PanelHeight, PanelSize.z / 2f), PanelSize, PropBuilder.Metal);
+        for (int i = 0; i < SwitchesInPanel; i++)
+        {
+            float x = (i - (SwitchesInPanel - 1) / 2f) * PanelSize.x / SwitchesInPanel;
+            PropBuilder.Shape(anchor, "Switch", PrimitiveType.Cube, new Vector3(x, PanelHeight, PanelSize.z + SwitchSize.z / 2f), SwitchSize, PropBuilder.CableBlack);
+        }
+    }
+
+    /// <summary>A white plastic chair. A chair blocks the way, as topic 8 says, unless blocks is false (the guard stands at his chair).</summary>
+    private static void PlasticChair(Transform anchor, bool blocks)
+    {
+        Material plastic = GameAssets.Plain("Plastic", PlasticColor);
+        float middle = SeatSize.z / 2f + WallGap;
+        GameObject seat = PropBuilder.Shape(anchor, "Seat", PrimitiveType.Cube, new Vector3(0f, SeatHeight, middle), SeatSize, plastic);
+        PropBuilder.Shape(anchor, "Back", PrimitiveType.Cube, new Vector3(0f, SeatHeight + ChairBackSize.y / 2f, ChairBackSize.z / 2f), ChairBackSize, plastic);
+        Legs(anchor, new Vector2(SeatSize.x, SeatSize.z), SeatHeight, middle, plastic);
+        if (blocks)
+        {
+            // The collider covers the chair from the floor to the seat.
+            BoxCollider box = seat.AddComponent<BoxCollider>();
+            box.center = Vector3.down * (SeatHeight / 2f / SeatSize.y);
+            box.size = new Vector3(1f, (SeatHeight + SeatSize.y) / SeatSize.y, 1f);
+        }
+    }
+
+    /// <summary>A low table with a kettle and glasses of tea.</summary>
+    private static void TeaTable(Transform anchor)
+    {
+        float middle = TableTopSize.z / 2f + WallGap;
+        PropBuilder.Shape(anchor, "Top", PrimitiveType.Cube, new Vector3(0f, TableHeight, middle), TableTopSize, PropBuilder.Wood);
+        Legs(anchor, new Vector2(TableTopSize.x, TableTopSize.z), TableHeight, middle, PropBuilder.Wood);
+        float onTop = TableHeight + TableTopSize.y / 2f;
+        PropBuilder.Shape(anchor, "Kettle", PrimitiveType.Cylinder, new Vector3(-0.15f, onTop + KettleSize.y, middle), KettleSize, PropBuilder.Metal);
+        Material tea = GameAssets.Plain("Tea", TeaGlassColor);
+        PropBuilder.Shape(anchor, "Glass", PrimitiveType.Cylinder, new Vector3(0.1f, onTop + CupSize.y, middle - 0.08f), CupSize, tea);
+        PropBuilder.Shape(anchor, "Glass", PrimitiveType.Cylinder, new Vector3(0.2f, onTop + CupSize.y, middle + 0.06f), CupSize, tea);
+    }
+
+    /// <summary>Four thin legs under a top of this size, standing on the floor.</summary>
+    private static void Legs(Transform anchor, Vector2 top, float height, float middle, Material material)
+    {
+        foreach (float x in new[] { -1f, 1f })
+        {
+            foreach (float z in new[] { -1f, 1f })
+            {
+                var place = new Vector3(x * (top.x / 2f - LegThickness), height / 2f, middle + z * (top.y / 2f - LegThickness));
+                PropBuilder.Shape(anchor, "Leg", PrimitiveType.Cube, place, new Vector3(LegThickness, height, LegThickness), material);
+            }
+        }
+    }
+
+    private static void Radio(Transform anchor)
+    {
+        PropBuilder.Shape(anchor, "Radio", PrimitiveType.Cube, new Vector3(0f, RadioSize.y / 2f, RadioSize.z / 2f + WallGap), RadioSize,
+            GameAssets.Plain("Radio", RadioColor));
+        PropBuilder.Shape(anchor, "Antenna", PrimitiveType.Cylinder, new Vector3(RadioSize.x / 3f, RadioSize.y + AntennaLength / 2f, RadioSize.z / 2f),
+            new Vector3(LegThickness / 2f, AntennaLength / 2f, LegThickness / 2f), PropBuilder.Metal).transform.localRotation = Quaternion.Euler(0f, 0f, -20f);
+    }
+
+    private static void Fan(Transform anchor)
+    {
+        const float baseSize = 0.3f;
+        PropBuilder.Shape(anchor, "Base", PrimitiveType.Cylinder, new Vector3(0f, LegThickness, baseSize), new Vector3(baseSize, LegThickness, baseSize), PropBuilder.Metal);
+        PropBuilder.Shape(anchor, "Pole", PrimitiveType.Cylinder, new Vector3(0f, FanPoleHeight / 2f, baseSize),
+            new Vector3(LegThickness, FanPoleHeight / 2f, LegThickness), PropBuilder.Metal);
+        // The head is a flat round cage that faces into the room.
+        PropBuilder.Shape(anchor, "Head", PrimitiveType.Cylinder, new Vector3(0f, FanPoleHeight, baseSize),
+            new Vector3(FanHeadSize, LegThickness, FanHeadSize), GameAssets.Plain("Plastic", PlasticColor)).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+    }
+
+    /// <summary>A rifle that leans against the wall.</summary>
+    private static void Rifle(Transform anchor)
+    {
+        PropBuilder.Shape(anchor, "Rifle", PrimitiveType.Cube, new Vector3(0f, RifleSize.y / 2f, RifleSize.z + Mathf.Sin(RifleLean * Mathf.Deg2Rad) * RifleSize.y / 2f),
+            RifleSize, PropBuilder.CableBlack).transform.localRotation = Quaternion.Euler(-RifleLean, 0f, 0f);
+    }
+
+    /// <summary>A guard's mattress, thicker and softer looking than the hero's, lying along the wall.</summary>
+    private static void GuardMattress(Transform anchor)
+    {
+        PropBuilder.Shape(anchor, "Mattress", PrimitiveType.Cube, new Vector3(0f, GuardMattressSize.y / 2f, GuardMattressSize.z / 2f + WallGap),
+            GuardMattressSize, GameAssets.Plain("GuardMattress", GuardMattressColor));
+    }
+
+    private static void SnackBags(Transform anchor)
+    {
+        for (int i = 0; i < SnackColors.Length; i++)
+        {
+            PropBuilder.Shape(anchor, "Snack", PrimitiveType.Cube, new Vector3((i - 1) * SnackSize.x * 1.2f, SnackSize.y / 2f, SnackSize.z / 2f + 0.05f * i),
+                SnackSize, GameAssets.Plain("Snack" + i, SnackColors[i])).transform.localRotation = Quaternion.Euler(0f, i * 25f, 0f);
+        }
+    }
+
+    /// <summary>A crate of humanitarian aid. A crate blocks the way, as topic 8 says.</summary>
+    private static void AidCrate(Transform anchor)
+    {
+        Solid(PropBuilder.Shape(anchor, "Aid Crate", PrimitiveType.Cube, new Vector3(0f, AidCrateSize.y / 2f, AidCrateSize.z / 2f + WallGap),
+            AidCrateSize, PropBuilder.Wood));
+    }
+
+    /// <summary>A pack of 3 by 2 water bottles.</summary>
+    private static void WaterPack(Transform anchor)
+    {
+        Material water = GameAssets.Plain("WaterPack", WaterColor);
+        for (int x = 0; x < BottlesInPack; x++)
+        {
+            for (int z = 0; z < 2; z++)
+            {
+                var place = new Vector3((x - 1) * BottleSize.x * 1.1f, BottleSize.y, (z + 0.5f) * BottleSize.z * 1.1f + WallGap);
+                PropBuilder.Shape(anchor, "Bottle", PrimitiveType.Cylinder, place, BottleSize, water);
+            }
+        }
+    }
+
+    private static void FlourSack(Transform anchor)
+    {
+        PropBuilder.Shape(anchor, "Flour Sack", PrimitiveType.Cube, new Vector3(0f, SackSize.y / 2f, SackSize.z / 2f + WallGap), SackSize, Sack)
+            .transform.localRotation = Quaternion.Euler(0f, 8f, 0f);
+    }
+}

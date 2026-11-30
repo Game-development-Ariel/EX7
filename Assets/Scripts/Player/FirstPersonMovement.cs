@@ -35,6 +35,9 @@ public class FirstPersonMovement : MonoBehaviour
     /// <summary>How fast the hero moves across the floor right now, in meters per second. The head bob reads it.</summary>
     public float Speed => new Vector2(controller.velocity.x, controller.velocity.z).magnitude;
 
+    /// <summary>The part of the walking speed he has right now: 1 normally, less on ground that is slow to cross (SlowZone).</summary>
+    public float SpeedPart { get; set; } = 1f;
+
     /// <summary>True while the hero really moves across the floor. The step sounds read it.</summary>
     public bool IsWalking => enabled && Speed > MinSpeedToWalk;
 
@@ -85,7 +88,7 @@ public class FirstPersonMovement : MonoBehaviour
         Vector2 input = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
 
         // The input is in the hero's own directions: Y is forward and X is to his right.
-        Vector3 wanted = (transform.forward * input.y + transform.right * input.x) * walkSpeed;
+        Vector3 wanted = (transform.forward * input.y + transform.right * input.x) * (walkSpeed * SpeedPart);
         // The speed changes a little every frame toward what the keys ask, so starting and stopping are soft.
         walkVelocity = Vector3.MoveTowards(walkVelocity, wanted, acceleration * Time.deltaTime);
 

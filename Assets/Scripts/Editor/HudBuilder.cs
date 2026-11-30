@@ -23,20 +23,18 @@ public static class HudBuilder
     private static readonly Vector2 BottomLeft = new Vector2(0f, 0f);
     private static readonly Vector2 BottomRight = new Vector2(1f, 0f);
     private static readonly Vector2 MiddleLeft = new Vector2(0f, 0.5f);
+    private static readonly Vector2 TopCenter = new Vector2(0.5f, 1f);
+
+    // How long a level's caption stays, and the thought after being caught, in seconds.
+    private const float CaptionSeconds = 4f;
+    private const float CaughtThoughtSeconds = 4f;
 
     public static void Build(GameObject game, GameObject hero, TutorialDirector director, OpeningFilm film, DangerMeter danger, FrozenDays days)
     {
         Hope hope = hero.GetComponent<Hope>();
-        var hud = new GameObject("HUD");
-        Canvas canvas = hud.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        CanvasScaler scaler = hud.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = ReferenceScreen;
-        scaler.matchWidthOrHeight = 0.5f;
-
-        Font thoughtFont = Resources.Load<Font>("Fonts/CourierPrime");
-        Font titleFont = Resources.Load<Font>("Fonts/CrimsonText");
+        GameObject hud = NewCanvas();
+        Font thoughtFont = ThoughtFont;
+        Font titleFont = TitleFont;
 
         // The order here is the drawing order: what is created later is drawn on top.
         // The eyes' black and the opening cover the game's HUD, and the thoughts are above everything.
@@ -81,7 +79,58 @@ public static class HudBuilder
         GameObject mainMenu = MenuBuilder.Build(hud, titleFont, thoughtFont);
         PauseMenuBuilder.Build(hud, game.GetComponent<GameSettings>(), mainMenu, titleFont, thoughtFont);
 
-        // Everything on the HUD goes on the UI layer, as Unity does for a canvas made from the menu.
+        PutOnTheUILayer(hud);
+    }
+
+    /// <summary>
+    /// The HUD of a level: the danger edges, the eyes that open when the level starts and blink when the hero is caught,
+    /// the level's caption at the top when the eyes open, a thought when he is caught, and the pause window.
+    /// A level has no main menu of its own: the pause window leads back to the tutorial's.
+    /// </summary>
+    public static void BuildForLevel(GameObject game, DangerMeter danger, string caption)
+    {
+        GameObject hud = NewCanvas();
+        BuildDangerEdges(hud, danger);
+        BuildEyes(hud);
+
+        // Created after the eyes, so the caption is drawn over the black while the eyes are still opening.
+        Text captionText = AddText(hud.transform, "Caption", TopCenter, new Vector2(0f, -120f), new Vector2(1400f, 110f), TitleFont, 72, TextAnchor.MiddleCenter);
+        ThoughtLine captionLine = captionText.gameObject.AddComponent<ThoughtLine>();
+        SetupTools.SetField(captionLine, "text", captionText);
+        AddThought(hud, captionLine, GameAssets.EyesOpen, caption, CaptionSeconds);
+
+        Text thoughtText = AddText(hud.transform, "Thought", BottomCenter, new Vector2(0f, 150f), new Vector2(1400f, 130f), ThoughtFont, 32, TextAnchor.MiddleCenter);
+        ThoughtLine thoughts = thoughtText.gameObject.AddComponent<ThoughtLine>();
+        SetupTools.SetField(thoughts, "text", thoughtText);
+        AddThought(hud, thoughts, GameAssets.PlayerCaught, "Back on the mattress.", CaughtThoughtSeconds);
+
+        MenuBuilder.AddEventSystem();
+        // Without a raycaster the canvas doesn't know which button of the pause window the mouse is over.
+        hud.AddComponent<GraphicRaycaster>();
+        PauseMenuBuilder.Build(hud, game.GetComponent<GameSettings>(), null, TitleFont, ThoughtFont);
+        PutOnTheUILayer(hud);
+    }
+
+    private static Font ThoughtFont => Resources.Load<Font>("Fonts/CourierPrime");
+    private static Font TitleFont => Resources.Load<Font>("Fonts/CrimsonText");
+
+    /// <summary>A canvas that covers the screen and scales with it, laid out for the reference screen.</summary>
+    private static GameObject NewCanvas()
+    {
+        var hud = new GameObject("HUD");
+        Canvas canvas = hud.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        CanvasScaler scaler = hud.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = ReferenceScreen;
+        // Half way between following the screen's width and its height.
+        scaler.matchWidthOrHeight = 0.5f;
+        return hud;
+    }
+
+    /// <summary>Everything on the HUD goes on the UI layer, as Unity does for a canvas made from the menu.</summary>
+    private static void PutOnTheUILayer(GameObject hud)
+    {
         foreach (Transform part in hud.GetComponentsInChildren<Transform>(true))
         {
             part.gameObject.layer = LayerMask.NameToLayer("UI");

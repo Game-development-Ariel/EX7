@@ -52,28 +52,42 @@ public static class GuardBuilder
 
     private const float StepsMaxDistance = 22f;
 
-    public static GuardVision Build(LevelLayout layout, Transform heroHead)
+    private const float BodyHeight = 1.8f;
+    private const float BodyRadius = 0.28f;
+
+    /// <summary>Builds one guard, who walks the given route over the layout. The name tells the guards of a level apart.</summary>
+    public static GuardVision Build(LevelLayout layout, GuardRoute route, string name, Transform heroHead)
     {
-        List<Vector2Int> routeTiles = layout.GuardRoute();
-        Transform routeParent = new GameObject("Guard Route").transform;
-        var points = new Object[routeTiles.Count];
-        for (int i = 0; i < routeTiles.Count; i++)
+        Transform routeParent = new GameObject(name + " Route").transform;
+        var points = new Object[route.stops.Count];
+        var seconds = new float[route.stops.Count];
+        for (int i = 0; i < route.stops.Count; i++)
         {
             Transform point = SetupTools.Child(routeParent, "Point " + (i + 1)).transform;
-            point.position = layout.TileCenter(routeTiles[i].x, routeTiles[i].y);
+            point.position = layout.TileCenter(route.stops[i].tile);
             points[i] = point;
+            seconds[i] = route.stops[i].seconds;
         }
 
-        var guard = new GameObject("Guard");
+        var guard = new GameObject(name);
         // He starts at the first point of his route and walks to the second.
-        guard.transform.position = layout.TileCenter(routeTiles[0].x, routeTiles[0].y);
+        guard.transform.position = layout.TileCenter(route.stops[0].tile);
         CapsuleCollider body = guard.AddComponent<CapsuleCollider>();
-        body.height = 1.8f;
-        body.radius = 0.28f;
-        body.center = Vector3.up * 0.9f;
+        body.height = BodyHeight;
+        body.radius = BodyRadius;
+        body.center = Vector3.up * (BodyHeight / 2f);
         GuardWalk walk = guard.AddComponent<GuardWalk>();
         SetupTools.SetArray(walk, "route", points);
         SetupTools.SetField(walk, "startWalking", GameAssets.OpeningFinished);
+        var walkFields = new SerializedObject(walk);
+        walkFields.FindProperty("speed").floatValue = route.speed;
+        SerializedProperty stand = walkFields.FindProperty("secondsAtPoints");
+        stand.arraySize = seconds.Length;
+        for (int i = 0; i < seconds.Length; i++)
+        {
+            stand.GetArrayElementAtIndex(i).floatValue = seconds[i];
+        }
+        walkFields.ApplyModifiedPropertiesWithoutUndo();
 
         BuildBody(guard);
         Light flashlight = BuildFlashlight(guard.transform);
@@ -156,7 +170,7 @@ public static class GuardBuilder
         flashlight.shadows = LightShadows.Soft;
 
         GameObject beam = SetupTools.Child(flashlight.transform, "Beam");
-        beam.AddComponent<MeshFilter>().sharedMesh = BeamMesh();
+        beam.AddComponent<MeshFilter>().sharedMesh = BeamMesh(BeamMeshPath, FlashlightAngle, BeamLength);
         beam.AddComponent<MeshRenderer>().sharedMaterial = GameAssets.Additive("Beam", null, FlashlightColor);
 
         PropBuilder.Shape(flashlight.transform, "Lens", PrimitiveType.Sphere, Vector3.zero, Vector3.one * LensSize, GameAssets.Glowing("Lens", LensColor));
@@ -164,15 +178,25 @@ public static class GuardBuilder
     }
 
     /// <summary>
-    /// A cone along +Z, as wide as the flashlight's light and BeamLength long. The color of every corner carries the brightness:
-    /// the corners at the tip are a little bright and the corners at the wide end are fully see-through.
+    /// A cone along +Z, as wide as a spot light of this angle and this long, saved as an asset at the path.
+    /// The color of every corner carries the brightness: the corners at the tip are a little bright and the corners
+    /// at the wide end are fully see-through. The guards' flashlights and the security cameras both use it.
+    /// If the asset is already there, its shape is replaced in place, so every guard already built with it keeps it.
     /// </summary>
-    private static Mesh BeamMesh()
+    public static Mesh BeamMesh(string path, float angle, float length)
     {
-        AssetDatabase.DeleteAsset(BeamMeshPath);
-        var mesh = new Mesh { name = "FlashlightBeam" };
+        Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        bool isNew = mesh == null;
+        if (isNew)
+        {
+            mesh = new Mesh { name = System.IO.Path.GetFileNameWithoutExtension(path) };
+        }
+        else
+        {
+            mesh.Clear();
+        }
         // Half the cone's angle and its length give the radius of its wide end.
-        float radius = Mathf.Tan(FlashlightAngle / 2f * Mathf.Deg2Rad) * BeamLength;
+        float radius = Mathf.Tan(angle / 2f * Mathf.Deg2Rad) * length;
         var vertices = new List<Vector3>();
         var colors = new List<Color>();
         var triangles = new List<int>();
@@ -185,8 +209,8 @@ public static class GuardBuilder
             float angleB = 2f * Mathf.PI * (i + 1) / BeamSides;
             int first = vertices.Count;
             vertices.Add(Vector3.zero);
-            vertices.Add(new Vector3(Mathf.Cos(angleA) * radius, Mathf.Sin(angleA) * radius, BeamLength));
-            vertices.Add(new Vector3(Mathf.Cos(angleB) * radius, Mathf.Sin(angleB) * radius, BeamLength));
+            vertices.Add(new Vector3(Mathf.Cos(angleA) * radius, Mathf.Sin(angleA) * radius, length));
+            vertices.Add(new Vector3(Mathf.Cos(angleB) * radius, Mathf.Sin(angleB) * radius, length));
             colors.AddRange(new[] { bright, clear, clear });
             triangles.AddRange(new[] { first, first + 1, first + 2 });
         }
@@ -194,8 +218,15 @@ public static class GuardBuilder
         mesh.SetColors(colors);
         mesh.SetTriangles(triangles, 0);
         mesh.RecalculateBounds();
-        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(BeamMeshPath));
-        AssetDatabase.CreateAsset(mesh, BeamMeshPath);
+        if (isNew)
+        {
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+            AssetDatabase.CreateAsset(mesh, path);
+        }
+        else
+        {
+            EditorUtility.SetDirty(mesh);
+        }
         return mesh;
     }
 }

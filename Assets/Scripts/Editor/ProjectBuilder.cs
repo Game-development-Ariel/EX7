@@ -12,6 +12,17 @@ public static class ProjectBuilder
     // Outside the project folder (next to it), so the build never gets into git.
     private const string WebGLFolder = "../ex6-webgl-build";
 
+    /// <summary>
+    /// Builds every scene from code: the levels first, and then the tutorial, whose main menu has a button for every level.
+    /// Also runs from the command line (Unity -batchmode -executeMethod ProjectBuilder.BuildAllScenes).
+    /// </summary>
+    [MenuItem("Tools/Tunnel/Build All Scenes")]
+    public static void BuildAllScenes()
+    {
+        LevelSceneBuilder.BuildAll();
+        SceneBuilder.Build();
+    }
+
     /// <summary>Builds the game into ../ex6-webgl-build, ready to zip and upload to itch.io.</summary>
     [MenuItem("Tools/Tunnel/Build WebGL")]
     public static void BuildWebGL()
@@ -23,7 +34,8 @@ public static class ProjectBuilder
         Directory.CreateDirectory(WebGLFolder);
         var options = new BuildPlayerOptions
         {
-            scenes = new[] { GameAssets.ScenePath },
+            // The tutorial with the main menu first, and then every level.
+            scenes = GameAssets.ScenesInTheBuild(),
             locationPathName = WebGLFolder,
             target = BuildTarget.WebGL,
         };

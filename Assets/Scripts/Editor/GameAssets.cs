@@ -20,6 +20,7 @@ public static class GameAssets
 
     public static GameEvent GameStarted => Event("GameStarted");
     public static GameEvent OpeningFinished => Event("OpeningFinished");
+    public static GameEvent EyesOpen => Event("EyesOpen");
     public static GameEvent HeroAwake => Event("HeroAwake");
     public static GameEvent DoorOpened => Event("DoorOpened");
     public static GameEvent PlayerCaught => Event("PlayerCaught");
@@ -57,9 +58,9 @@ public static class GameAssets
                 {
                     "#######################",
                     "###########.###########",
-                    "#S.L.#1.........2######",
+                    "#S@L.#1.........2######",
                     "#....#.#########.######",
-                    "#N.@.D.#########L.W####",
+                    "#N...D.#########L.W####",
                     "#K...#.#########.######",
                     "#....#4.P..L....3######",
                     "###########.###########",
@@ -69,6 +70,67 @@ public static class GameAssets
                 EditorUtility.SetDirty(layout);
             }
             return layout;
+        }
+    }
+
+    /// <summary>
+    /// The frozen days, as in the design document: five days on the mattress, one action a day, and the hope goes from 15 to 30.
+    /// </summary>
+    public static FrozenDaysPlan FrozenDays
+    {
+        get
+        {
+            const string path = "Assets/Data/FrozenDays.asset";
+            FrozenDaysPlan plan = AssetDatabase.LoadAssetAtPath<FrozenDaysPlan>(path);
+            if (plan != null)
+            {
+                return plan;
+            }
+            plan = SetupTools.Asset<FrozenDaysPlan>(path);
+            plan.days.Add(new FrozenDay
+            {
+                title = "Day 1",
+                whatHappens = "A mattress. A rope on my leg.\nSteps come close, and go away.",
+                hopeChangeByItself = -5, reasonByItself = "laughter behind the door",
+                action = "close your eyes",
+                thoughtAfterAction = "They are laughing. I shut my eyes.",
+                thoughtWhenTryingToWalk = "No. Not now.",
+            });
+            plan.days.Add(new FrozenDay
+            {
+                title = "Day 2",
+                whatHappens = "The door opens. A tray on the floor:\nhalf a pita, a small bottle of salty water.",
+                action = "eat and drink", hopeChangeFromAction = 5, reasonFromAction = "food and water",
+                thoughtAfterAction = "They hear everything.",
+                thoughtWhenTryingToWalk = "They hear everything.",
+            });
+            plan.days.Add(new FrozenDay
+            {
+                title = "Day 3",
+                whatHappens = "The tray again. The water is salty,\nand my throat still burns.",
+                action = "eat, and scratch a line on the wall", hopeChangeFromAction = 5, reasonFromAction = "food and water",
+                thoughtAfterAction = "One line on the wall, next to theirs.\nSomeone counted here before me.",
+                thoughtWhenTryingToWalk = "I can't.",
+            });
+            plan.days.Add(new FrozenDay
+            {
+                title = "Day 4",
+                whatHappens = "The tray. A guard walks by in the corridor.",
+                action = "eat, and listen", hopeChangeFromAction = 5, reasonFromAction = "food and water",
+                thoughtAfterAction = "One... two... three...\nHe walks around, and he always comes back.",
+                thoughtWhenTryingToWalk = "Maybe. A little more.",
+            });
+            plan.days.Add(new FrozenDay
+            {
+                title = "Day 5",
+                subtitle = "T H E   P I T",
+                whatHappens = "No tray today. My mouth is dry.\nThe rope on my leg is loose.",
+                action = "look at the bracelet", hopeChangeFromAction = 5, reasonFromAction = "the bracelet from the festival",
+                thoughtAfterAction = "If I don't move today, I will never move.",
+                thoughtWhenTryingToWalk = "",
+            });
+            EditorUtility.SetDirty(plan);
+            return plan;
         }
     }
 

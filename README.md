@@ -33,7 +33,19 @@
 
    לא רואים פנים, לא רואים מי יורה ולא רואים אף אחד נפגע. בפעם הראשונה אי אפשר לדלג, ומהפעם השנייה Enter מדלג.
 
-2. **ההתעוררות.** הכותרת "Day 5, The Pit" מופיעה על השחור. העיניים נפתחות לאט, נעצמות שוב, ונפתחות. מהרגע הזה השחקן שולט.
+2. **ההתעוררות.** העיניים נפתחות לאט, נעצמות שוב, ונפתחות. הגיבור שוכב ליד המזרן ומסתכל על דלת התא.
+
+   **הימים הקפואים (ימים 1 עד 5).** כמו במסמך העיצוב: חמישה ימים הגיבור לא מסוגל לזוז מפחד. בכל יום קורה דבר אחד, ולשחקן יש פעולה אחת עם E. הדבר היחיד שמשתנה הוא מד התקווה, והסיבה לכל שינוי נכתבת לידו. כשהתקווה נמוכה שדה הראייה צר וחשוך, והוא נפתח כשהיא עולה. כך השחקן לומד מה מוריד תקווה ומה מעלה אותה לפני שעשה צעד, ומבין למה שלב הלימוד מתחיל ביום 5.
+
+   | יום | מה קורה | מה E עושה | התקווה |
+   |---|---|---|---|
+   | 1 | צעדים מתקרבים ומתרחקים, וצחוק מאחורי הדלת | לעצום עיניים | 15, ויורדת ל-10 |
+   | 2 | מגש על הרצפה: חצי פיתה ומים מלוחים | לאכול ולשתות | 15 |
+   | 3 | המגש שוב | לאכול, ולחרוט קו בקיר | 20 |
+   | 4 | המגש, ושומר שעובר במסדרון | לאכול, ולהקשיב | 25 |
+   | 5 | אין מגש. הפה יבש | להסתכל על הצמיד | 30, והגיבור קם |
+
+   מי שמנסה ללכת רואה את המחשבה של אותו יום ("No. Not now."). מי שמדלג על הסרט מדלג גם על הימים, ומתחיל עם אותה תקווה (30).
 3. **שלב הלימוד (הבור, יום 5).** כל צעד מציג מחשבה של הגיבור ואת המקשים בתיבה למטה. חץ זוהר מרחף מעל היעד, וסמן על המסך מראה את הכיוון ואת המרחק אליו גם כשהוא מאחורי קיר:
 
 | צעד | מה השחקן לומד | מתי הצעד נגמר |
@@ -76,12 +88,14 @@
 | [OpeningCamera](Assets/Scripts/UI/OpeningCamera.cs) | ה"מצלמה" של הסרט: רעידה, התקרבות לצמיד, והנפילה |
 | [OpeningScreen](Assets/Scripts/UI/OpeningScreen.cs) | הכיתוב, השוליים הכהים ורמז הדילוג |
 | [OpeningAudio](Assets/Scripts/Audio/OpeningAudio.cs) | המוזיקה של המסיבה והצליל של כל חלק |
-| [EyesOpening](Assets/Scripts/UI/EyesOpening.cs), [TitleOnEvent](Assets/Scripts/UI/TitleOnEvent.cs) | העיניים שנפתחות והכותרת של היום. בסוף מורם HeroAwake. גם המסך השחור של היתפסות ושל סוף השלב |
+| [EyesOpening](Assets/Scripts/UI/EyesOpening.cs) | העיניים שנפתחות. בסוף מורם EyesOpen, והימים הקפואים מתחילים. גם המסך השחור של היתפסות ושל סוף השלב |
 
 ### שלב הלימוד
 
 | מחלקה | מה היא עושה |
 |---|---|
+| [FrozenDays](Assets/Scripts/FrozenDays/FrozenDays.cs), [FrozenDay](Assets/Scripts/FrozenDays/FrozenDay.cs), [FrozenDaysPlan](Assets/Scripts/FrozenDays/FrozenDaysPlan.cs) | הימים הקפואים: רשימת הימים היא נכס ([FrozenDays.asset](Assets/Data/FrozenDays.asset)), והרכיב עובר עליהם לפי הסדר, משנה את התקווה, ובסוף מקים את הגיבור ומרים את HeroAwake |
+| [FrozenDaysView](Assets/Scripts/UI/FrozenDaysView.cs), [TunnelVision](Assets/Scripts/UI/TunnelVision.cs) | התצוגה של הימים (כותרת היום על שחור, מחשבות, הסיבה ליד מד התקווה, הפעולה של היום), ושדה הראייה שנפתח עם התקווה |
 | [TutorialDirector](Assets/Scripts/Tutorial/TutorialDirector.cs) | מריץ את צעדי ההדרכה אחד אחרי השני |
 | [TutorialStep](Assets/Scripts/Tutorial/TutorialStep.cs) | צעד אחד: מחשבה, מקשים, יעד לחץ, ו"מתי נגמר" |
 | [LookAroundStep](Assets/Scripts/Tutorial/LookAroundStep.cs), [ReachStep](Assets/Scripts/Tutorial/ReachStep.cs), [EventStep](Assets/Scripts/Tutorial/EventStep.cs) | שלושת סוגי הצעדים: הסתובב מספיק, הגיע למקום, או שאירוע הורם |
@@ -152,8 +166,9 @@ flowchart LR
     OpeningFilm ==> OpeningFinished([OpeningFinished])
     OpeningFinished ==> EyesOpening
     OpeningFinished ==> OpeningScreen
-    OpeningFinished ==> TitleOnEvent
-    EyesOpening ==> HeroAwake([HeroAwake])
+    EyesOpening ==> EyesOpen([EyesOpen]) ==> FrozenDays
+    FrozenDays -. DayStarted, Thought, HopeChangedBecause, ActionOffered .-> FrozenDaysView
+    FrozenDays ==> HeroAwake([HeroAwake])
     HeroAwake ==> PlayerFreeze
     HeroAwake ==> TutorialDirector
     HeroAwake ==> GuardVision
@@ -208,6 +223,7 @@ flowchart LR
 | [OpeningTimelineTests](Assets/Tests/EditMode/OpeningTimelineTests.cs) | איזה חלק של הסרט מתנגן בכל שנייה |
 | [TurnMeterTests](Assets/Tests/EditMode/TurnMeterTests.cs) | הסיבוב מצטבר לשני הכיוונים, ומעבר דרך 360 נספר נכון |
 | [LevelLayoutTests](Assets/Tests/EditMode/LevelLayoutTests.cs) | קריאת המפה: קירות, מיקום בעולם, חיפוש תווים, מסלול השומר |
+| [FrozenDaysPlanTests](Assets/Tests/EditMode/FrozenDaysPlanTests.cs) | סך השינוי בתקווה בימים הקפואים, כדי שמי שמדלג יגיע לאותה תקווה (30) |
 | [OpeningLookTests](Assets/Tests/EditMode/OpeningLookTests.cs) | המראה של הסרט מתקרב ליעד בלי לעבור אותו, לשני הכיוונים |
 
 ## מה עוד לא בנוי
@@ -216,7 +232,7 @@ flowchart LR
 |---|---|
 | אזהרת תוכן לפני הפתיחה, שצריך לאשר | שורת אזהרה בתחתית התפריט הראשי, בלי אישור |
 | בפתיחה: יריות, צעקות, אזעקה ומנוע של רכב | אין הקלטות כאלה. שומעים מוזיקה, דופק ונשימה |
-| הימים הקפואים (ימים 1 עד 5) לפני שלב 1 | הגיבור מתעורר ישר לשלב 1 |
+| בימים הקפואים: המגש, הצחוק, החבל והצמיד נראים ונשמעים | הימים בנויים, אבל האירועים מסופרים במחשבות של הגיבור בלבד. אין עדיין מגש, חבל או צליל צחוק |
 | להשתחרר מהחבל, דפי היומן, מקש ההאזנה, מצלמת אבטחה | אין עדיין. היומן הוא שורה אחת |
 | שומרים שמדברים מאחורי הדלת | השומר שותק |
 | תפריט לבחירת רמה ושלוש רמות נוספות (א2) | יש תפריט ראשי, בלי בחירת רמה. הרמות עוד לא נבנו |

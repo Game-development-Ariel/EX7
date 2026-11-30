@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e69266058b355484dbc81aedfdaf4b71, type: 3}
+  m_Name: FrozenDays
+  m_EditorClassIdentifier: LightInTheTunnel::FrozenDaysPlan
+  days:
+  - title: Day 1
+    subtitle: 
+    whatHappens: 'A mattress. A rope on my leg.
+
+      Steps come close, and go away.'
+    hopeChangeByItself: -5
+    reasonByItself: laughter behind the door
+    action: close your eyes
+    hopeChangeFromAction: 0
+    reasonFromAction: 
+    thoughtAfterAction: They are laughing. I shut my eyes.
+    thoughtWhenTryingToWalk: No. Not now.
+  - title: Day 2
+    subtitle: 
+    whatHappens: 'The door opens. A tray on the floor:
+
+      half a pita, a small
+      bottle of salty water.'
+    hopeChangeByItself: 0
+    reasonByItself: 
+    action: eat and drink
+    hopeChangeFromAction: 5
+    reasonFromAction: food and water
+    thoughtAfterAction: They hear everything.
+    thoughtWhenTryingToWalk: They hear everything.
+  - title: Day 3
+    subtitle: 
+    whatHappens: 'The tray again. The water is salty,
+
+      and my throat still
+      burns.'
+    hopeChangeByItself: 0
+    reasonByItself: 
+    action: eat, and scratch a line on the wall
+    hopeChangeFromAction: 5
+    reasonFromAction: food and water
+    thoughtAfterAction: 'One line on the wall, next to theirs.
+
+      Someone counted
+      here before me.'
+    thoughtWhenTryingToWalk: I can't.
+  - title: Day 4
+    subtitle: 
+    whatHappens: The tray. A guard walks by in the corridor.
+    hopeChangeByItself: 0
+    reasonByItself: 
+    action: eat, and listen
+    hopeChangeFromAction: 5
+    reasonFromAction: food and water
+    thoughtAfterAction: 'One... two... three...
+
+      He walks around, and he always
+      comes back.'
+    thoughtWhenTryingToWalk: Maybe. A little more.
+  - title: Day 5
+    subtitle: T H E   P I T
+    whatHappens: 'No tray today. My mouth is dry.
+
+      The rope on my leg is loose.'
+    hopeChangeByItself: 0
+    reasonByItself: 
+    action: look at the bracelet
+    hopeChangeFromAction: 5
+    reasonFromAction: the bracelet from the festival
+    thoughtAfterAction: If I don't move today, I will never move.
+    thoughtWhenTryingToWalk: 

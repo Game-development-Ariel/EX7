@@ -41,6 +41,9 @@ public class OpeningFilm : MonoBehaviour
     /// <summary>True when the player already watched the film once, so the skip key works and the hint for it is shown.</summary>
     public bool CanSkip => PlayerPrefs.GetInt(WatchedKey, 0) == 1;
 
+    /// <summary>True when the film ended because it was skipped (or the stage was restarted). The frozen days are skipped with it.</summary>
+    public bool WasSkipped { get; private set; }
+
     /// <summary>Raised when a new part of the film starts.</summary>
     public event Action<OpeningBeat> BeatStarted;
 
@@ -73,6 +76,7 @@ public class OpeningFilm : MonoBehaviour
         if (SessionStart.GoStraightToStage)
         {
             SessionStart.GoStraightToStage = false;
+            WasSkipped = true;
             Finish();
         }
     }
@@ -88,6 +92,7 @@ public class OpeningFilm : MonoBehaviour
         bool skipped = CanSkip && Second >= secondsBeforeSkipWorks && skipAction.WasPressedThisFrame();
         if (Second >= timeline.totalSeconds || skipped)
         {
+            WasSkipped = skipped;
             Finish();
             return;
         }

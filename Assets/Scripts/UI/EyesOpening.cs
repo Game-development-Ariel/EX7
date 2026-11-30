@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The black of closed eyes. After the opening film the eyes open slowly, close once more like a heavy blink, and open.
-/// When they are open it raises HeroAwake, and from then the player controls the hero.
+/// When they are open it raises EyesOpen, and the frozen days begin.
 /// The same black closes for a moment when the hero is caught, and closes for good when the stage ends.
 /// </summary>
 public class EyesOpening : MonoBehaviour
@@ -13,7 +13,7 @@ public class EyesOpening : MonoBehaviour
 
     [Header("Events")]
     [SerializeField] private GameEvent openingFinished;
-    [SerializeField] private GameEvent heroAwake;
+    [SerializeField] private GameEvent eyesOpen;
     [SerializeField] private GameEvent playerCaught;
     [SerializeField] private GameEvent levelWon;
 
@@ -71,7 +71,7 @@ public class EyesOpening : MonoBehaviour
         yield return FadeTo(1f - firstOpening, secondsToOpen);
         yield return FadeTo(1f, secondsOfBlink);
         yield return FadeTo(0f, secondsToOpen);
-        heroAwake.Raise();
+        eyesOpen.Raise();
     }
 
     private IEnumerator BlinkWhenCaught()

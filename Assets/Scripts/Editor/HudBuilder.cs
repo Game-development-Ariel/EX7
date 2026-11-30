@@ -24,7 +24,7 @@ public static class HudBuilder
     private static readonly Vector2 BottomRight = new Vector2(1f, 0f);
     private static readonly Vector2 MiddleLeft = new Vector2(0f, 0.5f);
 
-    public static void Build(GameObject game, GameObject hero, TutorialDirector director, OpeningFilm film, DangerMeter danger)
+    public static void Build(GameObject game, GameObject hero, TutorialDirector director, OpeningFilm film, DangerMeter danger, FrozenDays days)
     {
         Hope hope = hero.GetComponent<Hope>();
         var hud = new GameObject("HUD");
@@ -41,12 +41,17 @@ public static class HudBuilder
         // The order here is the drawing order: what is created later is drawn on top.
         // The eyes' black and the opening cover the game's HUD, and the thoughts are above everything.
         BuildDangerEdges(hud, danger);
+        BuildTunnelVision(hud, hope);
         BuildHopeBar(hud.transform, hope);
+        Text reasonText = AddText(hud.transform, "Hope Reason", TopLeft, new Vector2(40f, -74f), new Vector2(700f, 34f), thoughtFont, 22, TextAnchor.MiddleLeft);
+        reasonText.color = HopeColor;
+        ThoughtLine reason = reasonText.gameObject.AddComponent<ThoughtLine>();
+        SetupTools.SetField(reason, "text", reasonText);
         BuildTargetMarker(hud, director, hero.transform, thoughtFont);
         GameObject keysBox = BuildKeysBox(hud.transform, thoughtFont, out Text keysText, out RectTransform movingArrow);
         BuildEyes(hud);
         OpeningBuilder.Build(hud, film, titleFont, thoughtFont);
-        BuildDayTitle(hud, titleFont, thoughtFont);
+        FrozenDaysView daysView = BuildDayScreen(hud, days, titleFont, thoughtFont);
         BuildRestartHint(hud, game, thoughtFont);
 
         Text thoughtText = AddText(hud.transform, "Thought", BottomCenter, new Vector2(0f, 150f), new Vector2(1400f, 130f), thoughtFont, 32, TextAnchor.MiddleCenter);
@@ -59,6 +64,11 @@ public static class HudBuilder
         AddThought(hud, thoughts, GameAssets.BottlePicked, "Water. Back to the mattress.", 5f);
         AddThought(hud, thoughts, GameAssets.PlayerCaught, "Back in the cell. Whatever I carried is gone.", 5f);
         AddThought(hud, thoughts, GameAssets.LevelWon, "Water. Day 5 is over, and I am still here.", 8f);
+
+        SetupTools.SetField(daysView, "thoughts", thoughts);
+        SetupTools.SetField(daysView, "reason", reason);
+        SetupTools.SetField(daysView, "keysBox", keysBox);
+        SetupTools.SetField(daysView, "keysText", keysText);
 
         TutorialHint hint = hud.AddComponent<TutorialHint>();
         SetupTools.SetField(hint, "director", director);
@@ -112,20 +122,46 @@ public static class HudBuilder
         SetupTools.SetField(indicator, "distanceText", distance);
     }
 
-    /// <summary>"Day 5" and the name of the stage, shown over the black while the eyes open.</summary>
-    private static void BuildDayTitle(GameObject hud, Font titleFont, Font smallFont)
+    /// <summary>The black screen between the frozen days, with the day's title ("Day 2") and a smaller line under it.</summary>
+    private static FrozenDaysView BuildDayScreen(GameObject hud, FrozenDays days, Font titleFont, Font smallFont)
     {
+        Image black = AddImage(hud.transform, "Day Black", new Color(0f, 0f, 0f, 0f));
+        Stretch(black.rectTransform);
         Text day = AddText(hud.transform, "Day Title", Center, new Vector2(0f, 60f), new Vector2(900f, 130f), titleFont, 86, TextAnchor.MiddleCenter);
         day.rectTransform.pivot = Center;
-        day.text = "Day 5";
         Text place = AddText(hud.transform, "Stage Name", Center, new Vector2(0f, -30f), new Vector2(900f, 50f), smallFont, 26, TextAnchor.MiddleCenter);
         place.rectTransform.pivot = Center;
-        place.text = "T H E   P I T";
-        place.color = QuietTextColor;
+        // Both start invisible. FrozenDaysView fades them with the black.
+        day.color = new Color(TextColor.r, TextColor.g, TextColor.b, 0f);
+        place.color = new Color(TextColor.r, TextColor.g, TextColor.b, 0f);
 
-        TitleOnEvent title = hud.AddComponent<TitleOnEvent>();
-        SetupTools.SetField(title, "gameEvent", GameAssets.OpeningFinished);
-        SetupTools.SetArray(title, "texts", new Object[] { day, place });
+        FrozenDaysView view = hud.AddComponent<FrozenDaysView>();
+        SetupTools.SetField(view, "days", days);
+        SetupTools.SetField(view, "black", black);
+        SetupTools.SetField(view, "title", day);
+        SetupTools.SetField(view, "subtitle", place);
+        return view;
+    }
+
+    /// <summary>The narrow view of a hero with little hope: dark edges that close in, and a darkness over everything.</summary>
+    private static void BuildTunnelVision(GameObject hud, Hope hope)
+    {
+        RectTransform circle = SetupTools.Child(hud.transform, "Tunnel Vision").AddComponent<RectTransform>();
+        Stretch(circle);
+        // Two copies of the dark-edges picture, one over the other, make the edges fully black.
+        for (int i = 0; i < 2; i++)
+        {
+            Image edges = AddImage(circle, "Edges " + i, Color.black);
+            edges.sprite = Resources.Load<Sprite>("UI/Vignette");
+            Stretch(edges.rectTransform);
+        }
+        Image darkness = AddImage(hud.transform, "Low Hope Darkness", new Color(0f, 0f, 0f, 0f));
+        Stretch(darkness.rectTransform);
+
+        TunnelVision vision = hud.AddComponent<TunnelVision>();
+        SetupTools.SetField(vision, "hope", hope);
+        SetupTools.SetField(vision, "circle", circle);
+        SetupTools.SetField(vision, "darkness", darkness);
     }
 
     /// <summary>The line that offers to play again, a few seconds after the stage ends.</summary>
@@ -179,7 +215,7 @@ public static class HudBuilder
         EyesOpening eyes = hud.AddComponent<EyesOpening>();
         SetupTools.SetField(eyes, "black", black);
         SetupTools.SetField(eyes, "openingFinished", GameAssets.OpeningFinished);
-        SetupTools.SetField(eyes, "heroAwake", GameAssets.HeroAwake);
+        SetupTools.SetField(eyes, "eyesOpen", GameAssets.EyesOpen);
         SetupTools.SetField(eyes, "playerCaught", GameAssets.PlayerCaught);
         SetupTools.SetField(eyes, "levelWon", GameAssets.LevelWon);
     }

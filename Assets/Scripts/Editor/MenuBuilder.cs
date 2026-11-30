@@ -24,12 +24,12 @@ public static class MenuBuilder
     private const float ButtonFadeSeconds = 0.12f;
 
     private const string Title = "Light in the Tunnel";
-    private const string Subtitle = "T U T O R I A L   ·   D A Y   5";
+    private const string Subtitle = "T H E   F I R S T   D A Y S";
     private const string Warning = "This game deals with captivity and violence.";
     private const string Keys =
         "MOUSE      look around\n" +
         "W A S D    walk\n" +
-        "E          open a door\n" +
+        "E          the action of the day, and open a door\n" +
         "ENTER      skip the opening (from the second time)\n\n" +
         "Bring the water back to the mattress.\n" +
         "Stay out of the guard's flashlight.";

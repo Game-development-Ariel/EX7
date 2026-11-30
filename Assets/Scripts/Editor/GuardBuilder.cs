@@ -43,7 +43,10 @@ public static class GuardBuilder
 
     // The beam in the air: a see-through cone that is brightest at the flashlight and fades to nothing at its end.
     private const int BeamSides = 28;
-    private const float BeamAlphaAtStart = 0.06f;
+    // The beam in the air is much shorter than the light's reach. A long cone would poke through a wall and be seen in the next room,
+    // because nothing cuts it where the wall stops the real light.
+    private const float BeamLength = 2.4f;
+    private const float BeamAlphaAtStart = 0.1f;
     private static readonly Color LensColor = new Color(4f, 3.6f, 2.8f); // Above 1, so it glares.
     private const float LensSize = 0.07f;
 
@@ -159,7 +162,7 @@ public static class GuardBuilder
     }
 
     /// <summary>
-    /// A cone along +Z, as long and as wide as the flashlight's light. The color of every corner carries the brightness:
+    /// A cone along +Z, as wide as the flashlight's light and BeamLength long. The color of every corner carries the brightness:
     /// the corners at the tip are a little bright and the corners at the wide end are fully see-through.
     /// </summary>
     private static Mesh BeamMesh()
@@ -167,7 +170,7 @@ public static class GuardBuilder
         AssetDatabase.DeleteAsset(BeamMeshPath);
         var mesh = new Mesh { name = "FlashlightBeam" };
         // Half the cone's angle and its length give the radius of its wide end.
-        float radius = Mathf.Tan(FlashlightAngle / 2f * Mathf.Deg2Rad) * FlashlightRange;
+        float radius = Mathf.Tan(FlashlightAngle / 2f * Mathf.Deg2Rad) * BeamLength;
         var vertices = new List<Vector3>();
         var colors = new List<Color>();
         var triangles = new List<int>();
@@ -180,8 +183,8 @@ public static class GuardBuilder
             float angleB = 2f * Mathf.PI * (i + 1) / BeamSides;
             int first = vertices.Count;
             vertices.Add(Vector3.zero);
-            vertices.Add(new Vector3(Mathf.Cos(angleA) * radius, Mathf.Sin(angleA) * radius, FlashlightRange));
-            vertices.Add(new Vector3(Mathf.Cos(angleB) * radius, Mathf.Sin(angleB) * radius, FlashlightRange));
+            vertices.Add(new Vector3(Mathf.Cos(angleA) * radius, Mathf.Sin(angleA) * radius, BeamLength));
+            vertices.Add(new Vector3(Mathf.Cos(angleB) * radius, Mathf.Sin(angleB) * radius, BeamLength));
             colors.AddRange(new[] { bright, clear, clear });
             triangles.AddRange(new[] { first, first + 1, first + 2 });
         }

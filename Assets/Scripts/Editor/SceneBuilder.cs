@@ -83,6 +83,14 @@ public static class SceneBuilder
         SetupTools.SetField(film, "timeline", GameAssets.Opening);
         SetupTools.SetField(film, "openingFinished", GameAssets.OpeningFinished);
         SetupTools.SetField(film, "gameStarted", GameAssets.GameStarted);
+        FrozenDays days = game.AddComponent<FrozenDays>();
+        SetupTools.SetField(days, "plan", GameAssets.FrozenDays);
+        SetupTools.SetField(days, "hope", hero.GetComponent<Hope>());
+        SetupTools.SetField(days, "film", film);
+        SetupTools.SetField(days, "eyesOpen", GameAssets.EyesOpen);
+        SetupTools.SetField(days, "heroAwake", GameAssets.HeroAwake);
+        SetupTools.SetField(days, "head", head);
+        SetupTools.SetField(days, "headBob", head.GetComponent<HeadBob>());
         DangerMeter danger = game.AddComponent<DangerMeter>();
         SetupTools.SetArray(danger, "guards", new Object[] { guard });
 
@@ -92,7 +100,7 @@ public static class SceneBuilder
         GameSettings settings = game.AddComponent<GameSettings>();
         SetupTools.SetField(settings, "mouseLook", hero.GetComponent<MouseLook>());
         SetupTools.SetField(settings, "pictureLook", PostFxBuilder.Build(head.GetComponent<Camera>()));
-        HudBuilder.Build(game, hero, director, film, danger);
+        HudBuilder.Build(game, hero, director, film, danger, days);
 
         System.IO.Directory.CreateDirectory("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, GameAssets.ScenePath);
@@ -172,6 +180,9 @@ public static class SceneBuilder
     {
         var hero = new GameObject("Hero");
         hero.transform.position = PlaceOf(layout, LevelLayout.HeroStart);
+        // He wakes up next to the mattress, facing the cell door: the door is what he watches for five days.
+        Vector3 toDoor = PlaceOf(layout, LevelLayout.Door) - hero.transform.position;
+        hero.transform.rotation = Quaternion.LookRotation(toDoor);
         CharacterController controller = hero.AddComponent<CharacterController>();
         controller.height = HeroHeight;
         controller.radius = HeroRadius;
@@ -303,7 +314,7 @@ public static class SceneBuilder
         SetupTools.SetField(director, "heroAwake", GameAssets.HeroAwake);
 
         LookAroundStep look = AddStep<LookAroundStep>(tutorial, "1 Look Around",
-            "Dark. Water dripping somewhere. Where am I?", "MOUSE   look around", null);
+            "On my feet. Slowly.", "MOUSE   look around", null);
         SetupTools.SetField(look, "hero", hero);
 
         ReachStep reach = AddStep<ReachStep>(tutorial, "2 Walk to the Journal",

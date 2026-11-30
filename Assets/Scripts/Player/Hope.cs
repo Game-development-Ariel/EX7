@@ -3,17 +3,18 @@ using UnityEngine;
 
 /// <summary>
 /// The hero's hope, from 0 to the maximum. It is the "life" of the game: being caught lowers it, and water raises it.
-/// In stage 1 it never goes below a floor (25 in the design), so the first stage can't be lost.
+/// It can have a floor that it never goes below. The frozen days have no floor, and when the first stage starts
+/// the floor is raised (to 25 in the design), so the first stage can't be lost.
 /// </summary>
 public class Hope : MonoBehaviour
 {
     [SerializeField] private int maximum = 100;
 
-    [Tooltip("The hope when the stage starts. Stage 1 starts at 30, after the frozen days")]
-    [SerializeField] private int atStart = 30;
+    [Tooltip("The hope when the hero first opens his eyes in the tunnel: 15 in the design")]
+    [SerializeField] private int atStart = 15;
 
-    [Tooltip("The hope never goes below this number in this stage")]
-    [SerializeField] private int floor = 25;
+    // The hope never goes below this number. 0 until RaiseFloor is called.
+    private int floor;
 
     public int Current { get; private set; }
     public int Maximum => maximum;
@@ -37,6 +38,13 @@ public class Hope : MonoBehaviour
     public void Lose(int amount)
     {
         Set(Current - amount);
+    }
+
+    /// <summary>From now on the hope never goes below this number. If it is below it now, it is lifted to it.</summary>
+    public void RaiseFloor(int newFloor)
+    {
+        floor = newFloor;
+        Set(Current);
     }
 
     private void Set(int value)

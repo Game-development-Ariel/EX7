@@ -1,0 +1,34 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// The end of the attack in the opening film: two dark hands come in from the sides of the screen, and everything goes black.
+/// No face and no blow is shown.
+/// </summary>
+public class OpeningHands : MonoBehaviour
+{
+    [SerializeField] private OpeningFilm film;
+    [SerializeField] private RectTransform leftHand;
+    [SerializeField] private RectTransform rightHand;
+
+    [Tooltip("Black over the whole screen. It closes as the hands close in")]
+    [SerializeField] private Image black;
+
+    [Tooltip("How far outside the screen a hand waits, and how far from the middle it stops, in pixels of the reference screen")]
+    [SerializeField] private float waitingDistance = 2000f;
+    [SerializeField] private float closedDistance = 260f;
+
+    private void Update()
+    {
+        float hands = film.Look.hands;
+        // SmoothStep makes the hands start slowly and stop softly.
+        float distance = Mathf.Lerp(waitingDistance, closedDistance, Mathf.SmoothStep(0f, 1f, hands));
+        leftHand.anchoredPosition = new Vector2(-distance, leftHand.anchoredPosition.y);
+        rightHand.anchoredPosition = new Vector2(distance, rightHand.anchoredPosition.y);
+
+        // The black comes late: almost nothing in the first half, and full when the hands are closed.
+        Color color = black.color;
+        color.a = hands * hands * hands;
+        black.color = color;
+    }
+}

@@ -1,0 +1,53 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>The stage lights of the opening film: colored beams that sweep slowly across the sky and pulse with the music.</summary>
+public class OpeningBeams : MonoBehaviour
+{
+    [SerializeField] private OpeningFilm film;
+
+    [Tooltip("The beams. Each turns around its own top end")]
+    [SerializeField] private Image[] beams;
+
+    [Tooltip("How far a beam sweeps to each side, in degrees")]
+    [SerializeField] private float sweep = 24f;
+
+    [Tooltip("How many sweeps a beam makes every second")]
+    [SerializeField] private float sweepsPerSecond = 0.22f;
+
+    [Tooltip("The beat of the party music, in beats per minute. The beams pulse with it")]
+    [SerializeField] private float beatsPerMinute = 140f;
+
+    [Tooltip("The brightest a beam gets, from 0 to 1")]
+    [Range(0f, 1f)]
+    [SerializeField] private float brightest = 0.55f;
+
+    private float[] restAngles;
+
+    private void Start()
+    {
+        restAngles = new float[beams.Length];
+        for (int i = 0; i < beams.Length; i++)
+        {
+            restAngles[i] = beams[i].rectTransform.localEulerAngles.z;
+        }
+    }
+
+    private void Update()
+    {
+        float time = film.MovementTime;
+        // The pulse goes between 0.6 and 1, once every beat.
+        float pulse = 0.8f + 0.2f * Mathf.Sin(time * beatsPerMinute / 60f * 2f * Mathf.PI);
+        for (int i = 0; i < beams.Length; i++)
+        {
+            // Every beam is at another point of its sweep, and neighbors sweep in opposite directions.
+            float direction = i % 2 == 0 ? 1f : -1f;
+            float angle = restAngles[i] + direction * Mathf.Sin((time * sweepsPerSecond + i * 0.17f) * 2f * Mathf.PI) * sweep;
+            beams[i].rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
+
+            Color color = beams[i].color;
+            color.a = film.Look.beams * brightest * pulse;
+            beams[i].color = color;
+        }
+    }
+}

@@ -18,6 +18,9 @@ public class FirstPersonMovement : MonoBehaviour
     [Tooltip("Walking speed, in meters per second. The hero is weak, so he is slow")]
     [SerializeField] private float walkSpeed = 2.6f;
 
+    [Tooltip("How fast he reaches his walking speed and how fast he stops, in meters per second every second")]
+    [SerializeField] private float acceleration = 14f;
+
     [Tooltip("How fast falling speeds up, in meters per second every second")]
     [SerializeField] private float gravity = 9.81f;
 
@@ -27,9 +30,13 @@ public class FirstPersonMovement : MonoBehaviour
 
     private CharacterController controller;
     private float fallSpeed;
+    private Vector3 walkVelocity;
+
+    /// <summary>How fast the hero moves across the floor right now, in meters per second. The head bob reads it.</summary>
+    public float Speed => new Vector2(controller.velocity.x, controller.velocity.z).magnitude;
 
     /// <summary>True while the hero really moves across the floor. The step sounds read it.</summary>
-    public bool IsWalking => enabled && new Vector2(controller.velocity.x, controller.velocity.z).magnitude > MinSpeedToWalk;
+    public bool IsWalking => enabled && Speed > MinSpeedToWalk;
 
     private void Awake()
     {
@@ -70,6 +77,7 @@ public class FirstPersonMovement : MonoBehaviour
     private void OnDisable()
     {
         moveAction.Disable();
+        walkVelocity = Vector3.zero;
     }
 
     private void Update()
@@ -77,7 +85,9 @@ public class FirstPersonMovement : MonoBehaviour
         Vector2 input = Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
 
         // The input is in the hero's own directions: Y is forward and X is to his right.
-        Vector3 walk = (transform.forward * input.y + transform.right * input.x) * walkSpeed;
+        Vector3 wanted = (transform.forward * input.y + transform.right * input.x) * walkSpeed;
+        // The speed changes a little every frame toward what the keys ask, so starting and stopping are soft.
+        walkVelocity = Vector3.MoveTowards(walkVelocity, wanted, acceleration * Time.deltaTime);
 
         if (controller.isGrounded)
         {
@@ -89,6 +99,6 @@ public class FirstPersonMovement : MonoBehaviour
         }
 
         // Move wants the distance for this frame. It stops at walls by itself.
-        controller.Move((walk + Vector3.up * fallSpeed) * Time.deltaTime);
+        controller.Move((walkVelocity + Vector3.up * fallSpeed) * Time.deltaTime);
     }
 }

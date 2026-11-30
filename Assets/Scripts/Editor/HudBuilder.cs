@@ -24,20 +24,9 @@ public static class HudBuilder
     private static readonly Vector2 BottomRight = new Vector2(1f, 0f);
     private static readonly Vector2 MiddleLeft = new Vector2(0f, 0.5f);
 
-    // The party lights of the opening: the color, the place (from the middle of the screen) and the size of each, in pixels.
-    private static readonly (Color Color, Vector2 Position, float Size)[] PartyLights =
+    public static void Build(GameObject game, GameObject hero, TutorialDirector director, OpeningFilm film, DangerMeter danger)
     {
-        (new Color(1f, 0.2f, 0.75f), new Vector2(-520f, 160f), 900f),
-        (new Color(0.55f, 0.3f, 1f), new Vector2(380f, 260f), 1000f),
-        (new Color(0.2f, 0.9f, 0.9f), new Vector2(-80f, -240f), 850f),
-        (new Color(1f, 0.45f, 0.2f), new Vector2(620f, -200f), 700f),
-        (new Color(0.75f, 0.25f, 1f), new Vector2(-700f, -320f), 650f),
-    };
-
-    private const string SkipText = "Enter  skip";
-
-    public static void Build(Hope hope, TutorialDirector director, OpeningFilm film)
-    {
+        Hope hope = hero.GetComponent<Hope>();
         var hud = new GameObject("HUD");
         Canvas canvas = hud.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -51,12 +40,20 @@ public static class HudBuilder
 
         // The order here is the drawing order: what is created later is drawn on top.
         // The eyes' black and the opening cover the game's HUD, and the thoughts are above everything.
+        BuildDangerEdges(hud, danger);
         BuildHopeBar(hud.transform, hope);
+        BuildTargetMarker(hud, director, hero.transform, thoughtFont);
         GameObject keysBox = BuildKeysBox(hud.transform, thoughtFont, out Text keysText, out RectTransform movingArrow);
         BuildEyes(hud);
-        BuildOpeningScreen(hud, film, titleFont, thoughtFont);
+        OpeningBuilder.Build(hud, film, titleFont, thoughtFont);
+        BuildDayTitle(hud, titleFont, thoughtFont);
+        BuildRestartHint(hud, game, thoughtFont);
 
-        Text thoughtText = AddText(hud.transform, "Thought", BottomCenter, new Vector2(0f, 150f), new Vector2(1400f, 130f), thoughtFont, 30, TextAnchor.MiddleCenter);
+        Text thoughtText = AddText(hud.transform, "Thought", BottomCenter, new Vector2(0f, 150f), new Vector2(1400f, 130f), thoughtFont, 32, TextAnchor.MiddleCenter);
+        // A soft dark copy behind the letters keeps them readable over a bright wall.
+        Shadow shadow = thoughtText.gameObject.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
+        shadow.effectDistance = new Vector2(2f, -2f);
         ThoughtLine thoughts = hud.AddComponent<ThoughtLine>();
         SetupTools.SetField(thoughts, "text", thoughtText);
         AddThought(hud, thoughts, GameAssets.BottlePicked, "Water. Back to the mattress.", 5f);
@@ -75,6 +72,67 @@ public static class HudBuilder
         {
             part.gameObject.layer = LayerMask.NameToLayer("UI");
         }
+    }
+
+    /// <summary>The dark edges that close in when a flashlight is on the hero.</summary>
+    private static void BuildDangerEdges(GameObject hud, DangerMeter danger)
+    {
+        Image edges = AddImage(hud.transform, "Danger Edges", new Color(0.12f, 0f, 0f, 0f));
+        edges.sprite = Resources.Load<Sprite>("UI/Vignette");
+        Stretch(edges.rectTransform);
+        DangerVignette vignette = hud.AddComponent<DangerVignette>();
+        SetupTools.SetField(vignette, "danger", danger);
+        SetupTools.SetField(vignette, "edges", edges);
+    }
+
+    /// <summary>The small marker that shows where the current tutorial step is, with the distance under it.</summary>
+    private static void BuildTargetMarker(GameObject hud, TutorialDirector director, Transform hero, Font font)
+    {
+        RectTransform marker = SetupTools.Child(hud.transform, "Target Marker").AddComponent<RectTransform>();
+        Place(marker, Center, Vector2.zero, new Vector2(120f, 90f));
+        marker.pivot = Center;
+
+        Image arrow = AddImage(marker, "Arrow", HopeColor);
+        arrow.sprite = Resources.Load<Sprite>("UI/Chevron");
+        Place(arrow.rectTransform, Center, new Vector2(0f, 14f), new Vector2(46f, 46f));
+        arrow.rectTransform.pivot = Center;
+
+        Text distance = AddText(marker, "Distance", Center, new Vector2(0f, -26f), new Vector2(140f, 34f), font, 26, TextAnchor.MiddleCenter);
+        distance.rectTransform.pivot = Center;
+
+        TargetIndicator indicator = hud.AddComponent<TargetIndicator>();
+        SetupTools.SetField(indicator, "director", director);
+        SetupTools.SetField(indicator, "hero", hero);
+        SetupTools.SetField(indicator, "marker", marker);
+        SetupTools.SetField(indicator, "arrow", arrow.rectTransform);
+        SetupTools.SetField(indicator, "distanceText", distance);
+    }
+
+    /// <summary>"Day 5" and the name of the stage, shown over the black while the eyes open.</summary>
+    private static void BuildDayTitle(GameObject hud, Font titleFont, Font smallFont)
+    {
+        Text day = AddText(hud.transform, "Day Title", Center, new Vector2(0f, 60f), new Vector2(900f, 130f), titleFont, 86, TextAnchor.MiddleCenter);
+        day.rectTransform.pivot = Center;
+        day.text = "Day 5";
+        Text place = AddText(hud.transform, "Stage Name", Center, new Vector2(0f, -30f), new Vector2(900f, 50f), smallFont, 26, TextAnchor.MiddleCenter);
+        place.rectTransform.pivot = Center;
+        place.text = "T H E   P I T";
+        place.color = QuietTextColor;
+
+        TitleOnEvent title = hud.AddComponent<TitleOnEvent>();
+        SetupTools.SetField(title, "gameEvent", GameAssets.OpeningFinished);
+        SetupTools.SetArray(title, "texts", new Object[] { day, place });
+    }
+
+    /// <summary>The line that offers to play again, a few seconds after the stage ends.</summary>
+    private static void BuildRestartHint(GameObject hud, GameObject game, Font font)
+    {
+        Text hint = AddText(hud.transform, "Restart Hint", BottomCenter, new Vector2(0f, 70f), new Vector2(800f, 40f), font, 24, TextAnchor.MiddleCenter);
+        hint.text = "Enter   play again";
+        hint.color = QuietTextColor;
+        RestartKey restart = game.AddComponent<RestartKey>();
+        SetupTools.SetField(restart, "levelWon", GameAssets.LevelWon);
+        SetupTools.SetField(restart, "hint", hint.gameObject);
     }
 
     private static void BuildHopeBar(Transform hud, Hope hope)
@@ -98,14 +156,14 @@ public static class HudBuilder
     private static GameObject BuildKeysBox(Transform hud, Font font, out Text keysText, out RectTransform movingArrow)
     {
         Image box = AddImage(hud, "Keys Box", PanelColor);
-        Place(box.rectTransform, BottomLeft, new Vector2(40f, 40f), new Vector2(620f, 64f));
+        Place(box.rectTransform, BottomLeft, new Vector2(40f, 40f), new Vector2(760f, 64f));
 
         Image arrow = AddImage(box.transform, "Moving Arrow", HopeColor);
         arrow.sprite = Resources.Load<Sprite>("UI/Chevron");
         Place(arrow.rectTransform, MiddleLeft, new Vector2(18f, 0f), new Vector2(28f, 28f));
         movingArrow = arrow.rectTransform;
 
-        keysText = AddText(box.transform, "Keys", MiddleLeft, new Vector2(70f, 0f), new Vector2(540f, 50f), font, 26, TextAnchor.MiddleLeft);
+        keysText = AddText(box.transform, "Keys", MiddleLeft, new Vector2(70f, 0f), new Vector2(680f, 50f), font, 26, TextAnchor.MiddleLeft);
         return box.gameObject;
     }
 
@@ -120,42 +178,6 @@ public static class HudBuilder
         SetupTools.SetField(eyes, "heroAwake", GameAssets.HeroAwake);
         SetupTools.SetField(eyes, "playerCaught", GameAssets.PlayerCaught);
         SetupTools.SetField(eyes, "levelWon", GameAssets.LevelWon);
-    }
-
-    private static void BuildOpeningScreen(GameObject hud, OpeningFilm film, Font titleFont, Font smallFont)
-    {
-        Image background = AddImage(hud.transform, "Opening Screen", Color.black);
-        Stretch(background.rectTransform);
-
-        RectTransform shaken = SetupTools.Child(background.transform, "Party Lights").AddComponent<RectTransform>();
-        Place(shaken, Center, Vector2.zero, Vector2.zero);
-        var lights = new Object[PartyLights.Length];
-        Sprite glow = Resources.Load<Sprite>("UI/Glow");
-        for (int i = 0; i < PartyLights.Length; i++)
-        {
-            // The lights start invisible. OpeningScreen sets their alpha from the film.
-            Color color = PartyLights[i].Color;
-            color.a = 0f;
-            Image light = AddImage(shaken, "Light " + i, color);
-            light.sprite = glow;
-            Place(light.rectTransform, Center, PartyLights[i].Position, Vector2.one * PartyLights[i].Size);
-            lights[i] = light;
-        }
-
-        Text caption = AddText(background.transform, "Caption", Center, Vector2.zero, new Vector2(1500f, 200f), titleFont, 54, TextAnchor.MiddleCenter);
-        Text skip = AddText(background.transform, "Skip Hint", BottomRight, new Vector2(-40f, 30f), new Vector2(400f, 40f), smallFont, 22, TextAnchor.LowerRight);
-        skip.text = SkipText;
-        skip.color = QuietTextColor;
-
-        OpeningScreen screen = hud.AddComponent<OpeningScreen>();
-        SetupTools.SetField(screen, "film", film);
-        SetupTools.SetField(screen, "openingFinished", GameAssets.OpeningFinished);
-        SetupTools.SetField(screen, "screen", background.gameObject);
-        SetupTools.SetField(screen, "background", background);
-        SetupTools.SetField(screen, "caption", caption);
-        SetupTools.SetField(screen, "skipHint", skip);
-        SetupTools.SetField(screen, "shaken", shaken);
-        SetupTools.SetArray(screen, "partyLights", lights);
     }
 
     private static void AddThought(GameObject hud, ThoughtLine line, GameEvent gameEvent, string thought, float seconds)

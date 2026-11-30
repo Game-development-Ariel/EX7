@@ -1,0 +1,196 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// Builds the guard: a dark figure without a face, made of simple shapes, with a flashlight whose beam is seen in the air.
+/// The legs and one arm hang from pivots (the hip and the shoulder) so GuardBody can swing them.
+/// Sizes are in meters.
+/// </summary>
+public static class GuardBuilder
+{
+    private const string BeamMeshPath = "Assets/Meshes/FlashlightBeam.asset";
+
+    private static readonly Color ClothColor = new Color(0.07f, 0.08f, 0.07f);
+    private static readonly Color VestColor = new Color(0.045f, 0.05f, 0.045f);
+    private static readonly Color HeadColor = new Color(0.05f, 0.05f, 0.05f);
+
+    private const float HipHeight = 0.9f;
+    private const float ShoulderHeight = 0.55f; // Above the hip.
+    private const float ShoulderWidth = 0.24f;
+    private const float HipWidth = 0.11f;
+    private static readonly Vector3 TorsoScale = new Vector3(0.36f, 0.34f, 0.24f);
+    private static readonly Vector3 VestScale = new Vector3(0.5f, 0.3f, 0.27f);
+    private static readonly Vector3 ShouldersScale = new Vector3(0.58f, 0.11f, 0.2f);
+    private static readonly Vector3 FootScale = new Vector3(0.11f, 0.07f, 0.27f);
+    // The rifle hangs across his back, from the left hip up to the right shoulder.
+    private static readonly Vector3 RifleScale = new Vector3(0.05f, 0.95f, 0.07f);
+    private static readonly Vector3 RiflePlace = new Vector3(0f, 0.35f, -0.17f);
+    private const float RifleLean = 35f;
+    private static readonly Vector3 LimbScale = new Vector3(0.16f, 0.45f, 0.16f);
+    private static readonly Vector3 ArmScale = new Vector3(0.1f, 0.3f, 0.1f);
+    private const float HeadSize = 0.23f;
+    private const float HeadHeight = 0.82f;     // Above the hip.
+
+    // The arm with the flashlight is held forward, and the flashlight points a little down from it.
+    private const float FlashlightArmAngle = -65f;
+    private static readonly Vector3 FlashlightPlace = new Vector3(ShoulderWidth, HipHeight + 0.38f, 0.5f);
+    private const float FlashlightTiltDown = 7f;
+    private static readonly Color FlashlightColor = new Color(1f, 0.93f, 0.78f);
+    private const float FlashlightRange = 10f;
+    private const float FlashlightAngle = 56f;
+    private const float FlashlightIntensity = 16f;
+
+    // The beam in the air: a see-through cone that is brightest at the flashlight and fades to nothing at its end.
+    private const int BeamSides = 28;
+    private const float BeamAlphaAtStart = 0.06f;
+    private static readonly Color LensColor = new Color(4f, 3.6f, 2.8f); // Above 1, so it glares.
+    private const float LensSize = 0.07f;
+
+    private const float StepsMaxDistance = 22f;
+
+    public static GuardVision Build(LevelLayout layout, Transform heroHead)
+    {
+        List<Vector2Int> routeTiles = layout.GuardRoute();
+        Transform routeParent = new GameObject("Guard Route").transform;
+        var points = new Object[routeTiles.Count];
+        for (int i = 0; i < routeTiles.Count; i++)
+        {
+            Transform point = SetupTools.Child(routeParent, "Point " + (i + 1)).transform;
+            point.position = layout.TileCenter(routeTiles[i].x, routeTiles[i].y);
+            points[i] = point;
+        }
+
+        var guard = new GameObject("Guard");
+        // He starts at the first point of his route and walks to the second.
+        guard.transform.position = layout.TileCenter(routeTiles[0].x, routeTiles[0].y);
+        CapsuleCollider body = guard.AddComponent<CapsuleCollider>();
+        body.height = 1.8f;
+        body.radius = 0.28f;
+        body.center = Vector3.up * 0.9f;
+        SetupTools.SetArray(guard.AddComponent<GuardWalk>(), "route", points);
+
+        BuildBody(guard);
+        Light flashlight = BuildFlashlight(guard.transform);
+
+        GuardVision vision = guard.AddComponent<GuardVision>();
+        SetupTools.SetField(vision, "target", heroHead);
+        SetupTools.SetField(vision, "flashlight", flashlight);
+        SetupTools.SetField(vision, "playerCaught", GameAssets.PlayerCaught);
+        SetupTools.SetField(vision, "heroAwake", GameAssets.HeroAwake);
+        var visionFields = new SerializedObject(vision);
+        visionFields.FindProperty("walls").intValue = LayerMask.GetMask(GameAssets.WallsLayer);
+        visionFields.ApplyModifiedPropertiesWithoutUndo();
+
+        // A 3D sound: it gets weaker with distance and comes from the guard's direction.
+        AudioSource stepsSource = guard.AddComponent<AudioSource>();
+        stepsSource.playOnAwake = false;
+        stepsSource.spatialBlend = 1f;
+        stepsSource.rolloffMode = AudioRolloffMode.Linear;
+        stepsSource.maxDistance = StepsMaxDistance;
+        SetupTools.SetArray(guard.AddComponent<WalkingSteps>(), "steps", new Object[]
+        {
+            GameAssets.Sound("Step1"), GameAssets.Sound("Step2"), GameAssets.Sound("Step3"), GameAssets.Sound("Step4"),
+        });
+        return vision;
+    }
+
+    private static void BuildBody(GameObject guard)
+    {
+        Material cloth = GameAssets.Plain("GuardCloth", ClothColor);
+        Material vest = GameAssets.Plain("GuardVest", VestColor);
+
+        Transform upper = SetupTools.Child(guard.transform, "Upper Body").transform;
+        upper.localPosition = Vector3.up * HipHeight;
+        // A capsule primitive is 2 units tall, so its Y scale is half its height, and its middle is that far above the hip.
+        PropBuilder.Shape(upper, "Torso", PrimitiveType.Capsule, Vector3.up * TorsoScale.y, TorsoScale, cloth);
+        PropBuilder.Shape(upper, "Vest", PrimitiveType.Cube, Vector3.up * (TorsoScale.y + 0.02f), VestScale, vest);
+        PropBuilder.Shape(upper, "Shoulders", PrimitiveType.Cube, Vector3.up * ShoulderHeight, ShouldersScale, cloth);
+        PropBuilder.Shape(upper, "Rifle", PrimitiveType.Cube, RiflePlace, RifleScale, vest).transform.localRotation = Quaternion.Euler(0f, 0f, RifleLean);
+        PropBuilder.Shape(upper, "Head", PrimitiveType.Sphere, Vector3.up * HeadHeight, Vector3.one * HeadSize, GameAssets.Plain("GuardHead", HeadColor));
+
+        Transform freeArm = Limb(upper, "Free Arm", new Vector3(-ShoulderWidth, ShoulderHeight, 0f), ArmScale, cloth);
+        Transform flashlightArm = Limb(upper, "Flashlight Arm", new Vector3(ShoulderWidth, ShoulderHeight, 0f), ArmScale, cloth);
+        flashlightArm.localRotation = Quaternion.Euler(FlashlightArmAngle, 0f, 0f);
+
+        Transform leftLeg = Limb(guard.transform, "Left Leg", new Vector3(-HipWidth, HipHeight, 0f), LimbScale, cloth);
+        Transform rightLeg = Limb(guard.transform, "Right Leg", new Vector3(HipWidth, HipHeight, 0f), LimbScale, cloth);
+        foreach (Transform leg in new[] { leftLeg, rightLeg })
+        {
+            // The foot is at the bottom of the leg (a capsule of Y scale s is 2s long) and points forward.
+            PropBuilder.Shape(leg, "Foot", PrimitiveType.Cube, new Vector3(0f, -LimbScale.y * 2f + FootScale.y / 2f, 0.07f), FootScale, vest);
+        }
+
+        GuardBody walk = guard.AddComponent<GuardBody>();
+        SetupTools.SetField(walk, "leftLeg", leftLeg);
+        SetupTools.SetField(walk, "rightLeg", rightLeg);
+        SetupTools.SetField(walk, "freeArm", freeArm);
+        SetupTools.SetField(walk, "upperBody", upper);
+    }
+
+    /// <summary>A limb that hangs from a pivot: the pivot is at the joint, and the capsule's middle is half its length below it.</summary>
+    private static Transform Limb(Transform parent, string name, Vector3 joint, Vector3 scale, Material material)
+    {
+        Transform pivot = SetupTools.Child(parent, name).transform;
+        pivot.localPosition = joint;
+        PropBuilder.Shape(pivot, "Shape", PrimitiveType.Capsule, Vector3.down * scale.y, scale, material);
+        return pivot;
+    }
+
+    private static Light BuildFlashlight(Transform guard)
+    {
+        Light flashlight = SetupTools.Child(guard, "Flashlight").AddComponent<Light>();
+        flashlight.transform.localPosition = FlashlightPlace;
+        flashlight.transform.localRotation = Quaternion.Euler(FlashlightTiltDown, 0f, 0f);
+        flashlight.type = LightType.Spot;
+        flashlight.color = FlashlightColor;
+        flashlight.range = FlashlightRange;
+        flashlight.spotAngle = FlashlightAngle;
+        flashlight.innerSpotAngle = FlashlightAngle * 0.6f;
+        flashlight.intensity = FlashlightIntensity;
+        flashlight.shadows = LightShadows.Soft;
+
+        GameObject beam = SetupTools.Child(flashlight.transform, "Beam");
+        beam.AddComponent<MeshFilter>().sharedMesh = BeamMesh();
+        beam.AddComponent<MeshRenderer>().sharedMaterial = GameAssets.Additive("Beam", null, FlashlightColor);
+
+        PropBuilder.Shape(flashlight.transform, "Lens", PrimitiveType.Sphere, Vector3.zero, Vector3.one * LensSize, GameAssets.Glowing("Lens", LensColor));
+        return flashlight;
+    }
+
+    /// <summary>
+    /// A cone along +Z, as long and as wide as the flashlight's light. The color of every corner carries the brightness:
+    /// the corners at the tip are a little bright and the corners at the wide end are fully see-through.
+    /// </summary>
+    private static Mesh BeamMesh()
+    {
+        AssetDatabase.DeleteAsset(BeamMeshPath);
+        var mesh = new Mesh { name = "FlashlightBeam" };
+        // Half the cone's angle and its length give the radius of its wide end.
+        float radius = Mathf.Tan(FlashlightAngle / 2f * Mathf.Deg2Rad) * FlashlightRange;
+        var vertices = new List<Vector3>();
+        var colors = new List<Color>();
+        var triangles = new List<int>();
+        var bright = new Color(1f, 1f, 1f, BeamAlphaAtStart);
+        var clear = new Color(1f, 1f, 1f, 0f);
+
+        for (int i = 0; i < BeamSides; i++)
+        {
+            float angleA = 2f * Mathf.PI * i / BeamSides;
+            float angleB = 2f * Mathf.PI * (i + 1) / BeamSides;
+            int first = vertices.Count;
+            vertices.Add(Vector3.zero);
+            vertices.Add(new Vector3(Mathf.Cos(angleA) * radius, Mathf.Sin(angleA) * radius, FlashlightRange));
+            vertices.Add(new Vector3(Mathf.Cos(angleB) * radius, Mathf.Sin(angleB) * radius, FlashlightRange));
+            colors.AddRange(new[] { bright, clear, clear });
+            triangles.AddRange(new[] { first, first + 1, first + 2 });
+        }
+        mesh.SetVertices(vertices);
+        mesh.SetColors(colors);
+        mesh.SetTriangles(triangles, 0);
+        mesh.RecalculateBounds();
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(BeamMeshPath));
+        AssetDatabase.CreateAsset(mesh, BeamMeshPath);
+        return mesh;
+    }
+}

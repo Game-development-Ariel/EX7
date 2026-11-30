@@ -20,6 +20,13 @@ public class OpeningFilm : MonoBehaviour
 
     private int beatIndex = -1;
     private bool isOver;
+    private OpeningBeat beat;
+
+    /// <summary>How the picture looks right now. The parts of the screen (sky, crowd, beams...) read it every frame.</summary>
+    public OpeningLook Look { get; } = new OpeningLook();
+
+    /// <summary>A clock for the picture's movement. It stops while a part of the film says "freeze", so everything stands still.</summary>
+    public float MovementTime { get; private set; }
 
     /// <summary>Seconds since the film started.</summary>
     public float Second { get; private set; }
@@ -68,7 +75,17 @@ public class OpeningFilm : MonoBehaviour
         if (index != beatIndex)
         {
             beatIndex = index;
-            BeatStarted?.Invoke(timeline.beats[index]);
+            beat = timeline.beats[index];
+            BeatStarted?.Invoke(beat);
+        }
+
+        if (beat != null)
+        {
+            Look.MoveTowards(beat.look, beat.changeSpeed * Time.deltaTime);
+            if (!beat.freeze)
+            {
+                MovementTime += Time.deltaTime;
+            }
         }
     }
 

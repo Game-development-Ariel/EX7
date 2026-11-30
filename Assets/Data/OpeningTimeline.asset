@@ -16,73 +16,211 @@ MonoBehaviour:
   - name: Headphones
     startSecond: 0
     caption: Play with headphones, in the dark.
-    background: {r: 0, g: 0, b: 0, a: 1}
-    partyLights: 0
-    shake: 0
+    look:
+      skyTop: {r: 0, g: 0, b: 0, a: 1}
+      skyBottom: {r: 0, g: 0, b: 0, a: 1}
+      sun: 0
+      dance: 0
+      beams: 0
+      bracelet: 0
+      panic: 0
+      rockets: 0
+      smoke: 0
+      fall: 0
+      hands: 0
+      edges: 0
+      shake: 0
+    changeSpeed: 1
+    freeze: 0
     musicVolume: 0
     loopingSound: {fileID: 0}
   - name: The party
     startSecond: 3
     caption: 
-    background: {r: 0.05, g: 0.03, b: 0.12, a: 1}
-    partyLights: 0.7
-    shake: 0
+    look:
+      skyTop: {r: 0.03, g: 0.02, b: 0.1, a: 1}
+      skyBottom: {r: 0.3, g: 0.08, b: 0.34, a: 1}
+      sun: 0
+      dance: 1
+      beams: 1
+      bracelet: 0
+      panic: 0
+      rockets: 0
+      smoke: 0
+      fall: 0
+      hands: 0
+      edges: 0.4
+      shake: 0
+    changeSpeed: 0.8
+    freeze: 0
     musicVolume: 0.8
     loopingSound: {fileID: 0}
-  - name: Sunrise
+  - name: Dawn
+    startSecond: 9
+    caption: 
+    look:
+      skyTop: {r: 0.1, g: 0.09, b: 0.28, a: 1}
+      skyBottom: {r: 0.9, g: 0.4, b: 0.36, a: 1}
+      sun: 0.45
+      dance: 1
+      beams: 0.8
+      bracelet: 0
+      panic: 0
+      rockets: 0
+      smoke: 0
+      fall: 0
+      hands: 0
+      edges: 0.3
+      shake: 0
+    changeSpeed: 0.2
+    freeze: 0
+    musicVolume: 0.9
+    loopingSound: {fileID: 0}
+  - name: Sunrise and the bracelet
     startSecond: 15
     caption: 
-    background: {r: 0.45, g: 0.25, b: 0.2, a: 1}
-    partyLights: 1
-    shake: 0
+    look:
+      skyTop: {r: 0.3, g: 0.36, b: 0.62, a: 1}
+      skyBottom: {r: 1, g: 0.68, b: 0.42, a: 1}
+      sun: 1
+      dance: 1
+      beams: 0.45
+      bracelet: 1
+      panic: 0
+      rockets: 0
+      smoke: 0
+      fall: 0
+      hands: 0
+      edges: 0.25
+      shake: 0
+    changeSpeed: 0.5
+    freeze: 0
     musicVolume: 1
     loopingSound: {fileID: 0}
   - name: Everything stops
     startSecond: 18
     caption: 
-    background: {r: 0.45, g: 0.25, b: 0.2, a: 1}
-    partyLights: 1
-    shake: 0
+    look:
+      skyTop: {r: 0.3, g: 0.36, b: 0.62, a: 1}
+      skyBottom: {r: 1, g: 0.68, b: 0.42, a: 1}
+      sun: 1
+      dance: 1
+      beams: 0.45
+      bracelet: 1
+      panic: 0
+      rockets: 0
+      smoke: 0
+      fall: 0
+      hands: 0
+      edges: 0.25
+      shake: 0
+    changeSpeed: 0
+    freeze: 1
     musicVolume: 0
     loopingSound: {fileID: 0}
   - name: The attack
     startSecond: 19
     caption: 
-    background: {r: 0.12, g: 0.1, b: 0.1, a: 1}
-    partyLights: 0.35
-    shake: 0.7
+    look:
+      skyTop: {r: 0.2, g: 0.2, b: 0.25, a: 1}
+      skyBottom: {r: 0.5, g: 0.38, b: 0.32, a: 1}
+      sun: 1
+      dance: 0
+      beams: 0
+      bracelet: 0
+      panic: 1
+      rockets: 1
+      smoke: 0.7
+      fall: 0
+      hands: 0
+      edges: 0.6
+      shake: 0.6
+    changeSpeed: 0.9
+    freeze: 0
     musicVolume: 0
     loopingSound: {fileID: 8300000, guid: 443e99dbb06d41947ab89667c1da08a2, type: 3}
   - name: He falls
     startSecond: 30
     caption: 
-    background: {r: 0, g: 0, b: 0, a: 1}
-    partyLights: 0.1
-    shake: 0.3
+    look:
+      skyTop: {r: 0.16, g: 0.16, b: 0.19, a: 1}
+      skyBottom: {r: 0.42, g: 0.32, b: 0.28, a: 1}
+      sun: 1
+      dance: 0
+      beams: 0
+      bracelet: 0
+      panic: 1
+      rockets: 0.4
+      smoke: 0.9
+      fall: 1
+      hands: 0
+      edges: 0.85
+      shake: 0.35
+    changeSpeed: 0.3
+    freeze: 0
     musicVolume: 0
     loopingSound: {fileID: 8300000, guid: 17cbd7b9aa4c40e41a1492dc220bbc78, type: 3}
   - name: Taken
     startSecond: 40
     caption: 
-    background: {r: 0, g: 0, b: 0, a: 1}
-    partyLights: 0
-    shake: 1
+    look:
+      skyTop: {r: 0.12, g: 0.12, b: 0.14, a: 1}
+      skyBottom: {r: 0.3, g: 0.24, b: 0.22, a: 1}
+      sun: 1
+      dance: 0
+      beams: 0
+      bracelet: 0
+      panic: 1
+      rockets: 0
+      smoke: 1
+      fall: 1
+      hands: 1
+      edges: 1
+      shake: 1
+    changeSpeed: 0.35
+    freeze: 0
     musicVolume: 0
     loopingSound: {fileID: 8300000, guid: 17cbd7b9aa4c40e41a1492dc220bbc78, type: 3}
   - name: Black
     startSecond: 45
     caption: 
-    background: {r: 0, g: 0, b: 0, a: 1}
-    partyLights: 0
-    shake: 0
+    look:
+      skyTop: {r: 0, g: 0, b: 0, a: 1}
+      skyBottom: {r: 0, g: 0, b: 0, a: 1}
+      sun: 0
+      dance: 0
+      beams: 0
+      bracelet: 0
+      panic: 1
+      rockets: 0
+      smoke: 1
+      fall: 1
+      hands: 1
+      edges: 1
+      shake: 0
+    changeSpeed: 1
+    freeze: 0
     musicVolume: 0
     loopingSound: {fileID: 8300000, guid: 17cbd7b9aa4c40e41a1492dc220bbc78, type: 3}
   - name: The date
     startSecond: 50
     caption: The seventh of October.
-    background: {r: 0, g: 0, b: 0, a: 1}
-    partyLights: 0
-    shake: 0
+    look:
+      skyTop: {r: 0, g: 0, b: 0, a: 1}
+      skyBottom: {r: 0, g: 0, b: 0, a: 1}
+      sun: 0
+      dance: 0
+      beams: 0
+      bracelet: 0
+      panic: 1
+      rockets: 0
+      smoke: 1
+      fall: 1
+      hands: 1
+      edges: 1
+      shake: 0
+    changeSpeed: 1
+    freeze: 0
     musicVolume: 0
     loopingSound: {fileID: 0}
   totalSeconds: 55

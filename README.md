@@ -12,16 +12,28 @@
 
 | סעיף | מצב |
 |---|---|
-| **א1, תהליך הפתיחה** | גרסה ראשונה עובדת: סרט הפתיחה, ההתעוררות, ושלב הלימוד מתחילתו ועד סופו |
-| **א2, שלוש רמות נוספות ותפריט** | עוד לא התחלנו. התשתית מוכנה: כל רמה היא נכס [LevelLayout](Assets/Scripts/Level/LevelLayout.cs) של טקסט, ו-[LevelBuilder](Assets/Scripts/Editor/LevelBuilder.cs) בונה ממנו מנהרה |
-
-מה עוד חסר ב-א1 (ראו גם "מה עוד לא בנוי" למטה): צלילי ההתקפה של הפתיחה, אזהרת התוכן, דמות לשומר במקום הצורה הזמנית, ובדיקה עם שחקנים שה-30 השניות הראשונות ברורות.
+| **א1, תהליך הפתיחה** | עובד מתחילתו ועד סופו: סרט הפתיחה, ההתעוררות ושלב הלימוד. נבדק גם בעורך וגם בדפדפן |
+| **א2, שלוש רמות נוספות ותפריט** | עוד לא התחלנו. התשתית מוכנה: כל רמה היא נכס [LevelLayout](Assets/Scripts/Level/LevelLayout.cs) של טקסט, ו-[TunnelBuilder](Assets/Scripts/Editor/TunnelBuilder.cs) בונה ממנו מנהרה |
 
 ## תהליך הפתיחה: מה רואים
 
-1. **סרט הפתיחה** (55 שניות, בלי שליטה, כמו במסמך העיצוב). מסך שחור: "Play with headphones, in the dark." אחריו המסיבה: כתמי אור צבעוניים ומטושטשים שפועמים בקצב המוזיקה. בשנייה 18 המוזיקה נקטעת, הצבעים דוהים והתמונה רועדת, נשארים רק דופק ונשימה, ואז שחור: "The seventh of October." בפעם הראשונה אי אפשר לדלג. מהפעם השנייה Enter מדלג.
-2. **ההתעוררות.** העיניים נפתחות לאט, נעצמות שוב, ונפתחות. מהרגע הזה השחקן שולט.
-3. **שלב הלימוד (הבור, יום 5).** כל צעד מציג מחשבה של הגיבור, את המקשים בתיבה למטה (עם חץ קטן שזז), וחץ תלת-ממדי שמרחף ומסתובב מעל המקום שאליו הולכים:
+1. **סרט הפתיחה** (55 שניות, בלי שליטה, לפי "הפתיחה, שנייה אחרי שנייה" במסמך העיצוב). הסרט הוא סצנה מונפשת בשכבות:
+
+| שנייה | מה רואים | מה שומעים |
+|---|---|---|
+| 0 עד 3 | מסך שחור: "Play with headphones, in the dark." | שקט |
+| 3 עד 15 | המסיבה לפני הזריחה: צלליות בלי פנים קופצות בקצב, ואלומות אור צבעוניות סורקות את השמיים. השמיים מתבהרים לאט | המוזיקה |
+| 15 עד 18 | השמש עולה, ויד מורמת אל השמיים עם הצמיד מהפסטיבל, שזוהר בצבעי המסיבה | המוזיקה בשיא |
+| 18 | הכול קופא לשנייה | המוזיקה נקטעת |
+| 19 עד 30 | שובלי רקטות בשמיים, הצלליות רצות לכל הכיוונים, עשן עולה, הצבעים דוהים והתמונה רועדת | דופק |
+| 30 עד 40 | הנפילה: התמונה נוטה, והשוליים משחירים | נשימה |
+| 40 עד 45 | ידיים נכנסות משני צדי המסך, ואז שחור | נשימה |
+| 50 עד 55 | "The seventh of October." | שקט |
+
+   לא רואים פנים, לא רואים מי יורה ולא רואים אף אחד נפגע. בפעם הראשונה אי אפשר לדלג, ומהפעם השנייה Enter מדלג.
+
+2. **ההתעוררות.** הכותרת "Day 5, The Pit" מופיעה על השחור. העיניים נפתחות לאט, נעצמות שוב, ונפתחות. מהרגע הזה השחקן שולט.
+3. **שלב הלימוד (הבור, יום 5).** כל צעד מציג מחשבה של הגיבור ואת המקשים בתיבה למטה. חץ זוהר מרחף מעל היעד, וסמן על המסך מראה את הכיוון ואת המרחק אליו גם כשהוא מאחורי קיר:
 
 | צעד | מה השחקן לומד | מתי הצעד נגמר |
 |---|---|---|
@@ -29,45 +41,97 @@
 | 2 | ללכת עם WASD, אל היומן שליד הקיר | כשהגיע ליומן |
 | 3 | לפתוח את דלת התא עם E | כשהדלת נפתחה |
 | 4 | להביא את בקבוק המים בלי להיכנס לאור הפנס של השומר | כשהרים את הבקבוק |
-| 5 | לחזור עם המים למזרן | כשהגיע למזרן. השלב נגמר |
+| 5 | לחזור עם המים למזרן | כשהגיע למזרן. השלב נגמר, ו-Enter מתחיל אותו מחדש |
 
-השומר מסייר במסדרון שמקיף את התא. שומעים את הצעדים שלו בתלת-ממד (מאיזה כיוון ובאיזה מרחק), ורואים את אור הפנס שלו על הקירות. **מי שנכנס לאור נתפס:** יורדות 5 נקודות תקווה, הבקבוק חוזר למקומו, והגיבור חוזר לתא. בשלב הזה התקווה לא יורדת מתחת ל-25, כך שאי אפשר להפסיד בשלב הלימוד.
+### העולם
+
+המנהרה בנויה מבטון יצוק: במסדרונות יש תקרה מקושתת, ובחדרים ובצמתים תקרה שטוחה. לאורך המסדרונות עוברים צינור וכבל, ונורות חלשות תלויות על חוט ומהבהבות. בתא יש מזרן, דלי, יומן וקיר הספירה עם הקווים של מי שהיה כאן קודם. המים עומדים על ארגזי סיוע בגומחה בצד הרחוק.
+
+השומר מסייר במסדרון שמקיף את התא. שומעים את הצעדים שלו בתלת-ממד (מאיזה כיוון ובאיזה מרחק), ורואים את אלומת הפנס שלו באוויר ואת האור שלה על הקירות. **אור הוא להיראות:** מי שעומד באלומה נחשף. החשיפה מתמלאת מהר יותר ככל שהשומר קרוב, ומתרוקנת כשיוצאים מהאור. בזמן הזה שולי המסך מתכהים והדופק מתגבר, כך שיש רגע לברוח. חשיפה מלאה היא היתפסות: יורדות 5 נקודות תקווה, הבקבוק חוזר למקומו, והגיבור חוזר לתא. שתי הגומחות הקטנות שבצדי המסדרון הן מקום להסתתר בו עד שהשומר עובר.
+
+בשלב הזה התקווה לא יורדת מתחת ל-25, כך שאי אפשר להפסיד בשלב הלימוד. **תקווה היא כוח:** ככל שיש יותר תקווה, האור החלש סביב הגיבור מגיע רחוק יותר.
 
 ## איך משחקים
 
 * **עכבר:** מבט. הלחיצה הראשונה תופסת את העכבר, ו-Esc משחרר אותו.
 * **WASD או חצים:** הליכה.
 * **E:** פתיחת הדלת.
-* **Enter או רווח:** דילוג על הפתיחה, מהפעם השנייה.
+* **Enter או רווח:** דילוג על הפתיחה, מהפעם השנייה. Enter גם מתחיל מחדש אחרי סוף השלב.
 
 ## המחלקות
 
-| תיקייה | מחלקה | מה היא עושה |
-|---|---|---|
-| Opening | [OpeningTimeline](Assets/Scripts/Opening/OpeningTimeline.cs#L20), [OpeningBeat](Assets/Scripts/Opening/OpeningBeat.cs) | הסרט כנתונים: רשימת חלקים, ולכל חלק זמן התחלה, כיתוב, צבע, עוצמת אורות, רעידה וצליל. משנים את התזמון ב-Inspector, בנכס [OpeningTimeline](Assets/Data/OpeningTimeline.asset) |
-| Opening | [OpeningFilm](Assets/Scripts/Opening/OpeningFilm.cs#L53) | מנגן את ציר הזמן, מטפל בדילוג, ובסוף מרים את OpeningFinished |
-| UI | [OpeningScreen](Assets/Scripts/UI/OpeningScreen.cs) | מצייר את הסרט: רקע, אורות המסיבה, כיתוב ורעידה |
-| Audio | [OpeningAudio](Assets/Scripts/Audio/OpeningAudio.cs) | המוזיקה של המסיבה והצליל של כל חלק |
-| UI | [EyesOpening](Assets/Scripts/UI/EyesOpening.cs#L68) | העיניים שנפתחות. בסוף מרים את HeroAwake. גם המסך השחור של היתפסות ושל סוף השלב |
-| Tutorial | [TutorialDirector](Assets/Scripts/Tutorial/TutorialDirector.cs#L45) | מריץ את צעדי ההדרכה אחד אחרי השני |
-| Tutorial | [TutorialStep](Assets/Scripts/Tutorial/TutorialStep.cs) | צעד אחד: מחשבה, מקשים, יעד לחץ, ו"מתי נגמר" |
-| Tutorial | [LookAroundStep](Assets/Scripts/Tutorial/LookAroundStep.cs), [ReachStep](Assets/Scripts/Tutorial/ReachStep.cs), [EventStep](Assets/Scripts/Tutorial/EventStep.cs) | שלושת סוגי הצעדים: הסתובב מספיק, הגיע למקום, או שאירוע הורם |
-| Tutorial | [GuideArrow](Assets/Scripts/Tutorial/GuideArrow.cs#L49) | החץ התלת-ממדי שמרחף מעל היעד של הצעד |
-| UI | [TutorialHint](Assets/Scripts/UI/TutorialHint.cs) | תיבת המקשים והמחשבה של הצעד |
-| Player | [FirstPersonMovement](Assets/Scripts/Player/FirstPersonMovement.cs#L75) | הליכה בתלת-ממד עם CharacterController וכוח משיכה |
-| Player | [MouseLook](Assets/Scripts/Player/MouseLook.cs#L45) | מבט עם העכבר: הגוף מסתובב לצדדים, והראש נוטה למעלה ולמטה |
-| Player | [TurnMeter](Assets/Scripts/Player/TurnMeter.cs) | סופר כמה מעלות הגיבור הסתובב (לצעד הראשון) |
-| Player | [PlayerFreeze](Assets/Scripts/Player/PlayerFreeze.cs) | אין שליטה בזמן הסרט ואחרי סוף השלב |
-| Player | [Hope](Assets/Scripts/Player/Hope.cs), [BottleCarrier](Assets/Scripts/Player/BottleCarrier.cs), [PlayerRespawn](Assets/Scripts/Player/PlayerRespawn.cs) | התקווה (עם רצפה), הבקבוק, והחזרה לתא |
-| Guard | [GuardWalk](Assets/Scripts/Guard/GuardWalk.cs) | השומר הולך בין נקודות המסלול |
-| Guard | [GuardVision](Assets/Scripts/Guard/GuardVision.cs#L59) | השומר רואה רק את מה שבתוך אור הפנס: מרחק, זווית, ו-Linecast שבודק שאין קיר באמצע |
-| Level | [LevelLayout](Assets/Scripts/Level/LevelLayout.cs) | המפה של רמה כטקסט, תו לכל משבצת |
-| Level | [Door](Assets/Scripts/Level/Door.cs) | דלת התא, שנפתחת על ציר |
-| Items | [WaterBottle](Assets/Scripts/Items/WaterBottle.cs), [MattressGoal](Assets/Scripts/Items/MattressGoal.cs) | הבקבוק והמזרן |
-| Game | [TutorialRound](Assets/Scripts/Game/TutorialRound.cs) | החוקים של השלב: מחיר ההיתפסות, והניצחון |
-| Events | [GameEvent](Assets/Scripts/Events/GameEvent.cs) | אירוע כנכס: השולח והמאזינים לא מכירים זה את זה |
-| UI, Audio | [ThoughtLine](Assets/Scripts/UI/ThoughtLine.cs), [ThoughtOnEvent](Assets/Scripts/UI/ThoughtOnEvent.cs), [HopeBar](Assets/Scripts/UI/HopeBar.cs), [SoundOnEvent](Assets/Scripts/Audio/SoundOnEvent.cs), [LoopOnEvent](Assets/Scripts/Audio/LoopOnEvent.cs), [WalkingSteps](Assets/Scripts/Audio/WalkingSteps.cs) | המחשבות, מד התקווה והצלילים |
-| Editor | [SceneBuilder](Assets/Scripts/Editor/SceneBuilder.cs), [LevelBuilder](Assets/Scripts/Editor/LevelBuilder.cs#L23), [HudBuilder](Assets/Scripts/Editor/HudBuilder.cs), [GameAssets](Assets/Scripts/Editor/GameAssets.cs), [SetupTools](Assets/Scripts/Editor/SetupTools.cs), [ProjectBuilder](Assets/Scripts/Editor/ProjectBuilder.cs) | כלי העורך שבונים את הסצנה מקוד |
+### הפתיחה
+
+| מחלקה | מה היא עושה |
+|---|---|
+| [OpeningTimeline](Assets/Scripts/Opening/OpeningTimeline.cs), [OpeningBeat](Assets/Scripts/Opening/OpeningBeat.cs) | הסרט כנתונים: רשימת חלקים, ולכל חלק זמן התחלה, כיתוב, המראה הרצוי, מהירות המעבר וצליל. משנים אותם ב-Inspector, בנכס [OpeningTimeline](Assets/Data/OpeningTimeline.asset) |
+| [OpeningLook](Assets/Scripts/Opening/OpeningLook.cs) | המראה של התמונה ברגע אחד: צבעי השמיים, ועוצמה מ-0 עד 1 לכל שכבה (ריקוד, אלומות, צמיד, בהלה, רקטות, עשן, נפילה, ידיים, שוליים, רעידה) |
+| [OpeningFilm](Assets/Scripts/Opening/OpeningFilm.cs) | מנגן את ציר הזמן, מקרב את המראה שעל המסך למראה של החלק הנוכחי, מטפל בדילוג ובקפיאה, ובסוף מרים את OpeningFinished |
+| [OpeningSky](Assets/Scripts/UI/OpeningSky.cs), [OpeningBeams](Assets/Scripts/UI/OpeningBeams.cs), [OpeningCrowd](Assets/Scripts/UI/OpeningCrowd.cs), [OpeningRockets](Assets/Scripts/UI/OpeningRockets.cs), [OpeningSmoke](Assets/Scripts/UI/OpeningSmoke.cs), [OpeningBracelet](Assets/Scripts/UI/OpeningBracelet.cs), [OpeningHands](Assets/Scripts/UI/OpeningHands.cs) | שכבה אחת של התמונה כל אחת. כל שכבה קוראת את הערך שלה מ-OpeningFilm.Look ומציירת אותו |
+| [OpeningCamera](Assets/Scripts/UI/OpeningCamera.cs) | ה"מצלמה" של הסרט: רעידה, התקרבות לצמיד, והנפילה |
+| [OpeningScreen](Assets/Scripts/UI/OpeningScreen.cs) | הכיתוב, השוליים הכהים ורמז הדילוג |
+| [OpeningAudio](Assets/Scripts/Audio/OpeningAudio.cs) | המוזיקה של המסיבה והצליל של כל חלק |
+| [EyesOpening](Assets/Scripts/UI/EyesOpening.cs), [TitleOnEvent](Assets/Scripts/UI/TitleOnEvent.cs) | העיניים שנפתחות והכותרת של היום. בסוף מורם HeroAwake. גם המסך השחור של היתפסות ושל סוף השלב |
+
+### שלב הלימוד
+
+| מחלקה | מה היא עושה |
+|---|---|
+| [TutorialDirector](Assets/Scripts/Tutorial/TutorialDirector.cs) | מריץ את צעדי ההדרכה אחד אחרי השני |
+| [TutorialStep](Assets/Scripts/Tutorial/TutorialStep.cs) | צעד אחד: מחשבה, מקשים, יעד לחץ, ו"מתי נגמר" |
+| [LookAroundStep](Assets/Scripts/Tutorial/LookAroundStep.cs), [ReachStep](Assets/Scripts/Tutorial/ReachStep.cs), [EventStep](Assets/Scripts/Tutorial/EventStep.cs) | שלושת סוגי הצעדים: הסתובב מספיק, הגיע למקום, או שאירוע הורם |
+| [GuideArrow](Assets/Scripts/Tutorial/GuideArrow.cs) | החץ התלת-ממדי שמרחף מעל היעד של הצעד |
+| [TargetIndicator](Assets/Scripts/UI/TargetIndicator.cs) | הסמן על המסך: על היעד כשהוא בשדה הראייה, ובשולי המסך עם חץ לכיוון שלו כשהוא בצד או מאחור. מציג גם מרחק |
+| [TutorialHint](Assets/Scripts/UI/TutorialHint.cs) | תיבת המקשים והמחשבה של הצעד |
+
+### הגיבור
+
+| מחלקה | מה היא עושה |
+|---|---|
+| [FirstPersonMovement](Assets/Scripts/Player/FirstPersonMovement.cs) | הליכה בתלת-ממד עם CharacterController, האצה רכה וכוח משיכה |
+| [MouseLook](Assets/Scripts/Player/MouseLook.cs) | מבט עם העכבר: הגוף מסתובב לצדדים, והראש נוטה למעלה ולמטה |
+| [HeadBob](Assets/Scripts/Player/HeadBob.cs), [HeroSteps](Assets/Scripts/Audio/HeroSteps.cs) | הראש עולה ויורד בהליכה, וצליל צעד נשמע בדיוק כשהרגל נוחתת |
+| [TurnMeter](Assets/Scripts/Player/TurnMeter.cs) | סופר כמה מעלות הגיבור הסתובב (לצעד הראשון) |
+| [Hope](Assets/Scripts/Player/Hope.cs), [HopeLight](Assets/Scripts/Player/HopeLight.cs) | התקווה (עם רצפה), והאור סביב הגיבור שגדל איתה |
+| [BottleCarrier](Assets/Scripts/Player/BottleCarrier.cs), [HeldBottle](Assets/Scripts/Player/HeldBottle.cs) | האם הגיבור נושא את הבקבוק, והבקבוק שנראה ביד |
+| [PlayerFreeze](Assets/Scripts/Player/PlayerFreeze.cs), [PlayerRespawn](Assets/Scripts/Player/PlayerRespawn.cs) | אין שליטה בזמן הסרט ואחרי סוף השלב, והחזרה לתא אחרי היתפסות |
+
+### השומר והסכנה
+
+| מחלקה | מה היא עושה |
+|---|---|
+| [GuardWalk](Assets/Scripts/Guard/GuardWalk.cs) | השומר הולך בין נקודות המסלול |
+| [GuardBody](Assets/Scripts/Guard/GuardBody.cs) | הרגליים והיד מתנדנדות לפי המרחק שהוא באמת עבר, כך שהרגליים לא מחליקות |
+| [GuardVision](Assets/Scripts/Guard/GuardVision.cs) | רואה רק את מה שבתוך אור הפנס (מרחק, זווית, ו-Linecast שבודק שאין קיר באמצע), וממלא את החשיפה |
+| [DangerMeter](Assets/Scripts/Game/DangerMeter.cs) | הסכנה כרגע, מ-0 עד 1: החשיפה הגבוהה ביותר מכל השומרים |
+| [DangerVignette](Assets/Scripts/UI/DangerVignette.cs), [Heartbeat](Assets/Scripts/Audio/Heartbeat.cs) | שולי המסך מתכהים והדופק מתגבר לפי הסכנה |
+
+### העולם, החוקים והשאר
+
+| מחלקה | מה היא עושה |
+|---|---|
+| [LevelLayout](Assets/Scripts/Level/LevelLayout.cs) | המפה של רמה כטקסט, תו לכל משבצת |
+| [Door](Assets/Scripts/Level/Door.cs) | דלת התא, שנפתחת על ציר |
+| [WaterBottle](Assets/Scripts/Items/WaterBottle.cs), [MattressGoal](Assets/Scripts/Items/MattressGoal.cs) | הבקבוק והמזרן |
+| [LightFlicker](Assets/Scripts/Effects/LightFlicker.cs), [Billboard](Assets/Scripts/Effects/Billboard.cs) | נורה שמהבהבת, והילה שפונה תמיד למצלמה |
+| [TutorialRound](Assets/Scripts/Game/TutorialRound.cs), [RestartKey](Assets/Scripts/Game/RestartKey.cs) | החוקים של השלב (מחיר ההיתפסות, הניצחון), והתחלה מחדש |
+| [GameEvent](Assets/Scripts/Events/GameEvent.cs) | אירוע כנכס: השולח והמאזינים לא מכירים זה את זה |
+| [ThoughtLine](Assets/Scripts/UI/ThoughtLine.cs), [ThoughtOnEvent](Assets/Scripts/UI/ThoughtOnEvent.cs), [HopeBar](Assets/Scripts/UI/HopeBar.cs), [SoundOnEvent](Assets/Scripts/Audio/SoundOnEvent.cs), [LoopOnEvent](Assets/Scripts/Audio/LoopOnEvent.cs), [WalkingSteps](Assets/Scripts/Audio/WalkingSteps.cs) | המחשבות, מד התקווה והצלילים |
+
+### כלי העורך: הכול נבנה מקוד
+
+אין במאגר אף מודל או ציור שנעשה בתוכנה חיצונית. הסצנה, הרשתות (meshes), הטקסטורות והציורים של הסרט נבנים מקוד, ולכן כל שינוי הוא שינוי בקוד שרואים ב-git.
+
+| מחלקה | מה היא בונה |
+|---|---|
+| [SceneBuilder](Assets/Scripts/Editor/SceneBuilder.cs) | את כל הסצנה: מבקש את החלקים משאר הבונים ומחבר אותם |
+| [TunnelBuilder](Assets/Scripts/Editor/TunnelBuilder.cs), [MeshParts](Assets/Scripts/Editor/MeshParts.cs) | את הקירות, הרצפה והתקרה מהמפה. משבצת עם קירות משני הצדדים היא מסדרון ומקבלת תקרה מקושתת |
+| [TextureFactory](Assets/Scripts/Editor/TextureFactory.cs) | את הטקסטורות (בטון, אדמה, מתכת, עץ, בד) ואת מפות הנורמלים שלהן, מרעש שחוזר על עצמו בלי תפר |
+| [PropBuilder](Assets/Scripts/Editor/PropBuilder.cs) | את החפצים: נורות, מזרן, דלי, יומן, קיר הספירה, דלת, ארגזים, שלולית, צינורות וכבלים |
+| [GuardBuilder](Assets/Scripts/Editor/GuardBuilder.cs) | את השומר ואת אלומת הפנס שלו |
+| [PostFxBuilder](Assets/Scripts/Editor/PostFxBuilder.cs) | את מראה התמונה: זוהר (bloom), שוליים כהים, גרעיניות וצבעים דהויים וחמים |
+| [OpeningBuilder](Assets/Scripts/Editor/OpeningBuilder.cs), [OpeningArtFactory](Assets/Scripts/Editor/OpeningArtFactory.cs) | את שכבות הסרט, ואת הציורים שלו (הרוקדים, היד, הצמיד, האלומות, שובלי הרקטות) |
+| [HudBuilder](Assets/Scripts/Editor/HudBuilder.cs), [GameAssets](Assets/Scripts/Editor/GameAssets.cs), [SetupTools](Assets/Scripts/Editor/SetupTools.cs), [ProjectBuilder](Assets/Scripts/Editor/ProjectBuilder.cs) | את הממשק, את הנכסים והחומרים, ואת הגרסה לדפדפן |
 
 כל המספרים (מהירויות, זמנים, טווחים, טקסטים) הם שדות ב-Inspector או נכסים ב-`Assets/Data`, ולא קבועים בקוד המשחק.
 
@@ -80,13 +144,18 @@ flowchart LR
     OpeningFilm ==> OpeningFinished([OpeningFinished])
     OpeningFinished ==> EyesOpening
     OpeningFinished ==> OpeningScreen
+    OpeningFinished ==> TitleOnEvent
     EyesOpening ==> HeroAwake([HeroAwake])
     HeroAwake ==> PlayerFreeze
     HeroAwake ==> TutorialDirector
     HeroAwake ==> GuardVision
     TutorialDirector -. StepStarted .-> TutorialHint
     TutorialDirector -. StepStarted .-> GuideArrow
+    TutorialDirector -. StepStarted .-> TargetIndicator
     Door ==> DoorOpened([DoorOpened]) ==> EventStep
+    GuardVision -- Exposure --> DangerMeter
+    DangerMeter -- Danger --> DangerVignette
+    DangerMeter -- Danger --> Heartbeat
     GuardVision ==> PlayerCaught([PlayerCaught])
     PlayerCaught ==> TutorialRound
     PlayerCaught ==> PlayerRespawn
@@ -97,24 +166,27 @@ flowchart LR
     TutorialRound ==> LevelWon([LevelWon])
     LevelWon ==> PlayerFreeze
     LevelWon ==> EyesOpening
+    LevelWon ==> RestartKey
 ```
 
 </div>
 
 ### המפה של שלב הלימוד
 
-המפה היא טקסט בנכס [TutorialLayout](Assets/Data/TutorialLayout.asset). `#` קיר, `.` רצפה, `@` הגיבור, `S` המזרן, `N` היומן, `D` הדלת, `W` המים, `L` נורה, והספרות הן נקודות המסלול של השומר לפי הסדר.
+המפה היא טקסט בנכס [TutorialLayout](Assets/Data/TutorialLayout.asset). `#` קיר, `.` רצפה, `@` הגיבור, `S` המזרן, `N` היומן, `K` הדלי, `D` הדלת, `W` המים, `L` נורה, `P` שלולית, והספרות הן נקודות המסלול של השומר לפי הסדר. שתי המשבצות הבודדות מצפון ומדרום לטבעת הן גומחות המסתור.
 
 <div dir="ltr">
 
 ```
-####################
-#S..L#1.......2#####
-#....#.#######.#####
-#N.@.D.#######L.W###
-#....#.#######.#####
-#....#4...L...3#####
-####################
+#######################
+###########.###########
+#S.L.#1.........2######
+#....#.#########.######
+#N.@.D.#########L.W####
+#K...#.#########.######
+#....#4.P..L....3######
+###########.###########
+#######################
 ```
 
 </div>
@@ -128,18 +200,20 @@ flowchart LR
 | [OpeningTimelineTests](Assets/Tests/EditMode/OpeningTimelineTests.cs) | איזה חלק של הסרט מתנגן בכל שנייה |
 | [TurnMeterTests](Assets/Tests/EditMode/TurnMeterTests.cs) | הסיבוב מצטבר לשני הכיוונים, ומעבר דרך 360 נספר נכון |
 | [LevelLayoutTests](Assets/Tests/EditMode/LevelLayoutTests.cs) | קריאת המפה: קירות, מיקום בעולם, חיפוש תווים, מסלול השומר |
+| [OpeningLookTests](Assets/Tests/EditMode/OpeningLookTests.cs) | המראה של הסרט מתקרב ליעד בלי לעבור אותו, לשני הכיוונים |
 
 ## מה עוד לא בנוי
 
 | במסמך העיצוב | בגרסה הזאת |
 |---|---|
 | אזהרת תוכן לפני הפתיחה | אין עדיין |
-| בפתיחה: יריות, צעקות, אזעקה, צלליות רוקדות, הצמיד | רק אורות, מוזיקה, דופק ונשימה |
+| בפתיחה: יריות, צעקות, אזעקה ומנוע של רכב | אין הקלטות כאלה. שומעים מוזיקה, דופק ונשימה |
 | הימים הקפואים (ימים 1 עד 5) לפני שלב 1 | הגיבור מתעורר ישר לשלב 1 |
 | להשתחרר מהחבל, דפי היומן, מקש ההאזנה, מצלמת אבטחה | אין עדיין. היומן הוא שורה אחת |
-| שומר עם דמות | קפסולה זמנית עם פנס |
-| הקירות, הרצפה והחפצים | קוביות עם הטקסטורות של הגרסה הדו-ממדית |
-| תפריט, שלוש רמות נוספות (א2) | אין עדיין |
+| שומרים שמדברים מאחורי הדלת | השומר שותק |
+| תפריט ושלוש רמות נוספות (א2) | אין עדיין |
+
+השומר והחפצים בנויים מצורות פשוטות (גלילים, כדורים, קוביות). השומר מוחזק כהה בכוונה, כדי שייראה כצללית מול האור של הפנס שלו.
 
 ## איך מריצים
 
@@ -147,6 +221,8 @@ flowchart LR
 2. ב-Unity Hub פותחים את התיקייה של המאגר, בגרסה 6000.3.25f1.
 3. פותחים את הסצנה `Assets/Scenes/Tutorial` ולוחצים Play.
 
-הסצנה נבנית מקוד. אחרי שינוי במפה או בכלי העורך מריצים `Tools > Tunnel > Build Tutorial Scene`. בנייה לדפדפן: `Tools > Tunnel > Build WebGL` (יוצאת לתיקייה `../ex6-webgl-build`, מחוץ למאגר).
+הסצנה נבנית מקוד. אחרי שינוי במפה או בכלי העורך מריצים `Tools > Tunnel > Build Tutorial Scene`. את הטקסטורות ואת ציורי הסרט צובעים מחדש ב-`Tools > Tunnel > Paint Textures` וב-`Tools > Tunnel > Paint Opening Pictures`.
+
+**בדפדפן:** לכל הפלטפורמות יש נכס רינדור אחד (`Assets/Settings/Mobile_RPAsset`), עם צללים לאורות נקודתיים. בלי זה כל המשטחים המוארים יוצאים שחורים ב-WebGL, אז לא לכבות שם את Additional Lights > Cast Shadows. בנייה לדפדפן: `Tools > Tunnel > Build WebGL` (יוצאת לתיקייה `../ex6-webgl-build`, מחוץ למאגר).
 
 </div>

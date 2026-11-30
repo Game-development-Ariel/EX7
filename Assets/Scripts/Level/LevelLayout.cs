@@ -8,7 +8,7 @@ using UnityEngine;
 ///  #  wall                 .  floor
 ///  @  where the hero wakes up        S  the mattress
 ///  N  the journal          D  the cell door          W  the water bottle
-///  L  floor with a bulb above it
+///  L  floor with a bulb above it          K  the bucket          P  a puddle
 ///  1 2 3 ...  the points of the guard's route, in order
 /// </summary>
 [CreateAssetMenu(menuName = "Tunnel/Level Layout")]
@@ -21,6 +21,8 @@ public class LevelLayout : ScriptableObject
     public const char Door = 'D';
     public const char Water = 'W';
     public const char Bulb = 'L';
+    public const char Bucket = 'K';
+    public const char Puddle = 'P';
 
     [Tooltip("The rows of the map. Row 0 is the north side. All the rows have the same length")]
     public string[] rows = new string[0];
@@ -29,7 +31,7 @@ public class LevelLayout : ScriptableObject
     public float tileSize = 1.5f;
 
     [Tooltip("The height of the walls, in meters")]
-    public float wallHeight = 2.6f;
+    public float wallHeight = 2.5f;
 
     public int RowCount => rows.Length;
     public int ColumnCount => rows.Length == 0 ? 0 : rows[0].Length;

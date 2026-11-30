@@ -1,0 +1,36 @@
+using UnityEngine;
+
+/// <summary>Plays a soft step sound every time the hero's foot lands (see HeadBob).</summary>
+[RequireComponent(typeof(AudioSource))]
+public class HeroSteps : MonoBehaviour
+{
+    [SerializeField] private HeadBob headBob;
+
+    [Tooltip("One of these is picked at random for every step")]
+    [SerializeField] private AudioClip[] steps;
+
+    [Range(0f, 1f)]
+    [SerializeField] private float volume = 0.3f;
+
+    private AudioSource source;
+
+    private void Awake()
+    {
+        source = GetComponent<AudioSource>();
+    }
+
+    private void OnEnable()
+    {
+        headBob.StepLanded += PlayStep;
+    }
+
+    private void OnDisable()
+    {
+        headBob.StepLanded -= PlayStep;
+    }
+
+    private void PlayStep()
+    {
+        source.PlayOneShot(steps[Random.Range(0, steps.Length)], volume);
+    }
+}

@@ -4,81 +4,74 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
-/// Builds the whole tutorial scene from code: the tunnel (from the level layout), the hero, the mattress, the journal,
-/// the door, the bottle, the guard, the tutorial steps with their arrow, the sounds and the HUD.
-/// Run it from Tools > Tunnel > Build Tutorial Scene after changing the layout or this tool.
+/// Builds the whole tutorial scene from code. It asks the other builders for the parts and connects them:
+/// the tunnel (TunnelBuilder), the things in it (PropBuilder), the guard (GuardBuilder), the look of the picture (PostFxBuilder)
+/// and the HUD (HudBuilder). The hero, the tutorial steps and the sounds are built here.
+/// Run it from Tools > Tunnel > Build Tutorial Scene after changing the layout or one of the builders.
 /// </summary>
 public static class SceneBuilder
 {
-    // The tunnel is almost dark, and far things fade into black.
-    private static readonly Color AmbientColor = new Color(0.06f, 0.06f, 0.085f);
-    private const float FogDensity = 0.045f;
+    // The tunnel is dark, but never black: the shapes of the walls can always be made out. Far things fade into the dark.
+    private static readonly Color AmbientColor = new Color(0.085f, 0.09f, 0.115f);
+    private static readonly Color FogColor = new Color(0.012f, 0.014f, 0.02f);
+    private const float FogDensity = 0.04f;
+
+    private static readonly Color EarthTint = new Color(0.95f, 0.9f, 0.85f);
+    private static readonly Color ConcreteTint = new Color(0.9f, 0.88f, 0.84f);
 
     // The hero: 1.7 meters tall, with his eyes a little below the top of his head.
     private const float HeroHeight = 1.7f;
     private const float HeroRadius = 0.3f;
     private const float EyeHeight = 1.55f;
-    private const float FieldOfView = 65f;
+    private const float FieldOfView = 68f;
     private const float NearClip = 0.05f;
-    // A weak light around the hero, so he sees his hands' reach even far from a bulb.
-    private static readonly Color HeroLightColor = new Color(1f, 0.92f, 0.8f);
-    private const float HeroLightRange = 5f;
-    private const float HeroLightIntensity = 3f;
+    private static readonly Color HeroLightColor = new Color(1f, 0.9f, 0.76f);
 
-    private static readonly Vector3 MattressSize = new Vector3(0.9f, 0.16f, 1.9f);
+    // The bottle in the hand: low and to the right of the view, leaning a little.
+    private static readonly Vector3 HeldBottlePlace = new Vector3(0.3f, -0.3f, 0.6f);
+    // The bottle's shapes are sized for the world. Close to the eye it must be smaller, or it fills the view.
+    private const float HeldBottleScale = 0.5f;
+    private static readonly Vector3 HeldBottleTilt = new Vector3(-12f, 0f, 14f);
+
     private static readonly Vector3 MattressTriggerSize = new Vector3(1.5f, 1.5f, 2.3f);
-    private static readonly Color MattressColor = new Color(0.35f, 0.33f, 0.3f);
+    private const float BottleTriggerRadius = 1.15f;
 
-    private static readonly Vector3 JournalSize = new Vector3(0.25f, 0.03f, 0.35f);
-    private static readonly Color JournalColor = new Color(0.85f, 0.8f, 0.65f);
-    private const float JournalGlowRange = 2f;
-    private const float JournalGlowIntensity = 1.5f;
-
-    private const float DoorThickness = 0.12f;
     private const string ArrowSpotName = "Arrow Spot";
     // The arrow floats 1.2 meters above its target, so this puts it at about head height in the doorway.
     private const float DoorArrowHeight = 0.4f;
-    private static readonly Color DoorColor = new Color(0.3f, 0.28f, 0.27f);
 
-    private static readonly Vector3 BottleSize = new Vector3(0.14f, 0.16f, 0.14f);
-    private static readonly Color BottleColor = new Color(0.6f, 0.85f, 1f);
-    private const float BottleTriggerRadius = 0.7f;
-    private const float BottleGlowRange = 3f;
-    private const float BottleGlowIntensity = 2.5f;
-
-    private static readonly Color GuardColor = new Color(0.22f, 0.25f, 0.18f);
-    private static readonly Vector3 GuardBodyScale = new Vector3(0.7f, 0.9f, 0.7f);
-    private const float GuardBodyHeight = 0.9f;
-    // The flashlight is held at chest height, a little ahead of the body, and points a little down.
-    private static readonly Vector3 FlashlightPosition = new Vector3(0f, 1.4f, 0.4f);
-    private const float FlashlightTiltDown = 8f;
-    private static readonly Color FlashlightColor = new Color(1f, 0.93f, 0.75f);
-    private const float FlashlightRange = 9f;
-    private const float FlashlightAngle = 60f;
-    private const float FlashlightIntensity = 60f;
-    private const float GuardStepsMaxDistance = 20f;
-
-    private static readonly Color ArrowColor = new Color(1f, 0.8f, 0.4f);
+    private static readonly Color ArrowColor = new Color(2.6f, 1.9f, 0.8f); // Above 1, so it glows.
     private const string ArrowMeshPath = "Assets/Meshes/Arrow.asset";
-    private const float ArrowHalfWidth = 0.18f;
-    private const float ArrowHeight = 0.45f;
+    private const float ArrowHalfWidth = 0.14f;
+    private const float ArrowHeight = 0.36f;
 
-    private const float AmbienceVolume = 0.4f;
+    private const float AmbienceVolume = 0.45f;
 
     [MenuItem("Tools/Tunnel/Build Tutorial Scene")]
     public static void Build()
     {
+        if (TextureFactory.IsMissing)
+        {
+            TextureFactory.PaintAll();
+        }
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         LevelLayout layout = GameAssets.TutorialLayout;
+        if (!RowsHaveOneLength(layout))
+        {
+            return;
+        }
         SetDarkness();
-        LevelBuilder.Build(layout);
+
+        GameObject tunnel = TunnelBuilder.Build(layout,
+            GameAssets.Surface("Earth", "Earth", EarthTint, 0.12f), GameAssets.Surface("Concrete", "Concrete", ConcreteTint, 0.15f));
+        BuildProps(layout, tunnel.transform);
 
         GameObject hero = BuildHero(layout, out Transform head);
-        GameObject mattress = BuildMattress(layout);
+        GameObject mattress = BuildMattress(layout, tunnel.transform);
         GameObject journal = BuildJournal(layout);
         GameObject door = BuildDoor(layout, hero.transform);
         GameObject bottle = BuildBottle(layout);
-        BuildGuard(layout, head);
+        GuardVision guard = GuardBuilder.Build(layout, head);
 
         var game = new GameObject("Game");
         TutorialRound round = game.AddComponent<TutorialRound>();
@@ -89,16 +82,32 @@ public static class SceneBuilder
         OpeningFilm film = game.AddComponent<OpeningFilm>();
         SetupTools.SetField(film, "timeline", GameAssets.Opening);
         SetupTools.SetField(film, "openingFinished", GameAssets.OpeningFinished);
+        DangerMeter danger = game.AddComponent<DangerMeter>();
+        SetupTools.SetArray(danger, "guards", new Object[] { guard });
 
         TutorialDirector director = BuildTutorial(hero.transform, journal.transform, door.transform, bottle.transform, mattress.transform);
-        BuildSounds(film);
-        HudBuilder.Build(hero.GetComponent<Hope>(), director, film);
+        BuildSounds(film, danger);
+        HudBuilder.Build(game, hero, director, film, danger);
+        PostFxBuilder.Build(head.GetComponent<Camera>());
 
         System.IO.Directory.CreateDirectory("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, GameAssets.ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(GameAssets.ScenePath, true) };
         AssetDatabase.SaveAssets();
         Debug.Log("Scene built and saved: " + GameAssets.ScenePath);
+    }
+
+    private static bool RowsHaveOneLength(LevelLayout layout)
+    {
+        for (int row = 1; row < layout.RowCount; row++)
+        {
+            if (layout.rows[row].Length != layout.rows[0].Length)
+            {
+                Debug.LogError($"Row {row} of the layout has {layout.rows[row].Length} characters instead of {layout.rows[0].Length}.");
+                return false;
+            }
+        }
+        return true;
     }
 
     private static void SetDarkness()
@@ -108,8 +117,39 @@ public static class SceneBuilder
         RenderSettings.ambientLight = AmbientColor;
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogColor = Color.black;
+        RenderSettings.fogColor = FogColor;
         RenderSettings.fogDensity = FogDensity;
+    }
+
+    /// <summary>The things the layout places by a symbol, and the pipe and cable along every corridor tile.</summary>
+    private static void BuildProps(LevelLayout layout, Transform tunnel)
+    {
+        Transform props = SetupTools.Child(tunnel, "Props").transform;
+        for (int row = 0; row < layout.RowCount; row++)
+        {
+            for (int column = 0; column < layout.ColumnCount; column++)
+            {
+                Vector3 place = layout.TileCenter(column, row);
+                switch (layout.SymbolAt(column, row))
+                {
+                    case LevelLayout.Bulb:
+                        PropBuilder.Bulb(props, place, layout.wallHeight);
+                        break;
+                    case LevelLayout.Bucket:
+                        PropBuilder.Bucket(props, place);
+                        break;
+                    case LevelLayout.Puddle:
+                        PropBuilder.Puddle(props, place);
+                        break;
+                }
+
+                Vector3 corridor = TunnelBuilder.CorridorDirection(layout, column, row);
+                if (corridor != Vector3.zero)
+                {
+                    PropBuilder.PipeAndCable(props, layout, place, corridor);
+                }
+            }
+        }
     }
 
     /// <summary>The world position of the first tile with this symbol.</summary>
@@ -145,25 +185,49 @@ public static class SceneBuilder
         camera.backgroundColor = Color.black;
         camera.fieldOfView = FieldOfView;
         camera.nearClipPlane = NearClip;
+        camera.allowHDR = true; // Needed for colors brighter than white, which is what glows.
         cameraObject.AddComponent<AudioListener>();
         head = cameraObject.transform;
-
-        Light light = SetupTools.Child(head, "Light Around Hero").AddComponent<Light>();
-        light.type = LightType.Point;
-        light.color = HeroLightColor;
-        light.range = HeroLightRange;
-        light.intensity = HeroLightIntensity;
 
         FirstPersonMovement movement = hero.AddComponent<FirstPersonMovement>();
         MouseLook look = hero.AddComponent<MouseLook>();
         SetupTools.SetField(look, "head", head);
-        hero.AddComponent<Hope>();
+        Hope hope = hero.AddComponent<Hope>();
+
+        HeadBob bob = cameraObject.AddComponent<HeadBob>();
+        SetupTools.SetField(bob, "movement", movement);
+        AudioSource stepsSource = hero.AddComponent<AudioSource>();
+        stepsSource.playOnAwake = false;
+        HeroSteps steps = hero.AddComponent<HeroSteps>();
+        SetupTools.SetField(steps, "headBob", bob);
+        SetupTools.SetArray(steps, "steps", new Object[]
+        {
+            GameAssets.Sound("Step1"), GameAssets.Sound("Step2"), GameAssets.Sound("Step3"), GameAssets.Sound("Step4"),
+        });
+
+        // The weak light around the hero. It has no shadows, so it never draws the hero's own shadow on the wall.
+        Light light = SetupTools.Child(head, "Light Around Hero").AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = HeroLightColor;
+        HopeLight hopeLight = hero.AddComponent<HopeLight>();
+        SetupTools.SetField(hopeLight, "hope", hope);
+        SetupTools.SetField(hopeLight, "lightAroundHero", light);
 
         BottleCarrier carrier = hero.AddComponent<BottleCarrier>();
         SetupTools.SetField(carrier, "bottlePicked", GameAssets.BottlePicked);
         SetupTools.SetField(carrier, "bottleDropped", GameAssets.BottleDropped);
         SetupTools.SetField(carrier, "bottleDelivered", GameAssets.BottleDelivered);
         SetupTools.SetField(carrier, "playerCaught", GameAssets.PlayerCaught);
+
+        GameObject inHand = SetupTools.Child(head, "Bottle in Hand");
+        inHand.transform.localPosition = HeldBottlePlace;
+        inHand.transform.localRotation = Quaternion.Euler(HeldBottleTilt);
+        inHand.transform.localScale = Vector3.one * HeldBottleScale;
+        PropBuilder.BottleShapes(inHand.transform);
+        inHand.SetActive(false);
+        HeldBottle held = hero.AddComponent<HeldBottle>();
+        SetupTools.SetField(held, "carrier", carrier);
+        SetupTools.SetField(held, "bottleInHand", inHand);
 
         SetupTools.SetField(hero.AddComponent<PlayerRespawn>(), "playerCaught", GameAssets.PlayerCaught);
 
@@ -175,16 +239,19 @@ public static class SceneBuilder
         return hero;
     }
 
-    private static GameObject BuildMattress(LevelLayout layout)
+    private static GameObject BuildMattress(LevelLayout layout, Transform tunnel)
     {
         var mattress = new GameObject("Mattress");
-        mattress.transform.position = PlaceOf(layout, LevelLayout.Mattress);
+        Vector3 place = PlaceOf(layout, LevelLayout.Mattress);
+        mattress.transform.position = place;
         BoxCollider trigger = mattress.AddComponent<BoxCollider>();
         trigger.isTrigger = true;
         trigger.size = MattressTriggerSize;
         trigger.center = new Vector3(0f, MattressTriggerSize.y / 2f, 0f);
         mattress.AddComponent<MattressGoal>();
-        AddShape(mattress.transform, "Shape", PrimitiveType.Cube, MattressSize, MattressSize.y / 2f, GameAssets.Plain("Mattress", MattressColor));
+        PropBuilder.MattressShapes(mattress.transform);
+        // The counting wall is the wall the mattress lies against.
+        PropBuilder.TallyMarks(tunnel, layout, place);
         return mattress;
     }
 
@@ -192,35 +259,17 @@ public static class SceneBuilder
     {
         var journal = new GameObject("Journal");
         journal.transform.position = PlaceOf(layout, LevelLayout.Journal);
-        AddShape(journal.transform, "Shape", PrimitiveType.Cube, JournalSize, JournalSize.y / 2f, GameAssets.Plain("Journal", JournalColor));
-        AddGlow(journal.transform, JournalColor, JournalGlowRange, JournalGlowIntensity);
+        PropBuilder.JournalShapes(journal.transform);
         return journal;
     }
 
-    /// <summary>
-    /// The door fills its tile from wall to wall. The returned object is the hinge, at one edge of the doorway.
-    /// If there are walls north and south of the door, people pass east-west and the door's panel lies along Z.
-    /// </summary>
     private static GameObject BuildDoor(LevelLayout layout, Transform hero)
     {
-        Vector2Int place = layout.FindAll(LevelLayout.Door)[0];
-        bool passEastWest = layout.IsWall(place.x, place.y - 1) && layout.IsWall(place.x, place.y + 1);
-        float half = layout.tileSize / 2f;
-
-        var hinge = new GameObject("Cell Door");
-        // The panel is built along the hinge's own Z. For a north-south passage the hinge is turned a quarter circle.
-        hinge.transform.rotation = Quaternion.Euler(0f, passEastWest ? 0f : 90f, 0f);
-        hinge.transform.position = layout.TileCenter(place.x, place.y) + hinge.transform.forward * half;
-
-        GameObject panel = AddShape(hinge.transform, "Panel", PrimitiveType.Cube,
-            new Vector3(DoorThickness, layout.wallHeight, layout.tileSize), layout.wallHeight / 2f, GameAssets.Plain("Door", DoorColor), keepCollider: true);
-        panel.transform.localPosition += Vector3.back * half;
-        // On the walls layer, so a closed door hides the hero from the guard.
-        panel.layer = LayerMask.NameToLayer(GameAssets.WallsLayer);
+        GameObject hinge = PropBuilder.Door(layout, layout.FindAll(LevelLayout.Door)[0]);
 
         // The tutorial's arrow floats above this point: the middle of the doorway, so it is seen from both sides of the wall.
         Transform arrowSpot = SetupTools.Child(hinge.transform, ArrowSpotName).transform;
-        arrowSpot.localPosition = new Vector3(0f, DoorArrowHeight, -half);
+        arrowSpot.localPosition = new Vector3(0f, DoorArrowHeight, -layout.tileSize / 2f);
 
         Door door = hinge.AddComponent<Door>();
         SetupTools.SetField(door, "hero", hero);
@@ -230,69 +279,17 @@ public static class SceneBuilder
 
     private static GameObject BuildBottle(LevelLayout layout)
     {
-        var bottle = new GameObject("Water Bottle");
-        bottle.transform.position = PlaceOf(layout, LevelLayout.Water);
+        GameObject bottle = PropBuilder.WaterOnCrates(PlaceOf(layout, LevelLayout.Water), out GameObject visible);
+        // The crates stand in the way, so the hero takes the bottle from next to them: the trigger is wider than the crates.
         SphereCollider trigger = bottle.AddComponent<SphereCollider>();
         trigger.isTrigger = true;
         trigger.radius = BottleTriggerRadius;
-
-        // A cylinder primitive is 2 units tall, so a Y scale of 0.16 makes it 0.32 meters tall, standing on the floor.
-        GameObject visible = AddShape(bottle.transform, "Visible Bottle", PrimitiveType.Cylinder, BottleSize, BottleSize.y, GameAssets.Glowing("Bottle", BottleColor));
-        AddGlow(visible.transform, BottleColor, BottleGlowRange, BottleGlowIntensity);
+        trigger.center = Vector3.up * 0.8f;
 
         WaterBottle waterBottle = bottle.AddComponent<WaterBottle>();
         SetupTools.SetField(waterBottle, "bottleDropped", GameAssets.BottleDropped);
         SetupTools.SetField(waterBottle, "visibleBottle", visible);
         return bottle;
-    }
-
-    private static void BuildGuard(LevelLayout layout, Transform heroHead)
-    {
-        List<Vector2Int> routeTiles = layout.GuardRoute();
-        Transform routeParent = new GameObject("Guard Route").transform;
-        var points = new Object[routeTiles.Count];
-        for (int i = 0; i < routeTiles.Count; i++)
-        {
-            Transform point = SetupTools.Child(routeParent, "Point " + (i + 1)).transform;
-            point.position = layout.TileCenter(routeTiles[i].x, routeTiles[i].y);
-            points[i] = point;
-        }
-
-        var guard = new GameObject("Guard");
-        // He starts at the first point of his route and walks to the second.
-        guard.transform.position = layout.TileCenter(routeTiles[0].x, routeTiles[0].y);
-        AddShape(guard.transform, "Body", PrimitiveType.Capsule, GuardBodyScale, GuardBodyHeight, GameAssets.Plain("Guard", GuardColor), keepCollider: true);
-        SetupTools.SetArray(guard.AddComponent<GuardWalk>(), "route", points);
-
-        Light flashlight = SetupTools.Child(guard.transform, "Flashlight").AddComponent<Light>();
-        flashlight.transform.localPosition = FlashlightPosition;
-        flashlight.transform.localRotation = Quaternion.Euler(FlashlightTiltDown, 0f, 0f);
-        flashlight.type = LightType.Spot;
-        flashlight.color = FlashlightColor;
-        flashlight.range = FlashlightRange;
-        flashlight.spotAngle = FlashlightAngle;
-        flashlight.intensity = FlashlightIntensity;
-        flashlight.shadows = LightShadows.Soft;
-
-        GuardVision vision = guard.AddComponent<GuardVision>();
-        SetupTools.SetField(vision, "target", heroHead);
-        SetupTools.SetField(vision, "flashlight", flashlight);
-        SetupTools.SetField(vision, "playerCaught", GameAssets.PlayerCaught);
-        SetupTools.SetField(vision, "heroAwake", GameAssets.HeroAwake);
-        var visionFields = new SerializedObject(vision);
-        visionFields.FindProperty("walls").intValue = LayerMask.GetMask(GameAssets.WallsLayer);
-        visionFields.ApplyModifiedPropertiesWithoutUndo();
-
-        // A 3D sound: it gets weaker with distance and comes from the guard's direction.
-        AudioSource stepsSource = guard.AddComponent<AudioSource>();
-        stepsSource.playOnAwake = false;
-        stepsSource.spatialBlend = 1f;
-        stepsSource.rolloffMode = AudioRolloffMode.Linear;
-        stepsSource.maxDistance = GuardStepsMaxDistance;
-        SetupTools.SetArray(guard.AddComponent<WalkingSteps>(), "steps", new Object[]
-        {
-            GameAssets.Sound("Step1"), GameAssets.Sound("Step2"), GameAssets.Sound("Step3"), GameAssets.Sound("Step4"),
-        });
     }
 
     private static TutorialDirector BuildTutorial(Transform hero, Transform journal, Transform door, Transform bottle, Transform mattress)
@@ -302,24 +299,24 @@ public static class SceneBuilder
         SetupTools.SetField(director, "heroAwake", GameAssets.HeroAwake);
 
         LookAroundStep look = AddStep<LookAroundStep>(tutorial, "1 Look Around",
-            "Dark. Water dripping somewhere. Where am I?", "MOUSE  look around  (click first)", null);
+            "Dark. Water dripping somewhere. Where am I?", "MOUSE   look around", null);
         SetupTools.SetField(look, "hero", hero);
 
         ReachStep reach = AddStep<ReachStep>(tutorial, "2 Walk to the Journal",
-            "Something lies there, by the wall.", "W A S D  walk", journal);
+            "Something lies there, by the wall.", "W A S D   walk", journal);
         SetupTools.SetField(reach, "hero", hero);
         SetupTools.SetField(reach, "place", journal);
 
         EventStep open = AddStep<EventStep>(tutorial, "3 Open the Door",
-            "\"If you found this, you are not the first.\"\nMy throat is dry. There must be water out there.", "E  open the door", door.Find(ArrowSpotName));
+            "\"If you found this, you are not the first.\"\nMy throat is dry. There must be water out there.", "E   open the door", door.Find(ArrowSpotName));
         SetupTools.SetField(open, "doneWhenRaised", GameAssets.DoorOpened);
 
         EventStep take = AddStep<EventStep>(tutorial, "4 Take the Water",
-            "Steps. A flashlight. I must not be in its light.", "Find the water, out of the light", bottle);
+            "Steps. A flashlight.\nIf the light finds me, they take me back.", "Avoid the light.  Hide in the niches", bottle);
         SetupTools.SetField(take, "doneWhenRaised", GameAssets.BottlePicked);
 
         // The thought of this step is shown by the HUD on BottlePicked, so the step itself has none.
-        EventStep bringBack = AddStep<EventStep>(tutorial, "5 Back to the Mattress", "", "Go back to the mattress", mattress);
+        EventStep bringBack = AddStep<EventStep>(tutorial, "5 Back to the Mattress", "", "Bring the water back to the mattress", mattress);
         SetupTools.SetField(bringBack, "doneWhenRaised", GameAssets.BottleDelivered);
 
         SetupTools.SetArray(director, "steps", new Object[] { look, reach, open, take, bringBack });
@@ -355,12 +352,8 @@ public static class SceneBuilder
     /// <summary>An arrow head that points down: a pyramid with its tip at the bottom. Saved as an asset so the scene can keep it.</summary>
     private static Mesh ArrowMesh()
     {
-        Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(ArrowMeshPath);
-        if (mesh != null)
-        {
-            return mesh;
-        }
-        mesh = new Mesh { name = "Arrow" };
+        AssetDatabase.DeleteAsset(ArrowMeshPath);
+        var mesh = new Mesh { name = "Arrow" };
         mesh.vertices = new[]
         {
             Vector3.zero, // 0: the tip
@@ -377,7 +370,7 @@ public static class SceneBuilder
         return mesh;
     }
 
-    private static void BuildSounds(OpeningFilm film)
+    private static void BuildSounds(OpeningFilm film, DangerMeter danger)
     {
         var sounds = new GameObject("Sounds");
 
@@ -392,11 +385,15 @@ public static class SceneBuilder
         AudioSource ambience = AddSource(sounds.transform, "Ambience", GameAssets.Sound("Ambience"), AmbienceVolume);
         SetupTools.SetField(ambience.gameObject.AddComponent<LoopOnEvent>(), "gameEvent", GameAssets.OpeningFinished);
 
+        AudioSource heart = AddSource(sounds.transform, "Heartbeat", GameAssets.Sound("Heartbeat"), 0f);
+        SetupTools.SetField(heart.gameObject.AddComponent<Heartbeat>(), "danger", danger);
+
         // The short sounds get their own source, so they don't stop the loops.
         GameObject effects = AddSource(sounds.transform, "Effects", null, 1f).gameObject;
         AddSound(effects, GameAssets.OpeningFinished, "Wake");
         AddSound(effects, GameAssets.PlayerCaught, "Caught");
         AddSound(effects, GameAssets.BottlePicked, "Water");
+        AddSound(effects, GameAssets.DoorOpened, "CrateTouch");
         AddSound(effects, GameAssets.LevelWon, "Win");
     }
 
@@ -415,30 +412,5 @@ public static class SceneBuilder
         SoundOnEvent sound = effects.AddComponent<SoundOnEvent>();
         SetupTools.SetField(sound, "gameEvent", gameEvent);
         SetupTools.SetField(sound, "clip", GameAssets.Sound(clipName));
-    }
-
-    /// <summary>A child with a primitive shape. Its middle is put at the given height above the parent.</summary>
-    private static GameObject AddShape(Transform parent, string name, PrimitiveType type, Vector3 scale, float centerHeight, Material material, bool keepCollider = false)
-    {
-        GameObject shape = GameObject.CreatePrimitive(type);
-        shape.name = name;
-        shape.transform.SetParent(parent, false);
-        shape.transform.localPosition = new Vector3(0f, centerHeight, 0f);
-        shape.transform.localScale = scale;
-        shape.GetComponent<MeshRenderer>().sharedMaterial = material;
-        if (!keepCollider)
-        {
-            Object.DestroyImmediate(shape.GetComponent<Collider>());
-        }
-        return shape;
-    }
-
-    private static void AddGlow(Transform parent, Color color, float range, float intensity)
-    {
-        Light glow = SetupTools.Child(parent, "Glow").AddComponent<Light>();
-        glow.type = LightType.Point;
-        glow.color = color;
-        glow.range = range;
-        glow.intensity = intensity;
     }
 }

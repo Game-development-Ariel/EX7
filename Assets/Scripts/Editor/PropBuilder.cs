@@ -1,0 +1,251 @@
+using UnityEngine;
+
+/// <summary>
+/// Builds the things that stand in the tunnel, each from a few simple shapes: the hanging bulbs, the mattress, the bucket,
+/// the journal, the marks on the wall, the door, the crates with the water, the puddle, and the pipes and cables along the corridors.
+/// Sizes are in meters.
+/// </summary>
+public static class PropBuilder
+{
+    // ---- bulbs
+    private static readonly Color BulbLight = new Color(1f, 0.82f, 0.6f);
+    // Brighter than white (above 1), so the bloom effect makes the glass glow.
+    private static readonly Color BulbGlass = new Color(3f, 2.1f, 1.1f);
+    private const float BulbRange = 9f;
+    private const float BulbIntensity = 3.4f;
+    private const float BulbDrop = 0.5f;        // How far below the ceiling the bulb hangs.
+    private const float BulbSize = 0.09f;
+    private const float WireThickness = 0.012f;
+    private const float HaloSize = 0.9f;
+    private static readonly Color HaloColor = new Color(1f, 0.7f, 0.4f, 0.22f);
+    private const float HumVolume = 0.12f;
+    private const float HumMaxDistance = 6f;
+
+    // ---- the cell
+    private static readonly Vector3 MattressSize = new Vector3(0.85f, 0.12f, 1.85f);
+    private static readonly Vector3 PillowSize = new Vector3(0.5f, 0.1f, 0.3f);
+    private static readonly Vector3 BlanketSize = new Vector3(0.8f, 0.05f, 0.9f);
+    private static readonly Color BlanketColor = new Color(0.25f, 0.24f, 0.26f);
+    private static readonly Vector3 BucketSize = new Vector3(0.3f, 0.16f, 0.3f);
+    private static readonly Vector3 JournalSize = new Vector3(0.2f, 0.03f, 0.28f);
+    private static readonly Color JournalCover = new Color(0.3f, 0.16f, 0.1f);
+    private static readonly Color PaperColor = new Color(0.85f, 0.8f, 0.65f);
+    private static readonly Vector2 TallySize = new Vector2(1.1f, 0.9f);
+    private const float TallyHeight = 1.25f;
+    // A decal floats this far in front of its wall, so the two don't flicker through each other.
+    private const float DecalGap = 0.01f;
+
+    // ---- the door
+    private const float DoorThickness = 0.07f;
+    private static readonly Vector3 HandleSize = new Vector3(0.12f, 0.04f, 0.2f);
+    private const float HandleHeight = 1.05f;
+    private static readonly Vector3 HatchSize = new Vector3(0.09f, 0.22f, 0.4f);
+    private const float HatchHeight = 1.55f;
+
+    // ---- the water
+    private static readonly Vector3 CrateSize = new Vector3(0.7f, 0.6f, 0.7f);
+    private static readonly Vector3 SmallCrateSize = new Vector3(0.45f, 0.4f, 0.5f);
+    private static readonly Vector3 BottleSize = new Vector3(0.09f, 0.13f, 0.09f);
+    private static readonly Vector3 BottleCapSize = new Vector3(0.04f, 0.015f, 0.04f);
+    private static readonly Color WaterColor = new Color(0.55f, 0.95f, 1.5f); // Blue above 1, so it glows a little.
+    private static readonly Color WaterGlow = new Color(0.55f, 0.8f, 1f);
+    private const float WaterGlowRange = 3.5f;
+    private const float WaterGlowIntensity = 0.9f;
+
+    // ---- pipes and cables
+    private const float PipeThickness = 0.09f;
+    private const float PipeHeight = 0.35f;
+    private const float CableThickness = 0.025f;
+    private const float CableHeight = 1.6f;
+    private static readonly Color CableColor = new Color(0.05f, 0.05f, 0.05f);
+
+    private static readonly Color PuddleColor = new Color(0.03f, 0.035f, 0.04f);
+    private const float PuddleSize = 1.1f;
+    private const float PuddleThickness = 0.003f;
+
+    private static Material Concrete => GameAssets.Surface("Concrete", "Concrete", new Color(0.9f, 0.88f, 0.84f), 0.15f);
+    private static Material Metal => GameAssets.Surface("Metal", "Metal", Color.white, 0.45f, 0.6f);
+    private static Material Wood => GameAssets.Surface("Wood", "Wood", Color.white, 0.2f);
+    private static Material Cloth => GameAssets.Surface("Cloth", "Cloth", Color.white, 0.05f);
+
+    /// <summary>A child with a primitive shape and no collider. The position is relative to the parent.</summary>
+    public static GameObject Shape(Transform parent, string name, PrimitiveType type, Vector3 position, Vector3 scale, Material material)
+    {
+        GameObject shape = GameObject.CreatePrimitive(type);
+        shape.name = name;
+        Object.DestroyImmediate(shape.GetComponent<Collider>());
+        shape.transform.SetParent(parent, false);
+        shape.transform.localPosition = position;
+        shape.transform.localScale = scale;
+        shape.GetComponent<MeshRenderer>().sharedMaterial = material;
+        return shape;
+    }
+
+    /// <summary>A weak light with no shadows, for a small thing that should be noticed in the dark.</summary>
+    public static Light Glow(Transform parent, Color color, float range, float intensity)
+    {
+        Light glow = SetupTools.Child(parent, "Glow").AddComponent<Light>();
+        glow.type = LightType.Point;
+        glow.color = color;
+        glow.range = range;
+        glow.intensity = intensity;
+        return glow;
+    }
+
+    /// <summary>A bulb that hangs from the ceiling on a wire: the glass, the light with its flicker, a soft halo and a quiet hum.</summary>
+    public static void Bulb(Transform parent, Vector3 floorPlace, float ceilingHeight)
+    {
+        GameObject bulb = SetupTools.Child(parent, "Bulb");
+        bulb.transform.position = floorPlace + Vector3.up * (ceilingHeight - BulbDrop);
+
+        // A cylinder primitive is 2 units tall, so its Y scale is half the length of the wire.
+        Shape(bulb.transform, "Wire", PrimitiveType.Cylinder, Vector3.up * (BulbDrop / 2f),
+            new Vector3(WireThickness, BulbDrop / 2f, WireThickness), GameAssets.Plain("Cable", CableColor));
+        Shape(bulb.transform, "Glass", PrimitiveType.Sphere, Vector3.zero, Vector3.one * BulbSize, GameAssets.Glowing("BulbGlass", BulbGlass));
+
+        GameObject halo = Shape(bulb.transform, "Halo", PrimitiveType.Quad, Vector3.zero, Vector3.one * HaloSize,
+            GameAssets.Additive("Halo", GameAssets.GlowTexture, HaloColor));
+        halo.AddComponent<Billboard>();
+
+        Light light = bulb.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = BulbLight;
+        light.range = BulbRange;
+        light.intensity = BulbIntensity;
+        light.shadows = LightShadows.Soft;
+        bulb.AddComponent<LightFlicker>();
+
+        AudioSource hum = bulb.AddComponent<AudioSource>();
+        hum.clip = GameAssets.Sound("CameraHum");
+        hum.loop = true;
+        hum.volume = HumVolume;
+        hum.spatialBlend = 1f; // A 3D sound: it is heard only near the bulb.
+        hum.rolloffMode = AudioRolloffMode.Linear;
+        hum.maxDistance = HumMaxDistance;
+    }
+
+    public static void MattressShapes(Transform mattress)
+    {
+        Shape(mattress, "Mattress", PrimitiveType.Cube, Vector3.up * (MattressSize.y / 2f), MattressSize, Cloth);
+        Shape(mattress, "Pillow", PrimitiveType.Cube, new Vector3(0f, MattressSize.y + PillowSize.y / 2f, 0.7f), PillowSize, Cloth)
+            .transform.localRotation = Quaternion.Euler(0f, 8f, 0f);
+        Shape(mattress, "Blanket", PrimitiveType.Cube, new Vector3(0.03f, MattressSize.y + BlanketSize.y / 2f, -0.4f), BlanketSize,
+            GameAssets.Plain("Blanket", BlanketColor)).transform.localRotation = Quaternion.Euler(0f, -6f, 2f);
+    }
+
+    public static void Bucket(Transform parent, Vector3 floorPlace)
+    {
+        GameObject bucket = Shape(parent, "Bucket", PrimitiveType.Cylinder, Vector3.zero, BucketSize, Metal);
+        // The tile's corner, against the walls, and not its middle.
+        bucket.transform.position = floorPlace + new Vector3(-0.35f, BucketSize.y, -0.3f);
+    }
+
+    public static void JournalShapes(Transform journal)
+    {
+        Shape(journal, "Cover", PrimitiveType.Cube, Vector3.up * (JournalSize.y / 2f), JournalSize, GameAssets.Plain("JournalCover", JournalCover))
+            .transform.localRotation = Quaternion.Euler(0f, 25f, 0f);
+        // A loose page next to it catches the light and the eye.
+        Shape(journal, "Page", PrimitiveType.Cube, new Vector3(0.22f, 0.005f, 0.08f), new Vector3(0.15f, 0.004f, 0.21f), GameAssets.Plain("Paper", PaperColor))
+            .transform.localRotation = Quaternion.Euler(0f, -15f, 0f);
+        Glow(journal, PaperColor, 2.2f, 0.45f).transform.localPosition = Vector3.up * 0.4f;
+    }
+
+    /// <summary>The marks scratched on the wall north of a tile: a see-through picture just in front of the concrete.</summary>
+    public static void TallyMarks(Transform parent, LevelLayout layout, Vector3 floorPlace)
+    {
+        // A quad primitive is seen from its -Z side, and the hero looks north (+Z) at this wall, so it needs no turning.
+        GameObject marks = Shape(parent, "Tally Marks", PrimitiveType.Quad, Vector3.zero, new Vector3(TallySize.x, TallySize.y, 1f),
+            GameAssets.Decal("TallyMarks", "TallyMarks"));
+        marks.transform.position = floorPlace + new Vector3(0.3f, TallyHeight, layout.tileSize / 2f - DecalGap);
+    }
+
+    /// <summary>
+    /// The cell door: a metal panel with a handle and a closed hatch. The returned object is the hinge, at one edge of the doorway.
+    /// If there are walls north and south of the door, people pass east-west and the panel lies along Z.
+    /// </summary>
+    public static GameObject Door(LevelLayout layout, Vector2Int place)
+    {
+        bool passEastWest = layout.IsWall(place.x, place.y - 1) && layout.IsWall(place.x, place.y + 1);
+        float half = layout.tileSize / 2f;
+        float height = TunnelBuilder.DoorHeight;
+
+        var hinge = new GameObject("Cell Door");
+        // The panel is built along the hinge's own Z. For a north-south passage the hinge is turned a quarter circle.
+        hinge.transform.rotation = Quaternion.Euler(0f, passEastWest ? 0f : 90f, 0f);
+        hinge.transform.position = layout.TileCenter(place.x, place.y) + hinge.transform.forward * half;
+
+        GameObject panel = Shape(hinge.transform, "Panel", PrimitiveType.Cube, new Vector3(0f, height / 2f, -half),
+            new Vector3(DoorThickness, height, layout.tileSize), Metal);
+        // The panel keeps a collider on the walls layer, so a closed door stops the hero and hides him from the guard.
+        panel.AddComponent<BoxCollider>();
+        panel.layer = LayerMask.NameToLayer(GameAssets.WallsLayer);
+
+        // The handle and the hatch are on the far edge from the hinge, on both faces of the door.
+        foreach (float face in new[] { 1f, -1f })
+        {
+            float outward = face * (DoorThickness / 2f + HandleSize.y / 2f);
+            Shape(hinge.transform, "Handle", PrimitiveType.Cube, new Vector3(outward, HandleHeight, -layout.tileSize + 0.2f),
+                new Vector3(HandleSize.y, HandleSize.x, HandleSize.z), GameAssets.Plain("Cable", CableColor));
+        }
+        Shape(hinge.transform, "Hatch", PrimitiveType.Cube, new Vector3(0f, HatchHeight, -half), HatchSize, GameAssets.Plain("Cable", CableColor));
+        return hinge;
+    }
+
+    /// <summary>Two aid crates with the water bottle standing on the bigger one. The crates block the way like real crates.</summary>
+    public static GameObject WaterOnCrates(Vector3 floorPlace, out GameObject visibleBottle)
+    {
+        var water = new GameObject("Water Bottle");
+        water.transform.position = floorPlace;
+
+        GameObject crate = Shape(water.transform, "Crate", PrimitiveType.Cube, Vector3.up * (CrateSize.y / 2f), CrateSize, Wood);
+        crate.transform.localRotation = Quaternion.Euler(0f, 12f, 0f);
+        crate.AddComponent<BoxCollider>();
+        GameObject small = Shape(water.transform, "Small Crate", PrimitiveType.Cube, new Vector3(0.1f, SmallCrateSize.y / 2f, 0.55f), SmallCrateSize, Wood);
+        small.transform.localRotation = Quaternion.Euler(0f, -20f, 0f);
+        small.AddComponent<BoxCollider>();
+
+        visibleBottle = SetupTools.Child(water.transform, "Visible Bottle");
+        visibleBottle.transform.localPosition = Vector3.up * CrateSize.y;
+        BottleShapes(visibleBottle.transform);
+        Glow(visibleBottle.transform, WaterGlow, WaterGlowRange, WaterGlowIntensity).transform.localPosition = Vector3.up * 0.35f;
+        return water;
+    }
+
+    /// <summary>The bottle itself: the water, glowing a little, and a cap. It stands on its parent's position.</summary>
+    public static void BottleShapes(Transform parent)
+    {
+        // A cylinder primitive is 2 units tall, so the Y scale is half the bottle's height.
+        Shape(parent, "Water", PrimitiveType.Cylinder, Vector3.up * BottleSize.y, BottleSize, GameAssets.Glowing("Water", WaterColor));
+        Shape(parent, "Cap", PrimitiveType.Cylinder, Vector3.up * (BottleSize.y * 2f + BottleCapSize.y), BottleCapSize, GameAssets.Plain("Paper", PaperColor));
+    }
+
+    public static void Puddle(Transform parent, Vector3 floorPlace)
+    {
+        // Almost black and very smooth, so it mirrors the lights like still water.
+        Material water = GameAssets.Plain("Puddle", PuddleColor);
+        water.SetFloat("_Smoothness", 0.95f);
+        // A cylinder squashed until it is a thin round plate.
+        GameObject puddle = Shape(parent, "Puddle", PrimitiveType.Cylinder, Vector3.zero, new Vector3(PuddleSize, PuddleThickness, PuddleSize * 0.7f), water);
+        puddle.transform.position = floorPlace + new Vector3(0.1f, PuddleThickness, -0.2f);
+        puddle.transform.rotation = Quaternion.Euler(0f, 30f, 0f);
+    }
+
+    /// <summary>
+    /// A water pipe low on one wall and a cable high on the other, along one corridor tile.
+    /// Tiles in a row make one long pipe, which is what makes the corridor look built and used.
+    /// </summary>
+    public static void PipeAndCable(Transform parent, LevelLayout layout, Vector3 floorPlace, Vector3 along)
+    {
+        float half = layout.tileSize / 2f;
+        Vector3 sideways = Vector3.Cross(Vector3.up, along);
+        // Unity's cylinder stands along Y, so it is laid down along the corridor.
+        Quaternion lying = Quaternion.FromToRotation(Vector3.up, along);
+
+        GameObject pipe = Shape(parent, "Pipe", PrimitiveType.Cylinder, Vector3.zero, new Vector3(PipeThickness, half, PipeThickness), Metal);
+        pipe.transform.SetPositionAndRotation(floorPlace + sideways * (half - PipeThickness) + Vector3.up * PipeHeight, lying);
+
+        GameObject cable = Shape(parent, "Cable", PrimitiveType.Cylinder, Vector3.zero, new Vector3(CableThickness, half, CableThickness),
+            GameAssets.Plain("Cable", CableColor));
+        cable.transform.SetPositionAndRotation(floorPlace - sideways * (half - CableThickness) + Vector3.up * CableHeight, lying);
+    }
+}

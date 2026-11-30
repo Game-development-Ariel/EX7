@@ -2,41 +2,27 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Draws the opening film: a background color, blurred party lights that pulse with the music, a caption, and a shake.
-/// Everything is blurred and without faces, as the design asks. Each part of the film sets how strong every piece is.
+/// The frame of the opening film: the caption, the dark edges and the skip hint, and hiding everything when the film ends.
+/// The moving picture itself is drawn by the small Opening... scripts next to this one, one for every layer.
 /// </summary>
 public class OpeningScreen : MonoBehaviour
 {
-    // A full circle in radians, for the sine wave of the pulse.
-    private const float FullCircle = 2f * Mathf.PI;
-
     [SerializeField] private OpeningFilm film;
     [SerializeField] private GameEvent openingFinished;
 
     [Tooltip("The object with everything the film draws. It is hidden when the film ends")]
     [SerializeField] private GameObject screen;
 
-    [SerializeField] private Image background;
     [SerializeField] private Text caption;
     [SerializeField] private Text skipHint;
 
-    [Tooltip("The blurred colored lights of the party")]
-    [SerializeField] private Image[] partyLights;
+    [Tooltip("A picture that is dark at the edges of the screen and clear in the middle")]
+    [SerializeField] private Image edges;
 
-    [Tooltip("The part of the screen that shakes: the lights")]
-    [SerializeField] private RectTransform shaken;
+    [Tooltip("How fast a caption fades in and out, per second")]
+    [SerializeField] private float captionFadeSpeed = 1.5f;
 
-    [Tooltip("The beat of the party music, in beats per minute. The lights pulse with it")]
-    [SerializeField] private float beatsPerMinute = 140f;
-
-    [Tooltip("How fast the screen moves from one part's look to the next, in units per second")]
-    [SerializeField] private float changeSpeed = 1.5f;
-
-    [Tooltip("The farthest the picture moves at full shake, in pixels of the reference screen")]
-    [SerializeField] private float shakePixels = 40f;
-
-    private OpeningBeat beat;
-    private float lightStrength;
+    private string wantedCaption = "";
 
     private void OnEnable()
     {
@@ -53,12 +39,12 @@ public class OpeningScreen : MonoBehaviour
     private void Start()
     {
         skipHint.enabled = film.CanSkip;
+        SetAlpha(caption, 0f);
     }
 
-    private void ShowBeat(OpeningBeat newBeat)
+    private void ShowBeat(OpeningBeat beat)
     {
-        beat = newBeat;
-        caption.text = newBeat.caption;
+        wantedCaption = beat.caption;
     }
 
     private void Hide()
@@ -68,26 +54,25 @@ public class OpeningScreen : MonoBehaviour
 
     private void Update()
     {
-        if (beat == null)
+        // The old caption fades out first. When it is gone the new words are put in and fade in.
+        bool showsWantedWords = caption.text == wantedCaption;
+        float goal = showsWantedWords && wantedCaption != "" ? 1f : 0f;
+        float alpha = Mathf.MoveTowards(caption.color.a, goal, captionFadeSpeed * Time.deltaTime);
+        SetAlpha(caption, alpha);
+        if (!showsWantedWords && alpha <= 0f)
         {
-            return;
+            caption.text = wantedCaption;
         }
 
-        float step = changeSpeed * Time.deltaTime;
-        background.color = Vector4.MoveTowards(background.color, beat.background, step);
-        lightStrength = Mathf.MoveTowards(lightStrength, beat.partyLights, step);
+        Color edgeColor = edges.color;
+        edgeColor.a = film.Look.edges;
+        edges.color = edgeColor;
+    }
 
-        // The pulse goes between 0.5 and 1, once every beat of the music.
-        float beatsPerSecond = beatsPerMinute / 60f;
-        float pulse = 0.75f + 0.25f * Mathf.Sin(film.Second * beatsPerSecond * FullCircle);
-        for (int i = 0; i < partyLights.Length; i++)
-        {
-            Color color = partyLights[i].color;
-            // Every second light pulses on the off-beat, so the lights look like they dance.
-            color.a = lightStrength * (i % 2 == 0 ? pulse : 1.5f - pulse);
-            partyLights[i].color = color;
-        }
-
-        shaken.anchoredPosition = Random.insideUnitCircle * (beat.shake * shakePixels);
+    private static void SetAlpha(Graphic graphic, float alpha)
+    {
+        Color color = graphic.color;
+        color.a = alpha;
+        graphic.color = color;
     }
 }

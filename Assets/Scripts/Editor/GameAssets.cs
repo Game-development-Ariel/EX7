@@ -91,7 +91,8 @@ public static class GameAssets
             {
                 title = "Day 1",
                 whatHappens = "A mattress. A rope on my leg.\nSteps come close, and go away.",
-                hopeChangeByItself = -5, reasonByItself = "laughter behind the door",
+                hopeChangeByItself = -5,
+                reasonByItself = "laughter behind the door",
                 action = "close your eyes",
                 thoughtAfterAction = "They are laughing. I shut my eyes.",
                 thoughtWhenTryingToWalk = "No. Not now.",
@@ -100,7 +101,9 @@ public static class GameAssets
             {
                 title = "Day 2",
                 whatHappens = "The door opens. A tray on the floor:\nhalf a pita, a small bottle of salty water.",
-                action = "eat and drink", hopeChangeFromAction = 5, reasonFromAction = "food and water",
+                action = "eat and drink",
+                hopeChangeFromAction = 5,
+                reasonFromAction = "food and water",
                 thoughtAfterAction = "They hear everything.",
                 thoughtWhenTryingToWalk = "They hear everything.",
             });
@@ -108,7 +111,9 @@ public static class GameAssets
             {
                 title = "Day 3",
                 whatHappens = "The tray again. The water is salty,\nand my throat still burns.",
-                action = "eat, and scratch a line on the wall", hopeChangeFromAction = 5, reasonFromAction = "food and water",
+                action = "eat, and scratch a line on the wall",
+                hopeChangeFromAction = 5,
+                reasonFromAction = "food and water",
                 thoughtAfterAction = "One line on the wall, next to theirs.\nSomeone counted here before me.",
                 thoughtWhenTryingToWalk = "I can't.",
             });
@@ -116,7 +121,9 @@ public static class GameAssets
             {
                 title = "Day 4",
                 whatHappens = "The tray. A guard walks by in the corridor.",
-                action = "eat, and listen", hopeChangeFromAction = 5, reasonFromAction = "food and water",
+                action = "eat, and listen",
+                hopeChangeFromAction = 5,
+                reasonFromAction = "food and water",
                 thoughtAfterAction = "One... two... three...\nHe walks around, and he always comes back.",
                 thoughtWhenTryingToWalk = "Maybe. A little more.",
             });
@@ -125,7 +132,9 @@ public static class GameAssets
                 title = "Day 5",
                 subtitle = "T H E   P I T",
                 whatHappens = "No tray today. My mouth is dry.\nThe rope on my leg is loose.",
-                action = "look at the bracelet", hopeChangeFromAction = 5, reasonFromAction = "the bracelet from the festival",
+                action = "look at the bracelet",
+                hopeChangeFromAction = 5,
+                reasonFromAction = "the bracelet from the festival",
                 thoughtAfterAction = "If I don't move today, I will never move.",
                 thoughtWhenTryingToWalk = "",
             });
@@ -155,30 +164,65 @@ public static class GameAssets
             var black = new OpeningLook();
             var night = new OpeningLook
             {
-                skyTop = new Color(0.03f, 0.02f, 0.1f), skyBottom = new Color(0.3f, 0.08f, 0.34f), dance = 1f, beams = 1f, edges = 0.4f,
+                skyTop = new Color(0.03f, 0.02f, 0.1f),
+                skyBottom = new Color(0.3f, 0.08f, 0.34f),
+                dance = 1f,
+                beams = 1f,
+                edges = 0.4f,
             };
             var dawn = new OpeningLook
             {
-                skyTop = new Color(0.1f, 0.09f, 0.28f), skyBottom = new Color(0.9f, 0.4f, 0.36f), sun = 0.45f, dance = 1f, beams = 0.8f, edges = 0.3f,
+                skyTop = new Color(0.1f, 0.09f, 0.28f),
+                skyBottom = new Color(0.9f, 0.4f, 0.36f),
+                sun = 0.45f,
+                dance = 1f,
+                beams = 0.8f,
+                edges = 0.3f,
             };
             var sunrise = new OpeningLook
             {
-                skyTop = new Color(0.3f, 0.36f, 0.62f), skyBottom = new Color(1f, 0.68f, 0.42f), sun = 1f, dance = 1f, beams = 0.45f, bracelet = 1f, edges = 0.25f,
+                skyTop = new Color(0.3f, 0.36f, 0.62f),
+                skyBottom = new Color(1f, 0.68f, 0.42f),
+                sun = 1f,
+                dance = 1f,
+                beams = 0.45f,
+                bracelet = 1f,
+                edges = 0.25f,
             };
             var attack = new OpeningLook
             {
-                skyTop = new Color(0.2f, 0.2f, 0.25f), skyBottom = new Color(0.5f, 0.38f, 0.32f), sun = 1f,
-                panic = 1f, rockets = 1f, smoke = 0.7f, shake = 0.6f, edges = 0.6f,
+                skyTop = new Color(0.2f, 0.2f, 0.25f),
+                skyBottom = new Color(0.5f, 0.38f, 0.32f),
+                sun = 1f,
+                panic = 1f,
+                rockets = 1f,
+                smoke = 0.7f,
+                shake = 0.6f,
+                edges = 0.6f,
             };
             var falling = new OpeningLook
             {
-                skyTop = new Color(0.16f, 0.16f, 0.19f), skyBottom = new Color(0.42f, 0.32f, 0.28f), sun = 1f,
-                panic = 1f, rockets = 0.4f, smoke = 0.9f, fall = 1f, shake = 0.35f, edges = 0.85f,
+                skyTop = new Color(0.16f, 0.16f, 0.19f),
+                skyBottom = new Color(0.42f, 0.32f, 0.28f),
+                sun = 1f,
+                panic = 1f,
+                rockets = 0.4f,
+                smoke = 0.9f,
+                fall = 1f,
+                shake = 0.35f,
+                edges = 0.85f,
             };
             var taken = new OpeningLook
             {
-                skyTop = new Color(0.12f, 0.12f, 0.14f), skyBottom = new Color(0.3f, 0.24f, 0.22f), sun = 1f,
-                panic = 1f, smoke = 1f, fall = 1f, hands = 1f, shake = 1f, edges = 1f,
+                skyTop = new Color(0.12f, 0.12f, 0.14f),
+                skyBottom = new Color(0.3f, 0.24f, 0.22f),
+                sun = 1f,
+                panic = 1f,
+                smoke = 1f,
+                fall = 1f,
+                hands = 1f,
+                shake = 1f,
+                edges = 1f,
             };
             var dark = new OpeningLook { fall = 1f, hands = 1f, edges = 1f, panic = 1f, smoke = 1f };
 
@@ -204,7 +248,13 @@ public static class GameAssets
     {
         return new OpeningBeat
         {
-            name = name, startSecond = start, caption = caption, look = look, changeSpeed = changeSpeed, musicVolume = music, loopingSound = loop,
+            name = name,
+            startSecond = start,
+            caption = caption,
+            look = look,
+            changeSpeed = changeSpeed,
+            musicVolume = music,
+            loopingSound = loop,
         };
     }
 

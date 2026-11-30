@@ -98,7 +98,8 @@ public static class LevelSceneBuilder
         // He wakes up on his mattress, facing the cell door, as in every stage of the design.
         Vector3 cellDoor = layout.TileCenter(layout.FindAll(LevelLayout.Door)[0]);
         GameObject hero = HeroBuilder.Build(start, cellDoor - start, out Transform head);
-        BuildMattress(layout);
+        BuildMattress(layout, tunnel.transform);
+        MarkStillThings(tunnel.transform);
         BuildDoors(layout, hero.transform);
 
         var eyes = new List<Object>();
@@ -174,9 +175,29 @@ public static class LevelSceneBuilder
         return new[] { floor, GameAssets.ConcreteWall };
     }
 
-    private static void BuildMattress(LevelLayout layout)
+    /// <summary>
+    /// Marks every part of the tunnel that never moves for static batching: when the game is built, Unity joins the parts
+    /// that share a material into one big mesh, and draws it at once instead of part after part. A level has hundreds of
+    /// small parts (the legs of a chair, a glass of tea), so this is what keeps it fast in the browser. Nothing changes in the look.
+    /// The halos of the bulbs turn to face the player (Billboard), so they and their children are left out.
+    /// A thing that will move later (a cable he picks up, earth he digs) must be built outside the tunnel, or be left out here too.
+    /// </summary>
+    private static void MarkStillThings(Transform tunnel)
     {
-        var mattress = new GameObject("Mattress");
+        foreach (Transform part in tunnel.GetComponentsInChildren<Transform>(true))
+        {
+            if (part.GetComponentInParent<Billboard>(true) != null)
+            {
+                continue;
+            }
+            StaticEditorFlags flags = GameObjectUtility.GetStaticEditorFlags(part.gameObject);
+            GameObjectUtility.SetStaticEditorFlags(part.gameObject, flags | StaticEditorFlags.BatchingStatic);
+        }
+    }
+
+    private static void BuildMattress(LevelLayout layout, Transform tunnel)
+    {
+        var mattress = SetupTools.Child(tunnel, "Mattress");
         mattress.transform.position = layout.TileCenter(layout.FindAll(LevelLayout.Mattress)[0]);
         PropBuilder.MattressShapes(mattress.transform);
     }

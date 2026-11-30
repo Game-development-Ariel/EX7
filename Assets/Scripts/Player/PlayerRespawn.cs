@@ -49,7 +49,7 @@ public class PlayerRespawn : MonoBehaviour
         // A jump out of slow ground (the rubble) doesn't tell the slow ground that he left, so his speed is made whole here.
         if (TryGetComponent(out FirstPersonMovement movement))
         {
-            movement.SpeedPart = 1f;
+            movement.ForgetSlowGround();
         }
     }
 }

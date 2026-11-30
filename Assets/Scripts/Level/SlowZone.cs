@@ -2,7 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// Ground that is slow to cross, like the rubble of the corridor that fell in. While the hero is inside the trigger
-/// he walks at a part of his speed, and when he leaves he walks normally again.
+/// he walks at a part of his speed, and when he leaves he walks normally again. Every rubble tile has its own trigger,
+/// and the hero counts how many he stands in, so crossing from one tile to the next stays slow.
 /// </summary>
 [RequireComponent(typeof(Collider))]
 public class SlowZone : MonoBehaviour
@@ -15,7 +16,7 @@ public class SlowZone : MonoBehaviour
     {
         if (other.TryGetComponent(out FirstPersonMovement movement))
         {
-            movement.SpeedPart = speedPart;
+            movement.EnterSlowGround(speedPart);
         }
     }
 
@@ -23,7 +24,7 @@ public class SlowZone : MonoBehaviour
     {
         if (other.TryGetComponent(out FirstPersonMovement movement))
         {
-            movement.SpeedPart = 1f;
+            movement.LeaveSlowGround();
         }
     }
 }

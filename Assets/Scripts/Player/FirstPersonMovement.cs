@@ -35,8 +35,32 @@ public class FirstPersonMovement : MonoBehaviour
     /// <summary>How fast the hero moves across the floor right now, in meters per second. The head bob reads it.</summary>
     public float Speed => new Vector2(controller.velocity.x, controller.velocity.z).magnitude;
 
-    /// <summary>The part of the walking speed he has right now: 1 normally, less on ground that is slow to cross (SlowZone).</summary>
-    public float SpeedPart { get; set; } = 1f;
+    // How many pieces of slow ground (SlowZone) the hero stands in right now, and the part of his speed they leave him.
+    // Pieces of rubble touch each other, so he enters the next one before he leaves the last: a counter, and not a yes or no.
+    private int slowGroundCount;
+    private float slowGroundPart = 1f;
+
+    /// <summary>The part of the walking speed he has right now: 1 normally, less while he stands on slow ground.</summary>
+    public float SpeedPart => slowGroundCount > 0 ? slowGroundPart : 1f;
+
+    /// <summary>The hero stepped onto a piece of slow ground that leaves him this part of his speed.</summary>
+    public void EnterSlowGround(float part)
+    {
+        slowGroundCount++;
+        slowGroundPart = part;
+    }
+
+    /// <summary>The hero stepped off a piece of slow ground.</summary>
+    public void LeaveSlowGround()
+    {
+        slowGroundCount = Mathf.Max(0, slowGroundCount - 1);
+    }
+
+    /// <summary>Forgets all slow ground, after a jump that the slow ground doesn't hear about (being taken back to the cell).</summary>
+    public void ForgetSlowGround()
+    {
+        slowGroundCount = 0;
+    }
 
     /// <summary>True while the hero really moves across the floor. The step sounds read it.</summary>
     public bool IsWalking => enabled && Speed > MinSpeedToWalk;

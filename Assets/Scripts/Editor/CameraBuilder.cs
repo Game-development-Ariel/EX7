@@ -26,8 +26,11 @@ public static class CameraBuilder
     private const float HumVolume = 0.15f;
     private const float HumMaxDistance = 7f;
 
-    /// <summary>Builds a camera on the wall tile, facing the open tile next to it. Returns its eyes, for the danger meter.</summary>
-    public static GuardVision Build(LevelLayout layout, Vector2Int wallTile, LevelSettings level, Transform heroHead)
+    /// <summary>
+    /// Builds a camera on the wall tile, facing the open tile next to it. Returns its eyes, for the danger meter.
+    /// The camera's number in the level (0, 1, 2...) sets where it starts in its sweep, so the cameras don't turn together.
+    /// </summary>
+    public static GuardVision Build(LevelLayout layout, Vector2Int wallTile, int cameraNumber, LevelSettings level, Transform heroHead)
     {
         Vector3 toOpen = LevelLayout.WorldDirection(layout.FirstOpenSide(wallTile));
         var camera = new GameObject("Security Camera");
@@ -64,6 +67,7 @@ public static class CameraBuilder
         var sweepFields = new UnityEditor.SerializedObject(sweep);
         sweepFields.FindProperty("sweepAngle").floatValue = level.cameraSweepAngle;
         sweepFields.FindProperty("sweepSeconds").floatValue = level.cameraSweepSeconds;
+        sweepFields.FindProperty("startOffset").floatValue = CameraSweep.SpreadOffset(cameraNumber);
         sweepFields.ApplyModifiedPropertiesWithoutUndo();
 
         GuardVision vision = camera.AddComponent<GuardVision>();

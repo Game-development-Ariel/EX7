@@ -107,11 +107,13 @@ public static class LevelSceneBuilder
         {
             eyes.Add(GuardBuilder.Build(layout, layout.guards[i], "Guard " + (i + 1), head));
         }
+        int cameraNumber = 0;
         foreach (char camera in new[] { LevelLayout.CameraOne, LevelLayout.CameraTwo })
         {
             foreach (Vector2Int wallTile in layout.FindAll(camera))
             {
-                eyes.Add(CameraBuilder.Build(layout, wallTile, level, head));
+                eyes.Add(CameraBuilder.Build(layout, wallTile, cameraNumber, level, head));
+                cameraNumber++;
             }
         }
 

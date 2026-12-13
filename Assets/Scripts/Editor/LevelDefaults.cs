@@ -85,7 +85,7 @@ public static class LevelDefaults
         "#......####.######################",
         "#......####.######################",
         "###########.H###########V#########",
-        "##########B..........xxx......c###",
+        "#######~~~B..........xxx......c###",
         "###############T.#################",
         "#############ssssss###############",
         "#############sFWssQ###############",
@@ -128,12 +128,88 @@ public static class LevelDefaults
     /// <summary>The three levels, easy first. Each asset is created from the design if it is missing.</summary>
     public static LevelSettings[] Levels()
     {
-        return new[]
-        {
-            Level("Easy", "Day 23  ·  easy", "Day 23.", EasyRows, EasyGuards(), EasyCone, NormalSweep, EasySweepSeconds),
-            Level("Medium", "Day 140  ·  medium", "Day 140.", MediumRows, MediumGuards(), MediumCone, NormalSweep, MediumSweepSeconds),
-            Level("Hard", "The night  ·  hard", "Tonight.", HardRows, HardGuards(), HardCone, WideSweep, HardSweepSeconds),
-        };
+        LevelSettings easy = Level("Easy", "Day 23  ·  easy", "Day 23.", EasyRows, EasyGuards(), EasyCone, NormalSweep, EasySweepSeconds, FillEasy);
+        LevelSettings medium = Level("Medium", "Day 140  ·  medium", "Day 140.", MediumRows, MediumGuards(), MediumCone, NormalSweep, MediumSweepSeconds, FillMedium);
+        LevelSettings hard = Level("Hard", "The night  ·  hard", "Tonight.", HardRows, HardGuards(), HardCone, WideSweep, HardSweepSeconds, FillHard);
+        return new[] { easy, medium, hard };
+    }
+
+    // The verses of the design's table, in English. Each level says its own, in this order.
+    private const string WaitForTheLord = "\"Wait for the Lord. Be strong, and let your heart take courage.\"\nPsalms 27:14";
+    private const string KeeperOfIsrael = "\"Behold, He who keeps Israel will neither slumber nor sleep.\"\nPsalms 121:4";
+    private const string LiftMyEyes = "\"I lift up my eyes to the mountains. From where will my help come?\nMy help comes from the Lord, maker of heaven and earth.\"\nPsalms 121:1-2";
+    private const string HopeForYourFuture = "\"There is hope for your future, says the Lord,\nand your children will come back to their own border.\"\nJeremiah 31:17";
+
+    // Stage 2 of the design, "day 23": learn the guard, find the marks and the soft wall, and bring food. One guard, one camera.
+    // The hope numbers are the design's table "the progress between the stages", and the price of a catch is topic 1.2 (5, 10, 20).
+    // The fall of the hope per minute is lower than the design's first guess (5, 7, 10): with those a careful player lost
+    // the day before he could finish. The design says these numbers are tuned after playing.
+    private static void FillEasy(LevelSettings level)
+    {
+        level.openingThought = "No tray today. If I don't go, I don't eat.\nAnd the journal says: \"We counted too. Find us.\"";
+        level.endThought = "Day 23. There is a place to dig.\nBut in the dark I can't. I need light.";
+        level.nextScene = "LevelMedium";
+        level.showsTaskMarker = true;
+        level.findTheMarks = true;
+        level.bringFood = true;
+        level.hopeAtStart = 50;
+        level.hopeCeiling = 90;
+        level.hopeLostPerMinute = 3f;
+        level.hopeLostWhenCaught = 5;
+        level.prayerSeconds = 4f;
+        level.secondsBetweenPrayers = 60f;
+        level.verses = new[] { WaitForTheLord, KeeperOfIsrael };
+    }
+
+    // Stage 3, "day 140": build the lamp from two cables and a bulb, and dig the first three meters. Two guards, two cameras,
+    // a bombing every minute and a half, and the breaking point in the middle.
+    private static void FillMedium(LevelSettings level)
+    {
+        level.openingThought = "Day 140. I am weaker. But I have a plan.\nTwo cables and a bulb, and then: the sandbags.";
+        level.endThought = "Day 140. Three meters. The light holds.";
+        level.nextScene = "LevelHard";
+        level.bringFood = true;
+        level.foodIsOptional = true;
+        level.buildTheLamp = true;
+        level.hasBreakingPoint = true;
+        level.hopeAtStart = 40;
+        level.hopeCeiling = 75;
+        level.hopeLostPerMinute = 3f;
+        level.hopeLostWhenCaught = 10;
+        level.prayerSeconds = 5f;
+        level.secondsBetweenPrayers = 90f;
+        level.verses = new[] { LiftMyEyes, WaitForTheLord };
+        level.digSecondsPerMeter = 6f;
+        level.secondsBetweenBombings = 90f;
+        level.secondsWithoutPower = 5f;
+    }
+
+    // Stage 4, "the night": dig the last seven meters and the root, in a few trips. Three guards, and the third checks the cell
+    // about every minute: whoever is not on the mattress then is caught. The lamp has a battery of 65 seconds.
+    private static void FillHard(LevelSettings level)
+    {
+        level.openingThought = "Tonight. Seven meters, and I am out.\nHe looks into the cell every minute. I must be on the mattress when he does.";
+        level.endThought = "The earth opens. Cold air.";
+        level.nextScene = EndingBuilder.SceneName;
+        level.isLastLevel = true;
+        level.bringFood = true;
+        level.foodIsOptional = true;
+        level.canWriteOnSandbag = true;
+        level.hopeAtStart = 50;
+        level.hopeCeiling = 60;
+        level.hopeLostPerMinute = 3f;
+        level.hopeLostWhenCaught = 20;
+        level.prayerSeconds = 6f;
+        level.secondsBetweenPrayers = 120f;
+        level.verses = new[] { HopeForYourFuture, LiftMyEyes };
+        level.digSecondsPerMeter = 6f;
+        level.startsWithLamp = true;
+        level.lampBatterySeconds = 65f;
+        level.secondsBetweenBombings = 70f;
+        level.secondsWithoutPower = 6f;
+        // The third guard of the list checks the cell, and the third stop of his route is the cell door.
+        level.guardWhoChecksTheCell = 3;
+        level.cellDoorStop = 3;
     }
 
     // The vision: one guard leaves the guards' room, walks west to the junction, south, east, and south to the storeroom,
@@ -177,7 +253,7 @@ public static class LevelDefaults
     }
 
     private static LevelSettings Level(string name, string menuLabel, string caption, string[] rows, List<GuardRoute> guards,
-        float cone, float sweep, float sweepSeconds)
+        float cone, float sweep, float sweepSeconds, System.Action<LevelSettings> fillTheGame)
     {
         string layoutPath = LevelsFolder + name + "Layout.asset";
         LevelLayout layout = AssetDatabase.LoadAssetAtPath<LevelLayout>(layoutPath);
@@ -201,6 +277,7 @@ public static class LevelDefaults
             level.cameraConeAngle = cone;
             level.cameraSweepAngle = sweep;
             level.cameraSweepSeconds = sweepSeconds;
+            fillTheGame(level);
             EditorUtility.SetDirty(level);
         }
         return level;

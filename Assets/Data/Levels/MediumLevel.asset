@@ -20,3 +20,41 @@ MonoBehaviour:
   cameraSweepAngle: 90
   cameraSweepSeconds: 10
   cameraRange: 9
+  openingThought: 'Day 140. I am weaker. But I have a plan.
+
+    Two cables and a
+    bulb, and then: the sandbags.'
+  endThought: Day 140. Three meters. The light holds.
+  nextScene: LevelHard
+  isLastLevel: 0
+  showsTaskMarker: 0
+  findTheMarks: 0
+  bringFood: 1
+  foodIsOptional: 1
+  buildTheLamp: 1
+  hasBreakingPoint: 1
+  canWriteOnSandbag: 0
+  hopeAtStart: 40
+  hopeCeiling: 75
+  hopeLostPerMinute: 3
+  hopeLostWhenCaught: 10
+  prayerSeconds: 5
+  secondsBetweenPrayers: 90
+  verses:
+  - '"I lift up my eyes to the mountains. From where will my help come?
+
+    My help
+    comes from the Lord, maker of heaven and earth."
+
+    Psalms 121:1-2'
+  - '"Wait for the Lord. Be strong, and let your heart take courage."
+
+    Psalms
+    27:14'
+  digSecondsPerMeter: 6
+  startsWithLamp: 0
+  lampBatterySeconds: 0
+  secondsBetweenBombings: 90
+  secondsWithoutPower: 5
+  guardWhoChecksTheCell: 0
+  cellDoorStop: 3

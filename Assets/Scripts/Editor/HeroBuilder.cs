@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Builds the hero that every scene shares: his body (a CharacterController), his eyes (the camera), walking and looking,
-/// his hope and the weak light around him, his steps, going back to the start when caught, and standing still until he wakes up.
+/// his hope and the weak light around him, his steps, going back to the start when caught, his hands (the action key), and standing still until he wakes up.
 /// What only the tutorial needs (carrying the water) is added by the tutorial's builder.
 /// </summary>
 public static class HeroBuilder
@@ -68,8 +68,12 @@ public static class HeroBuilder
         SetupTools.SetField(hero.AddComponent<PlayerRespawn>(), "playerCaught", GameAssets.PlayerCaught);
 
         PlayerFreeze freeze = hero.AddComponent<PlayerFreeze>();
+        // His hands: the action key uses the closest thing in front of him (a door, food, earth to dig).
+        Interactor hands = hero.AddComponent<Interactor>();
+        SetupTools.SetField(hands, "head", head);
         SetupTools.SetField(freeze, "movement", movement);
         SetupTools.SetField(freeze, "look", look);
+        SetupTools.SetField(freeze, "hands", hands);
         SetupTools.SetField(freeze, "heroAwake", GameAssets.HeroAwake);
         SetupTools.SetField(freeze, "playerCaught", GameAssets.PlayerCaught);
         SetupTools.SetField(freeze, "heroRecovered", GameAssets.HeroRecovered);

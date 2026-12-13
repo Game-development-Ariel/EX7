@@ -186,8 +186,8 @@ public static class SceneBuilder
         Transform arrowSpot = SetupTools.Child(hinge.transform, ArrowSpotName).transform;
         arrowSpot.localPosition = new Vector3(0f, DoorArrowHeight, -layout.tileSize / 2f);
 
+        SetupTools.MakeUsable(hinge, "open the door", 0f, true);
         Door door = hinge.AddComponent<Door>();
-        SetupTools.SetField(door, "hero", hero);
         SetupTools.SetField(door, "doorOpened", GameAssets.DoorOpened);
         return hinge;
     }
@@ -330,6 +330,11 @@ public static class SceneBuilder
     /// <summary>An alarm that loops while rockets fly in the opening film, at most as loud as the given volume.</summary>
     private static void AddRocketAlarm(Transform parent, string clipName, float loudestVolume, OpeningFilm film)
     {
+        // The recordings of the alarms are not in the project yet. Until they are, the film plays without them.
+        if (!System.IO.File.Exists(GameAssets.AudioFolder + clipName + ".wav") && !System.IO.File.Exists(GameAssets.AudioFolder + clipName + ".ogg"))
+        {
+            return;
+        }
         AudioSource source = AddSource(parent, clipName, GameAssets.Sound(clipName), loudestVolume);
         RocketAlarm alarm = source.gameObject.AddComponent<RocketAlarm>();
         SetupTools.SetField(alarm, "film", film);

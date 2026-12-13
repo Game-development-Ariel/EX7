@@ -24,10 +24,16 @@ public static class HudBuilder
     private static readonly Vector2 BottomRight = new Vector2(1f, 0f);
     private static readonly Vector2 MiddleLeft = new Vector2(0f, 0.5f);
     private static readonly Vector2 TopCenter = new Vector2(0.5f, 1f);
+    private static readonly Vector2 TopRight = new Vector2(1f, 1f);
+
+    // The lamp's battery is a cold white, and the markers of the guards are pale, so neither looks like hope.
+    private static readonly Color BatteryColor = new Color(0.8f, 0.85f, 0.9f);
+    private static readonly Color GuardMarkerColor = new Color(0.75f, 0.82f, 0.9f, 0.85f);
 
     // How long a level's caption stays, and the thought after being caught, in seconds.
     private const float CaptionSeconds = 4f;
     private const float CaughtThoughtSeconds = 4f;
+    private const float StoryThoughtSeconds = 8f;
 
     public static void Build(GameObject game, GameObject hero, TutorialDirector director, OpeningFilm film, DangerMeter danger, FrozenDays days)
     {
@@ -45,12 +51,14 @@ public static class HudBuilder
         reasonText.color = HopeColor;
         ThoughtLine reason = reasonText.gameObject.AddComponent<ThoughtLine>();
         SetupTools.SetField(reason, "text", reasonText);
-        BuildTargetMarker(hud, director, hero.transform, thoughtFont);
+        BuildTargetMarker(hud, "Target Marker", director, hero.transform, thoughtFont, HopeColor);
         GameObject keysBox = BuildKeysBox(hud.transform, thoughtFont, out Text keysText, out RectTransform movingArrow);
-        BuildEyes(hud);
+        BuildPrompt(hud, hero.GetComponent<Interactor>(), thoughtFont);
+        BuildEyes(hud, null);
         OpeningBuilder.Build(hud, film, titleFont, thoughtFont);
         FrozenDaysView daysView = BuildDayScreen(hud, days, titleFont, thoughtFont);
-        BuildRestartHint(hud, game, thoughtFont);
+        // After the tutorial the game goes on to the first level.
+        BuildNextSceneHint(hud, game, thoughtFont, "Enter   continue to day 23", GameAssets.Levels[0].sceneName, false);
 
         Text thoughtText = AddText(hud.transform, "Thought", BottomCenter, new Vector2(0f, 150f), new Vector2(1400f, 130f), thoughtFont, 32, TextAnchor.MiddleCenter);
         // A soft dark copy behind the letters keeps them readable over a bright wall.
@@ -61,7 +69,7 @@ public static class HudBuilder
         SetupTools.SetField(thoughts, "text", thoughtText);
         AddThought(hud, thoughts, GameAssets.BottlePicked, "Water. Back to the mattress.", 5f);
         AddThought(hud, thoughts, GameAssets.PlayerCaught, "Back in the cell. Whatever I carried is gone.", 5f);
-        AddThought(hud, thoughts, GameAssets.LevelWon, "Water. Day 5 is over, and I am still here.", 8f);
+        AddThought(hud, thoughts, GameAssets.LevelWon, "Water. Day 5 is over, and I am still here.\nEighteen days later...", 8f);
 
         SetupTools.SetField(daysView, "thoughts", thoughts);
         SetupTools.SetField(daysView, "reason", reason);
@@ -83,32 +91,178 @@ public static class HudBuilder
     }
 
     /// <summary>
-    /// The HUD of a level: the danger edges, the eyes that open when the level starts and blink when the hero is caught,
-    /// the level's caption at the top when the eyes open, a thought when he is caught, and the pause window.
+    /// The HUD of a level: the danger edges, the narrow view of low hope, the hope bar with the reason of every change,
+    /// the lamp's battery, the list of tasks, the markers (the next task, and the guards he hears), the words of the action key,
+    /// the eyes, the level's caption, the hero's thoughts, and the pause window.
     /// A level has no main menu of its own: the pause window leads back to the tutorial's.
     /// </summary>
-    public static void BuildForLevel(GameObject game, DangerMeter danger, string caption)
+    public static void BuildForLevel(GameObject game, DangerMeter danger, LevelSettings level, LevelGame built)
     {
         GameObject hud = NewCanvas();
+        Font font = ThoughtFont;
         BuildDangerEdges(hud, danger);
-        BuildEyes(hud);
+        BuildTunnelVision(hud, built.Hope);
+        BuildHopeBar(hud.transform, built.Hope);
+        BuildHopeReason(hud, built.Hope, font);
+        BuildBatteryBar(hud, built.Lamp, font);
+        BuildTaskList(hud, built, font);
+        BuildMarkers(hud, level, built, font);
+        BuildPrompt(hud, built.Hands, font);
+        BuildEyes(hud, GameAssets.DayLost);
 
         // Created after the eyes, so the caption is drawn over the black while the eyes are still opening.
         Text captionText = AddText(hud.transform, "Caption", TopCenter, new Vector2(0f, -120f), new Vector2(1400f, 110f), TitleFont, 72, TextAnchor.MiddleCenter);
         ThoughtLine captionLine = captionText.gameObject.AddComponent<ThoughtLine>();
         SetupTools.SetField(captionLine, "text", captionText);
-        AddThought(hud, captionLine, GameAssets.EyesOpen, caption, CaptionSeconds);
+        AddThought(hud, captionLine, GameAssets.EyesOpen, level.caption, CaptionSeconds);
 
-        Text thoughtText = AddText(hud.transform, "Thought", BottomCenter, new Vector2(0f, 150f), new Vector2(1400f, 130f), ThoughtFont, 32, TextAnchor.MiddleCenter);
-        ThoughtLine thoughts = thoughtText.gameObject.AddComponent<ThoughtLine>();
-        SetupTools.SetField(thoughts, "text", thoughtText);
-        AddThought(hud, thoughts, GameAssets.PlayerCaught, "Back on the mattress.", CaughtThoughtSeconds);
+        ThoughtLine thoughts = BuildThoughtLine(hud, font);
+        foreach (Object thinker in built.Thinkers)
+        {
+            SetupTools.SetField(thinker, "thoughts", thoughts);
+        }
+        AddThought(hud, thoughts, GameAssets.HeroAwake, level.openingThought, StoryThoughtSeconds);
+        AddThought(hud, thoughts, GameAssets.PlayerCaught, "Back on the mattress. What I carried is gone.", CaughtThoughtSeconds);
+        AddThought(hud, thoughts, GameAssets.PowerOut, "A blast, far above. The lights are out.\nThe cameras are blind for a moment.", CaughtThoughtSeconds);
+        AddThought(hud, thoughts, GameAssets.CellCheckComing, "A chair scrapes in the guards' room.\nHe is coming to look into the cell.", StoryThoughtSeconds);
+        AddThought(hud, thoughts, GameAssets.LevelWon, level.endThought, StoryThoughtSeconds);
+
+        // The last level goes on to the ending by itself. The others wait for Enter.
+        string hint = level.isLastLevel ? "" : "Enter   continue";
+        BuildNextSceneHint(hud, game, font, hint, level.nextScene, level.isLastLevel);
 
         MenuBuilder.AddEventSystem();
         // Without a raycaster the canvas doesn't know which button of the pause window the mouse is over.
         hud.AddComponent<GraphicRaycaster>();
-        PauseMenuBuilder.Build(hud, game.GetComponent<GameSettings>(), null, TitleFont, ThoughtFont);
+        PauseMenuBuilder.Build(hud, game.GetComponent<GameSettings>(), null, TitleFont, font);
         PutOnTheUILayer(hud);
+    }
+
+    /// <summary>The line of the hero's thoughts at the bottom of the screen, with a soft dark copy behind the letters.</summary>
+    private static ThoughtLine BuildThoughtLine(GameObject hud, Font font)
+    {
+        Text thoughtText = AddText(hud.transform, "Thought", BottomCenter, new Vector2(0f, 150f), new Vector2(1500f, 170f), font, 32, TextAnchor.MiddleCenter);
+        Shadow shadow = thoughtText.gameObject.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
+        shadow.effectDistance = new Vector2(2f, -2f);
+        ThoughtLine thoughts = thoughtText.gameObject.AddComponent<ThoughtLine>();
+        SetupTools.SetField(thoughts, "text", thoughtText);
+        return thoughts;
+    }
+
+    /// <summary>The line next to the hope bar that says why the hope just changed.</summary>
+    private static void BuildHopeReason(GameObject hud, Hope hope, Font font)
+    {
+        Text reasonText = AddText(hud.transform, "Hope Reason", TopLeft, new Vector2(40f, -74f), new Vector2(700f, 34f), font, 22, TextAnchor.MiddleLeft);
+        reasonText.color = HopeColor;
+        ThoughtLine line = reasonText.gameObject.AddComponent<ThoughtLine>();
+        SetupTools.SetField(line, "text", reasonText);
+        HopeReason reason = hud.AddComponent<HopeReason>();
+        SetupTools.SetField(reason, "hope", hope);
+        SetupTools.SetField(reason, "line", line);
+    }
+
+    /// <summary>The lamp's battery: a small bar under the hope bar, shown only on the last night.</summary>
+    private static void BuildBatteryBar(GameObject hud, Lamp lamp, Font font)
+    {
+        Image back = AddImage(hud.transform, "Battery Bar", Color.white);
+        back.sprite = Resources.Load<Sprite>("UI/BarBack");
+        Place(back.rectTransform, TopLeft, new Vector2(40f, -118f), new Vector2(220f, 14f));
+        Image fill = AddImage(back.transform, "Fill", BatteryColor);
+        fill.sprite = Resources.Load<Sprite>("UI/BarFill");
+        fill.type = Image.Type.Filled;
+        fill.fillMethod = Image.FillMethod.Horizontal;
+        Stretch(fill.rectTransform);
+        Text label = AddText(back.transform, "Label", TopLeft, new Vector2(232f, 6f), new Vector2(200f, 26f), font, 20, TextAnchor.MiddleLeft);
+        label.text = "lamp";
+        label.color = QuietTextColor;
+
+        BatteryBar bar = hud.AddComponent<BatteryBar>();
+        SetupTools.SetField(bar, "lamp", lamp);
+        SetupTools.SetField(bar, "bar", back.gameObject);
+        SetupTools.SetField(bar, "fill", fill);
+    }
+
+    // The list of the day's tasks, in the top right corner: clear enough to read at a glance, quieter than the thoughts.
+    private static readonly Vector2 TaskListSize = new Vector2(900f, 260f);
+    private const int TaskListFontSize = 26;
+    private static readonly Color TaskListColor = new Color(0.9f, 0.87f, 0.8f, 0.85f);
+    private static readonly Color TaskListEdgeColor = new Color(0f, 0f, 0f, 0.7f);
+
+    /// <summary>The list of the level's tasks at the top right, like the headings of the journal.</summary>
+    private static void BuildTaskList(GameObject hud, LevelGame built, Font font)
+    {
+        Text text = AddText(hud.transform, "Tasks", TopRight, new Vector2(-40f, -36f), TaskListSize, font, TaskListFontSize, TextAnchor.UpperLeft);
+        text.color = TaskListColor;
+        text.lineSpacing = 1.2f;
+        // A thin dark edge, so the list can be read over a lit wall too.
+        Outline edge = text.gameObject.AddComponent<Outline>();
+        edge.effectColor = TaskListEdgeColor;
+        TaskList list = hud.AddComponent<TaskList>();
+        SetupTools.SetField(list, "tasks", built.Tasks);
+        SetupTools.SetField(list, "round", built.Round);
+        SetupTools.SetField(list, "text", text);
+    }
+
+    /// <summary>
+    /// The markers on the screen: one for the next task (only in a level that shows it), and one for every guard,
+    /// shown while the hero listens. Under the keys line it says what the listening key is.
+    /// </summary>
+    private static void BuildMarkers(GameObject hud, LevelSettings level, LevelGame built, Font font)
+    {
+        if (level.showsTaskMarker)
+        {
+            TargetIndicator taskIndicator = BuildTargetMarker(hud, "Task Marker", null, built.Hero, font, HopeColor);
+            TaskMarker marker = hud.AddComponent<TaskMarker>();
+            SetupTools.SetField(marker, "tasks", built.Tasks);
+            SetupTools.SetField(marker, "round", built.Round);
+            SetupTools.SetField(marker, "indicator", taskIndicator);
+            SetupTools.SetField(marker, "mattress", built.Mattress);
+            SetupTools.SetField(marker, "carrier", built.Carrier);
+        }
+
+        var guardMarkers = new Object[built.Guards.Length];
+        for (int i = 0; i < built.Guards.Length; i++)
+        {
+            guardMarkers[i] = BuildTargetMarker(hud, "Guard Marker " + (i + 1), null, built.Hero, font, GuardMarkerColor);
+        }
+        Text listeningLabel = AddText(hud.transform, "Listening", TopCenter, new Vector2(0f, -40f), new Vector2(600f, 36f), font, 24, TextAnchor.MiddleCenter);
+        listeningLabel.text = ". . .  listening  . . .";
+        listeningLabel.color = GuardMarkerColor;
+        Text keys = AddText(hud.transform, "Keys", BottomLeft, new Vector2(40f, 36f), new Vector2(900f, 30f), font, 20, TextAnchor.MiddleLeft);
+        keys.text = "SHIFT  stand and listen      E  use      ESC  pause";
+        keys.color = QuietTextColor;
+
+        ListenMarkers markers = hud.AddComponent<ListenMarkers>();
+        SetupTools.SetField(markers, "listening", built.Listening);
+        SetupTools.SetField(markers, "hero", built.Hero);
+        SetupTools.SetArray(markers, "guards", built.Guards);
+        SetupTools.SetArray(markers, "markers", guardMarkers);
+        SetupTools.SetField(markers, "listeningLabel", listeningLabel.gameObject);
+    }
+
+    /// <summary>The words of the action key above the thoughts ("E  take the bread"), with a bar that fills while the key is held.</summary>
+    private static void BuildPrompt(GameObject hud, Interactor hands, Font font)
+    {
+        RectTransform box = SetupTools.Child(hud.transform, "Action Prompt").AddComponent<RectTransform>();
+        Place(box, BottomCenter, new Vector2(0f, 330f), new Vector2(900f, 70f));
+        Text words = AddText(box, "Words", BottomCenter, new Vector2(0f, 26f), new Vector2(900f, 40f), font, 28, TextAnchor.MiddleCenter);
+        words.color = HopeColor;
+        Image back = AddImage(box, "Bar", Color.white);
+        back.sprite = Resources.Load<Sprite>("UI/BarBack");
+        Place(back.rectTransform, BottomCenter, Vector2.zero, new Vector2(300f, 12f));
+        Image fill = AddImage(back.transform, "Fill", HopeColor);
+        fill.sprite = Resources.Load<Sprite>("UI/BarFill");
+        fill.type = Image.Type.Filled;
+        fill.fillMethod = Image.FillMethod.Horizontal;
+        Stretch(fill.rectTransform);
+
+        InteractionPrompt prompt = hud.AddComponent<InteractionPrompt>();
+        SetupTools.SetField(prompt, "interactor", hands);
+        SetupTools.SetField(prompt, "box", box.gameObject);
+        SetupTools.SetField(prompt, "words", words);
+        SetupTools.SetField(prompt, "bar", back.gameObject);
+        SetupTools.SetField(prompt, "barFill", fill);
     }
 
     private static Font ThoughtFont => Resources.Load<Font>("Fonts/CourierPrime");
@@ -148,27 +302,33 @@ public static class HudBuilder
         SetupTools.SetField(vignette, "edges", edges);
     }
 
-    /// <summary>The small marker that shows where the current tutorial step is, with the distance under it.</summary>
-    private static void BuildTargetMarker(GameObject hud, TutorialDirector director, Transform hero, Font font)
+    /// <summary>
+    /// A small marker on the screen for one place, with the distance under it. In the tutorial the director says where it
+    /// points. In a level the director is null, and other scripts point it (the next task, a guard he hears).
+    /// </summary>
+    private static TargetIndicator BuildTargetMarker(GameObject hud, string name, TutorialDirector director, Transform hero, Font font, Color color)
     {
-        RectTransform marker = SetupTools.Child(hud.transform, "Target Marker").AddComponent<RectTransform>();
+        RectTransform marker = SetupTools.Child(hud.transform, name).AddComponent<RectTransform>();
         Place(marker, Center, Vector2.zero, new Vector2(120f, 90f));
         marker.pivot = Center;
 
-        Image arrow = AddImage(marker, "Arrow", HopeColor);
+        Image arrow = AddImage(marker, "Arrow", color);
         arrow.sprite = Resources.Load<Sprite>("UI/Chevron");
         Place(arrow.rectTransform, Center, new Vector2(0f, 14f), new Vector2(46f, 46f));
         arrow.rectTransform.pivot = Center;
 
         Text distance = AddText(marker, "Distance", Center, new Vector2(0f, -26f), new Vector2(140f, 34f), font, 26, TextAnchor.MiddleCenter);
         distance.rectTransform.pivot = Center;
+        distance.color = color;
 
+        // Every marker has its own object, so a level can have several.
         TargetIndicator indicator = hud.AddComponent<TargetIndicator>();
         SetupTools.SetField(indicator, "director", director);
         SetupTools.SetField(indicator, "hero", hero);
         SetupTools.SetField(indicator, "marker", marker);
         SetupTools.SetField(indicator, "arrow", arrow.rectTransform);
         SetupTools.SetField(indicator, "distanceText", distance);
+        return indicator;
     }
 
     /// <summary>The black screen between the frozen days, with the day's title ("Day 2") and a smaller line under it.</summary>
@@ -213,15 +373,20 @@ public static class HudBuilder
         SetupTools.SetField(vision, "darkness", darkness);
     }
 
-    /// <summary>The line that offers to play again, a few seconds after the stage ends.</summary>
-    private static void BuildRestartHint(GameObject hud, GameObject game, Font font)
+    /// <summary>
+    /// What comes after the stage is won: a line that offers to go on, a few seconds after the end, and the key that does it.
+    /// A stage that goes on by itself (the last level) shows no line.
+    /// </summary>
+    private static void BuildNextSceneHint(GameObject hud, GameObject game, Font font, string hintText, string nextScene, bool goesOnByItself)
     {
-        Text hint = AddText(hud.transform, "Restart Hint", BottomCenter, new Vector2(0f, 70f), new Vector2(800f, 40f), font, 24, TextAnchor.MiddleCenter);
-        hint.text = "Enter   play again";
+        Text hint = AddText(hud.transform, "Next Hint", BottomCenter, new Vector2(0f, 70f), new Vector2(800f, 40f), font, 24, TextAnchor.MiddleCenter);
+        hint.text = hintText;
         hint.color = QuietTextColor;
-        RestartKey restart = game.AddComponent<RestartKey>();
-        SetupTools.SetField(restart, "levelWon", GameAssets.LevelWon);
-        SetupTools.SetField(restart, "hint", hint.gameObject);
+        NextSceneKey next = game.AddComponent<NextSceneKey>();
+        SetupTools.SetField(next, "levelWon", GameAssets.LevelWon);
+        SetupTools.SetField(next, "hint", hint.gameObject);
+        SetupTools.SetText(next, "nextScene", nextScene);
+        SetupTools.SetFlag(next, "goesOnByItself", goesOnByItself);
     }
 
     private static void BuildHopeBar(Transform hud, Hope hope)
@@ -256,7 +421,7 @@ public static class HudBuilder
         return box.gameObject;
     }
 
-    private static void BuildEyes(GameObject hud)
+    private static void BuildEyes(GameObject hud, GameEvent dayLost)
     {
         // The eyes start shut: the black is fully there until the opening film ends.
         Image black = AddImage(hud.transform, "Eyes", Color.black);
@@ -268,6 +433,8 @@ public static class HudBuilder
         SetupTools.SetField(eyes, "playerCaught", GameAssets.PlayerCaught);
         SetupTools.SetField(eyes, "heroRecovered", GameAssets.HeroRecovered);
         SetupTools.SetField(eyes, "levelWon", GameAssets.LevelWon);
+        // Only a level can lose its day. The tutorial passes null.
+        SetupTools.SetField(eyes, "dayLost", dayLost);
 
         // The eyes close, stay shut and open again: the shut part is what is left of the blows after the closing.
         var eyesFields = new UnityEditor.SerializedObject(eyes);

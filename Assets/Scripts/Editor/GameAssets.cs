@@ -15,7 +15,7 @@ public static class GameAssets
 
     private const string EventsFolder = "Assets/Data/Events/";
     private const string MaterialsFolder = "Assets/Materials/";
-    private const string AudioFolder = "Assets/Resources/Audio/";
+    public const string AudioFolder = "Assets/Resources/Audio/";
     private const string LitShader = "Universal Render Pipeline/Lit";
     private const string UnlitShader = "Universal Render Pipeline/Unlit";
     private const string ParticleShader = "Universal Render Pipeline/Particles/Unlit";
@@ -36,6 +36,17 @@ public static class GameAssets
     public static GameEvent BottleDropped => Event("BottleDropped");
     public static GameEvent BottleDelivered => Event("BottleDelivered");
     public static GameEvent LevelWon => Event("LevelWon");
+
+    // The events of the levels.
+    public static GameEvent DayLost => Event("DayLost");
+    public static GameEvent ItemTaken => Event("ItemTaken");
+    public static GameEvent TaskDone => Event("TaskDone");
+    public static GameEvent Prayed => Event("Prayed");
+    public static GameEvent MeterDug => Event("MeterDug");
+    public static GameEvent LampBuilt => Event("LampBuilt");
+    public static GameEvent PowerOut => Event("PowerOut");
+    public static GameEvent PowerBack => Event("PowerBack");
+    public static GameEvent CellCheckComing => Event("CellCheckComing");
 
     // The blows heard in the dark when the hero is caught. The eyes stay shut for as long as it plays.
     public const string BeatingSound = "Beating";
@@ -98,6 +109,11 @@ public static class GameAssets
             {
                 scenes.Add(new EditorBuildSettingsScene(path, true));
             }
+        }
+        // The ending comes last: the last level opens it.
+        if (File.Exists(EndingBuilder.ScenePath))
+        {
+            scenes.Add(new EditorBuildSettingsScene(EndingBuilder.ScenePath, true));
         }
         EditorBuildSettings.scenes = scenes.ToArray();
     }

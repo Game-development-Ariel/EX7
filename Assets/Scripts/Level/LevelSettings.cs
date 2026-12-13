@@ -31,4 +31,86 @@ public class LevelSettings : ScriptableObject
 
     [Tooltip("How far a camera sees, in meters")]
     [Min(0.1f)] public float cameraRange = 9f;
+
+    [Header("The story of the level")]
+    [Tooltip("The hero's first thought when he can move. It says what the day asks of him")]
+    [TextArea] public string openingThought = "";
+
+    [Tooltip("His thought when the level is won: the line he writes in the journal")]
+    [TextArea] public string endThought = "";
+
+    [Tooltip("The scene that comes after this level. The last level goes on to the ending by itself, without a key")]
+    public string nextScene = "";
+
+    [Tooltip("True for the last level: it ends at the way out and not on the mattress, and the ending starts by itself")]
+    public bool isLastLevel;
+
+    [Tooltip("True to mark the next task on the screen. Only the easy level: the journal helps less in every level")]
+    public bool showsTaskMarker;
+
+    [Header("Tasks")]
+    [Tooltip("The task of day 23: find the tally marks of those who were here before")]
+    public bool findTheMarks;
+
+    [Tooltip("The task of bringing food and water from the storeroom")]
+    public bool bringFood = true;
+
+    [Tooltip("True when the food only gives hope and the level can be won without it")]
+    public bool foodIsOptional;
+
+    [Tooltip("The task of day 140: bring the cables and the bulb, and build the lamp")]
+    public bool buildTheLamp;
+
+    [Tooltip("The breaking point of day 140: the guards' words when he takes the bulb")]
+    public bool hasBreakingPoint;
+
+    [Tooltip("The last night: he can write \"hostage\" on a white sandbag. Not a must")]
+    public bool canWriteOnSandbag;
+
+    [Header("Hope")]
+    [Tooltip("The hope when the level starts. The design: 50 on day 23, 40 on day 140, 50 on the last night")]
+    public int hopeAtStart = 50;
+
+    [Tooltip("The hope never goes above this in the level. The design: 90, 75, 60")]
+    public int hopeCeiling = 90;
+
+    [Tooltip("How much hope a minute costs")]
+    [Min(0f)] public float hopeLostPerMinute = 3f;
+
+    [Tooltip("How much hope a catch costs. The design: 5, 10, 20")]
+    public int hopeLostWhenCaught = 10;
+
+    [Header("Prayer")]
+    [Tooltip("Seconds the key is held for a prayer. The design: 4, 5, 6")]
+    [Min(0.1f)] public float prayerSeconds = 4f;
+
+    [Tooltip("Seconds between one prayer and the next. The design: 60, 90, 120")]
+    [Min(0f)] public float secondsBetweenPrayers = 60f;
+
+    [Tooltip("The verses of the level, in the order they are said")]
+    [TextArea] public string[] verses = new string[0];
+
+    [Header("Digging and the lamp")]
+    [Tooltip("Seconds to dig one meter with light. 6 in the design")]
+    [Min(0.1f)] public float digSecondsPerMeter = 6f;
+
+    [Tooltip("True when the hero already has his lamp when the level starts (the last night)")]
+    public bool startsWithLamp;
+
+    [Tooltip("Seconds the lamp can be lit in the level. 0 means it never runs out. The design: 65 on the last night")]
+    [Min(0f)] public float lampBatterySeconds;
+
+    [Header("Bombings")]
+    [Tooltip("Seconds between bombings. 0 means there are none. About 90 in the design")]
+    [Min(0f)] public float secondsBetweenBombings;
+
+    [Tooltip("Seconds the power stays out after a bombing. 5 in the design")]
+    [Min(0f)] public float secondsWithoutPower = 5f;
+
+    [Header("The cell check")]
+    [Tooltip("The number of the guard who checks the cell, counted from 1. 0 means nobody does")]
+    [Min(0)] public int guardWhoChecksTheCell;
+
+    [Tooltip("The number of the stop on his route that is the cell door, counted from 1")]
+    [Min(1)] public int cellDoorStop = 3;
 }

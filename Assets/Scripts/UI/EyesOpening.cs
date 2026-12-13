@@ -22,6 +22,9 @@ public class EyesOpening : MonoBehaviour
 
     [SerializeField] private GameEvent levelWon;
 
+    [Tooltip("Raised in a level when the hope ran out and the day is lost. The eyes close for good then too. Empty in the tutorial")]
+    [SerializeField] private GameEvent dayLost;
+
     [Header("Waking up")]
     [Tooltip("How open the eyes are after the first try, from 0 (shut) to 1 (open)")]
     [Range(0f, 1f)]
@@ -41,6 +44,10 @@ public class EyesOpening : MonoBehaviour
         openingFinished.Subscribe(WakeUp);
         playerCaught.Subscribe(Blink);
         levelWon.Subscribe(CloseForTheNight);
+        if (dayLost != null)
+        {
+            dayLost.Subscribe(CloseForTheNight);
+        }
     }
 
     private void OnDisable()
@@ -48,6 +55,10 @@ public class EyesOpening : MonoBehaviour
         openingFinished.Unsubscribe(WakeUp);
         playerCaught.Unsubscribe(Blink);
         levelWon.Unsubscribe(CloseForTheNight);
+        if (dayLost != null)
+        {
+            dayLost.Unsubscribe(CloseForTheNight);
+        }
     }
 
     private void WakeUp()

@@ -20,3 +20,41 @@ MonoBehaviour:
   cameraSweepAngle: 90
   cameraSweepSeconds: 12
   cameraRange: 9
+  openingThought: 'No tray today. If I don''t go, I don''t eat.
+
+    And the journal
+    says: "We counted too. Find us."'
+  endThought: 'Day 23. There is a place to dig.
+
+    But in the dark I can''t. I
+    need light.'
+  nextScene: LevelMedium
+  isLastLevel: 0
+  showsTaskMarker: 1
+  findTheMarks: 1
+  bringFood: 1
+  foodIsOptional: 0
+  buildTheLamp: 0
+  hasBreakingPoint: 0
+  canWriteOnSandbag: 0
+  hopeAtStart: 50
+  hopeCeiling: 90
+  hopeLostPerMinute: 3
+  hopeLostWhenCaught: 5
+  prayerSeconds: 4
+  secondsBetweenPrayers: 60
+  verses:
+  - '"Wait for the Lord. Be strong, and let your heart take courage."
+
+    Psalms
+    27:14'
+  - '"Behold, He who keeps Israel will neither slumber nor sleep."
+
+    Psalms 121:4'
+  digSecondsPerMeter: 6
+  startsWithLamp: 0
+  lampBatterySeconds: 0
+  secondsBetweenBombings: 0
+  secondsWithoutPower: 5
+  guardWhoChecksTheCell: 0
+  cellDoorStop: 3

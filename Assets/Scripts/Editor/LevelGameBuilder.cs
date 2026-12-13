@@ -1,0 +1,576 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// What the game of a level needs from the HUD, and what the HUD needs from the game. The level's builder passes it
+/// from LevelGameBuilder to HudBuilder, so the two builders don't have to know each other's objects.
+/// </summary>
+public class LevelGame
+{
+    public Hope Hope;
+    public Interactor Hands;
+    public Carrier Carrier;
+    public Lamp Lamp;
+    public Listening Listening;
+    public LevelTasks Tasks;
+    public LevelRound Round;
+    public Transform Hero;
+    public Transform Mattress;
+    public Transform[] Guards;
+
+    /// <summary>The scripts that show the hero's thoughts. The HUD gives each of them its thought line (the field "thoughts").</summary>
+    public readonly List<Object> Thinkers = new List<Object>();
+}
+
+/// <summary>
+/// Builds the game of a level on top of its map: the things the hero takes (food, water, cables, the bulb), the sandbags
+/// and the earth he digs, the quiet places, the tasks, and the rules (hope that runs down, the prayer, the lamp,
+/// the bombings, the cell check, the breaking point). Which of them a level has is written in its LevelSettings asset
+/// and in its map. The words of the tasks are here, and after the build they are fields in the scene.
+/// Everything the hero uses is built under "Things" and not under the tunnel, because the tunnel is drawn as one still piece.
+/// </summary>
+public static class LevelGameBuilder
+{
+    // ---- how the hero uses things: seconds of holding the action key. 0 is one press.
+    private const float LookSeconds = 1f;
+    private const float TouchSandbagsSeconds = 1.5f;
+    private const float MoveSandbagsSeconds = 3f;
+    private const float TakeBulbSeconds = 2f;
+    private const float WriteSeconds = 4f;
+
+    // ---- the hope the tasks give (the design's table "what raises hope")
+    private const int HopeFromMarks = 10;
+    private const int HopeFromSandbags = 5;
+    private const int HopeFromFood = 10;
+    private const int HopeFromLamp = 25;
+    private const int HopeFromWriting = 30;
+
+    // ---- the hero's lamp: a warm light a little in front of his face
+    private static readonly Color LampColor = new Color(1f, 0.82f, 0.55f);
+    private const float LampRange = 7f;
+    private const float LampIntensity = 3.2f;
+    private static readonly Vector3 LampPlace = new Vector3(0.2f, -0.25f, 0.3f);
+
+    // The things the hero uses stand at this height above the floor, so the marker of a task floats at a good height.
+    private const float ThingHeight = 0.5f;
+
+    // He digs a block from the tile before it: the block's middle is one tile away, and a little more for where he stands in his tile.
+    private const float DigReachInTiles = 1.25f;
+
+    // He prays standing in the quiet place itself, and not from next to it.
+    private const float QuietPlaceReach = 1f;
+
+    // The cell check: the stops on a route are counted from 1 in the level's asset, and from 0 in the game.
+    private const int FirstStopNumber = 1;
+
+    /// <summary>
+    /// Builds the game of the level. The hero, the mattress and the guards are already built. digLayers is the earth layer of
+    /// every tile of the tunnel he digs, and guardWalks are the guards in the order of the map's list.
+    /// </summary>
+    public static LevelGame Build(LevelSettings level, LevelDressing dressing, Dictionary<Vector2Int, int> digLayers,
+        GameObject game, GameObject hero, Transform head, GameObject mattressObject, GuardWalk[] guardWalks)
+    {
+        LevelLayout layout = level.layout;
+        var built = new LevelGame { Hero = hero.transform, Mattress = mattressObject.transform, Hope = hero.GetComponent<Hope>() };
+        built.Hands = hero.GetComponent<Interactor>();
+        built.Guards = new Transform[guardWalks.Length];
+        for (int i = 0; i < guardWalks.Length; i++)
+        {
+            built.Guards[i] = guardWalks[i].transform;
+        }
+
+        Carrier carrier = AddToHero(level, hero, head, built);
+        built.Carrier = carrier;
+        Mattress mattress = mattressObject.GetComponent<Mattress>();
+        SetupTools.SetField(mattressObject.AddComponent<Stash>(), "carrier", carrier);
+        Stash stash = mattressObject.GetComponent<Stash>();
+
+        Transform things = new GameObject("Things").transform;
+        Transform taskParent = SetupTools.Child(game.transform, "Tasks").transform;
+        var tasks = new List<Object>();
+
+        if (level.findTheMarks)
+        {
+            tasks.Add(MarksTask(layout, things, taskParent));
+        }
+        DigSite digSite = BuildDigging(level, dressing, digLayers, things, game, built, out int metersToDig);
+        List<Pickup> pickups = BuildPickups(level, layout, things, carrier);
+        // The lamp comes before the sandbags, in the list and in the game: without light there is no digging.
+        if (level.buildTheLamp)
+        {
+            tasks.Add(LampTask(taskParent, stash, pickups));
+        }
+        BuildSandbags(level, things, taskParent, digSite, tasks);
+        if (digSite != null)
+        {
+            tasks.Add(DigTask(level, taskParent, digSite, metersToDig));
+        }
+        if (level.bringFood)
+        {
+            tasks.Add(FoodTask(level, taskParent, stash, pickups));
+        }
+        BuildQuietPlaces(level, things, mattressObject.transform, hero.GetComponent<Prayer>());
+
+        built.Tasks = game.AddComponent<LevelTasks>();
+        SetupTools.SetArray(built.Tasks, "tasks", tasks.ToArray());
+        SetupTools.SetField(built.Tasks, "hope", built.Hope);
+        SetupTools.SetField(built.Tasks, "taskDone", GameAssets.TaskDone);
+        built.Thinkers.Add(built.Tasks);
+
+        BuildRules(level, game, mattress, built);
+        if (level.hasBreakingPoint)
+        {
+            BuildBreakingPoint(game, mattress, pickups, built);
+        }
+        if (level.guardWhoChecksTheCell >= FirstStopNumber && level.guardWhoChecksTheCell <= guardWalks.Length)
+        {
+            BuildCellCheck(level, guardWalks[level.guardWhoChecksTheCell - FirstStopNumber], mattress);
+        }
+        return built;
+    }
+
+    // ---------------------------------------------------------------- the hero
+
+    /// <summary>What the hero has only in a level: the level's hope, slower legs with less hope, hands that carry, the prayer, the lamp and the listening.</summary>
+    private static Carrier AddToHero(LevelSettings level, GameObject hero, Transform head, LevelGame built)
+    {
+        SetupTools.SetNumber(built.Hope, "atStart", level.hopeAtStart);
+        SetupTools.SetNumber(built.Hope, "ceiling", level.hopeCeiling);
+
+        FirstPersonMovement movement = hero.GetComponent<FirstPersonMovement>();
+        HopeSpeed hopeSpeed = hero.AddComponent<HopeSpeed>();
+        SetupTools.SetField(hopeSpeed, "hope", built.Hope);
+        SetupTools.SetField(hopeSpeed, "movement", movement);
+
+        Carrier carrier = hero.AddComponent<Carrier>();
+        SetupTools.SetField(carrier, "playerCaught", GameAssets.PlayerCaught);
+        SetupTools.SetField(carrier, "itemTaken", GameAssets.ItemTaken);
+
+        Prayer prayer = hero.AddComponent<Prayer>();
+        SetupTools.SetField(prayer, "hope", built.Hope);
+        SetupTools.SetArray(prayer, "guards", built.Guards);
+        SetupTools.SetTexts(prayer, "verses", level.verses);
+        SetupTools.SetNumber(prayer, "secondsBetweenPrayers", level.secondsBetweenPrayers);
+        SetupTools.SetField(prayer, "prayed", GameAssets.Prayed);
+        built.Thinkers.Add(prayer);
+
+        // The lamp's light has no shadows, like the weak light around him: it never draws his own shadow on the wall.
+        Light lampLight = SetupTools.Child(head, "Lamp Light").AddComponent<Light>();
+        lampLight.transform.localPosition = LampPlace;
+        lampLight.type = LightType.Point;
+        lampLight.color = LampColor;
+        lampLight.range = LampRange;
+        lampLight.intensity = LampIntensity;
+        built.Lamp = hero.AddComponent<Lamp>();
+        SetupTools.SetField(built.Lamp, "lampLight", lampLight);
+        SetupTools.SetFlag(built.Lamp, "isBuilt", level.startsWithLamp);
+        SetupTools.SetNumber(built.Lamp, "batterySeconds", level.lampBatterySeconds);
+        SetupTools.SetField(built.Lamp, "buildWhenRaised", GameAssets.LampBuilt);
+
+        built.Listening = hero.AddComponent<Listening>();
+        SetupTools.SetField(built.Listening, "movement", movement);
+
+        SetupTools.SetField(head.gameObject.AddComponent<Tremor>(), "shakeWhenRaised", GameAssets.PowerOut);
+        return carrier;
+    }
+
+    // ---------------------------------------------------------------- the things he takes
+
+    /// <summary>Food, water, the cables and the bulb of the broken lamp, wherever the map marks them.</summary>
+    private static List<Pickup> BuildPickups(LevelSettings level, LevelLayout layout, Transform things, Carrier carrier)
+    {
+        var pickups = new List<Pickup>();
+        foreach (Vector2Int tile in layout.FindAll(LevelLayout.Food))
+        {
+            Transform crate = LevelPropBuilder.Anchor(things, "Food", layout, tile);
+            GameObject bread = LevelPropBuilder.Food(crate);
+            pickups.Add(MakePickup(crate.gameObject, bread, ItemKind.Food, "take the bread", 0f, carrier));
+        }
+        foreach (Vector2Int tile in layout.FindAll(LevelLayout.Water))
+        {
+            GameObject crates = PropBuilder.WaterOnCrates(layout.TileCenter(tile), out GameObject bottle);
+            crates.transform.SetParent(things, true);
+            pickups.Add(MakePickup(crates, bottle, ItemKind.Water, "take the water", 0f, carrier));
+        }
+        foreach (Vector2Int tile in layout.FindAll(LevelLayout.Cable))
+        {
+            // The coil is hidden when it is taken, so the thing he uses is an object of its own at the same place.
+            GameObject coil = LevelPropBuilder.CableCoil(things, layout, tile);
+            // On a day with no lamp to build the coil only lies there.
+            if (!level.buildTheLamp)
+            {
+                continue;
+            }
+            GameObject place = SetupTools.Child(things, "Cable to Take");
+            place.transform.position = layout.TileCenter(tile);
+            pickups.Add(MakePickup(place, coil, ItemKind.Cable, "take the cable", 0f, carrier));
+        }
+        foreach (Vector2Int tile in layout.FindAll(LevelLayout.BrokenLamp))
+        {
+            // The bulb was taken on day 140. On other days the broken lamp has none.
+            if (!level.buildTheLamp)
+            {
+                continue;
+            }
+            GameObject place = SetupTools.Child(things, "Bulb to Take");
+            place.transform.position = layout.TileCenter(tile);
+            Vector3 underTheShade = layout.TileCenter(tile) + Vector3.up * (layout.wallHeight - LevelPropBuilder.LampDropFromCeiling);
+            GameObject bulb = LevelPropBuilder.LooseBulb(things, underTheShade);
+            pickups.Add(MakePickup(place, bulb, ItemKind.Bulb, "take the bulb from the broken lamp", TakeBulbSeconds, carrier));
+        }
+        return pickups;
+    }
+
+    private static Pickup MakePickup(GameObject thing, GameObject shape, ItemKind kind, string prompt, float holdSeconds, Carrier carrier)
+    {
+        SetupTools.MakeUsable(thing, prompt, holdSeconds, true);
+        Pickup pickup = thing.AddComponent<Pickup>();
+        SetupTools.SetNumber(pickup, "kind", (int)kind);
+        SetupTools.SetField(pickup, "shape", shape);
+        SetupTools.SetField(pickup, "carrier", carrier);
+        return pickup;
+    }
+
+    /// <summary>The first thing of a kind, as the place a task points at. Null when the map has none.</summary>
+    private static Transform PlaceOf(List<Pickup> pickups, ItemKind kind)
+    {
+        foreach (Pickup pickup in pickups)
+        {
+            if (pickup.Kind == kind)
+            {
+                return pickup.transform;
+            }
+        }
+        return null;
+    }
+
+    // ---------------------------------------------------------------- the tasks
+
+    /// <summary>Stage 2 of the design: the tally marks of those who were here before, scratched in the wall by the turn.</summary>
+    private static LevelTask MarksTask(LevelLayout layout, Transform things, Transform taskParent)
+    {
+        Vector2Int wallTile = layout.FindAll(LevelLayout.TallyMarks)[0];
+        // The marks are on a wall tile. He looks at them from the floor tile in front of it.
+        GameObject place = SetupTools.Child(things, "Marks to Look At");
+        place.transform.position = layout.TileCenter(wallTile + layout.FirstOpenSide(wallTile)) + Vector3.up * ThingHeight;
+        Interactable marks = SetupTools.MakeUsable(place, "look at the marks on the wall", LookSeconds, true);
+
+        UseTask task = AddTask<UseTask>(taskParent, "Find the marks of those before me",
+            "Lines in the wall. Someone counted the days here.\n\"Though I walk through the valley of the shadow of death,\nI will fear no evil, for You are with me.\"",
+            HopeFromMarks, "I am not the first", false, place.transform);
+        SetupTools.SetField(task, "thing", marks);
+        return task;
+    }
+
+    /// <summary>
+    /// The sandbags by the turn. On day 23 he only touches them and learns the sand is soft. On day 140 he pulls them aside
+    /// and finds the hole behind them. On the last night they are already aside, and he can write on a white bag.
+    /// </summary>
+    private static void BuildSandbags(LevelSettings level, Transform things, Transform taskParent, DigSite digSite, List<Object> tasks)
+    {
+        LevelLayout layout = level.layout;
+        foreach (Vector2Int tile in layout.FindAll(LevelLayout.Sandbags))
+        {
+            GameObject place = SetupTools.Child(things, "Sandbags to Use");
+            place.transform.position = layout.TileCenter(tile) + Vector3.up * ThingHeight;
+            bool alreadyAside = IsNextTo(layout, tile, LevelLayout.Dug);
+
+            if (digSite == null)
+            {
+                LevelPropBuilder.Sandbags(things, layout, tile, false);
+                Interactable touch = SetupTools.MakeUsable(place, "touch the sandbags", TouchSandbagsSeconds, true);
+                UseTask task = AddTask<UseTask>(taskParent, "The soft wall",
+                    "\"The sandbags by the turn. The sand there is soft.\"\nThere is a place to dig. But not in the dark.",
+                    HopeFromSandbags, "a place to dig", false, place.transform);
+                SetupTools.SetField(task, "thing", touch);
+                tasks.Add(task);
+            }
+            else if (!alreadyAside)
+            {
+                GameObject fullWall = LevelPropBuilder.Sandbags(things, layout, tile, false);
+                GameObject aside = LevelPropBuilder.Sandbags(things, layout, tile, true);
+                Interactable move = SetupTools.MakeUsable(place, "pull the sandbags aside", MoveSandbagsSeconds, true);
+                if (level.buildTheLamp)
+                {
+                    // Until the lamp is built the bags can't be moved: the thing is off, and LampBuilt turns it on.
+                    move.enabled = false;
+                    SetupTools.SetField(place.AddComponent<UsableAfterEvent>(), "gameEvent", GameAssets.LampBuilt);
+                }
+                SandbagWall wall = place.AddComponent<SandbagWall>();
+                SetupTools.SetField(wall, "fullWall", fullWall);
+                SetupTools.SetField(wall, "pulledAside", aside);
+                SetupTools.SetField(wall, "digSite", digSite);
+                UseTask task = AddTask<UseTask>(taskParent, "Pull the sandbags aside",
+                    "Behind the bags, a small hole.\nSomeone started to dig here before me.", 0, "", false, place.transform);
+                SetupTools.SetField(task, "thing", move);
+                tasks.Add(task);
+            }
+            else
+            {
+                GameObject aside = LevelPropBuilder.Sandbags(things, layout, tile, true);
+                if (level.canWriteOnSandbag)
+                {
+                    GameObject whiteBag = LevelPropBuilder.WhiteSandbag(aside.transform);
+                    Interactable write = SetupTools.MakeUsable(place, "write \"hostage\" on the white sandbag", WriteSeconds, true);
+                    UseTask task = AddTask<UseTask>(taskParent, "Let them know I am here",
+                        "One word, on the white bag.\nIf someone finds this place, they will know.",
+                        HopeFromWriting, "they will know I am here", true, place.transform);
+                    SetupTools.SetField(task, "thing", write);
+                    tasks.Add(task);
+                    // The white bag is seen only after he wrote on it.
+                    whiteBag.SetActive(false);
+                    SetupTools.SetField(place.AddComponent<ShownWhenUsed>(), "shown", whiteBag);
+                }
+            }
+        }
+    }
+
+    private static bool IsNextTo(LevelLayout layout, Vector2Int tile, char symbol)
+    {
+        foreach (Vector2Int side in LevelLayout.FourSides)
+        {
+            if (layout.SymbolAt(tile + side) == symbol)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Stage 3 of the design, "we need light": two cables and a bulb, brought home. When they are home the lamp is built.</summary>
+    private static LevelTask LampTask(Transform taskParent, Stash stash, List<Pickup> pickups)
+    {
+        int cables = 0;
+        foreach (Pickup pickup in pickups)
+        {
+            cables += pickup.Kind == ItemKind.Cable ? 1 : 0;
+        }
+        StashTask task = AddTask<StashTask>(taskParent, "We need light: the cables and a bulb",
+            "Two cables and a bulb. My hands remember how.\nA light. The first light here that is mine.",
+            HopeFromLamp, "my own light", false, PlaceOf(pickups, ItemKind.Cable));
+        SetupTools.SetField(task, "stash", stash);
+        SetupTools.SetField(task, "raisedWhenDone", GameAssets.LampBuilt);
+        SetNeeds(task, (ItemKind.Cable, cables), (ItemKind.Bulb, 1));
+        return task;
+    }
+
+    /// <summary>Food and water from the storeroom. On day 23 no tray comes, so it is a must. Later it only gives hope.</summary>
+    private static LevelTask FoodTask(LevelSettings level, Transform taskParent, Stash stash, List<Pickup> pickups)
+    {
+        StashTask task = AddTask<StashTask>(taskParent, "Food and water from the storeroom",
+            "Bread, and water that is not salty.\nI eat slowly. It has to last.",
+            HopeFromFood, "food and water", level.foodIsOptional, PlaceOf(pickups, ItemKind.Food));
+        SetupTools.SetField(task, "stash", stash);
+        SetNeeds(task, (ItemKind.Food, 1), (ItemKind.Water, 1));
+        return task;
+    }
+
+    private static LevelTask DigTask(LevelSettings level, Transform taskParent, DigSite digSite, int meters)
+    {
+        string title = level.isLastLevel ? "Dig to the root, and through it" : "Dig behind the sandbags";
+        string thought = level.isLastLevel ? "" : "Three meters. The light holds.\nEnough for today.";
+        DigTask task = AddTask<DigTask>(taskParent, title, thought, 0, "", false, digSite.transform);
+        SetupTools.SetField(task, "digSite", digSite);
+        SetupTools.SetNumber(task, "meters", meters);
+        return task;
+    }
+
+    private static T AddTask<T>(Transform taskParent, string title, string thought, int hope, string hopeReason, bool isOptional, Transform place)
+        where T : LevelTask
+    {
+        T task = SetupTools.Child(taskParent, title).AddComponent<T>();
+        SetupTools.SetText(task, "title", title);
+        SetupTools.SetText(task, "thoughtWhenDone", thought);
+        SetupTools.SetNumber(task, "hopeWhenDone", hope);
+        SetupTools.SetText(task, "hopeReason", hopeReason);
+        SetupTools.SetFlag(task, "isOptional", isOptional);
+        SetupTools.SetField(task, "place", place);
+        return task;
+    }
+
+    private static void SetNeeds(StashTask task, params (ItemKind Kind, int Count)[] needs)
+    {
+        var fields = new UnityEditor.SerializedObject(task);
+        UnityEditor.SerializedProperty list = fields.FindProperty("needs");
+        list.arraySize = needs.Length;
+        for (int i = 0; i < needs.Length; i++)
+        {
+            list.GetArrayElementAtIndex(i).FindPropertyRelative("kind").enumValueIndex = (int)needs[i].Kind;
+            list.GetArrayElementAtIndex(i).FindPropertyRelative("count").intValue = needs[i].Count;
+        }
+        fields.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // ---------------------------------------------------------------- digging
+
+    /// <summary>
+    /// The tunnel he digs: a block of earth on every tile that is not dug yet, in the order of the way from the sandbags
+    /// (a breadth-first search over the dig tiles). Returns null when the map has nothing to dig.
+    /// </summary>
+    private static DigSite BuildDigging(LevelSettings level, LevelDressing dressing, Dictionary<Vector2Int, int> digLayers,
+        Transform things, GameObject game, LevelGame built, out int metersToDig)
+    {
+        metersToDig = 0;
+        LevelLayout layout = level.layout;
+        List<Vector2Int> sandbags = layout.FindAll(LevelLayout.Sandbags);
+        if (sandbags.Count == 0)
+        {
+            return null;
+        }
+        // Every dig tile with its number of steps from the sandbags. The tiles to dig are sorted by it: the closest first.
+        Dictionary<Vector2Int, int> steps = layout.StepsFrom(sandbags[0], layout.IsDigTile);
+        var toDig = new List<Vector2Int>();
+        foreach (Vector2Int tile in steps.Keys)
+        {
+            char symbol = layout.SymbolAt(tile);
+            if (symbol == LevelLayout.Earth || symbol == LevelLayout.Root)
+            {
+                toDig.Add(tile);
+            }
+        }
+        if (toDig.Count == 0)
+        {
+            return null;
+        }
+        toDig.Sort((first, second) => steps[first].CompareTo(steps[second]));
+        metersToDig = toDig.Count;
+
+        var blocks = new List<Object>();
+        foreach (Vector2Int tile in toDig)
+        {
+            Transform block = LevelPropBuilder.EarthBlock(things, layout, tile, dressing, digLayers);
+            bool isRoot = layout.SymbolAt(tile) == LevelLayout.Root;
+            if (isRoot)
+            {
+                LevelPropBuilder.Root(block, layout);
+            }
+            Interactable dig = SetupTools.MakeUsable(block.gameObject, isRoot ? "dig through the root" : "dig", level.digSecondsPerMeter, true);
+            // The block fills its tile, so its middle is far from where he stands: he reaches it from the tile before.
+            SetupTools.SetNumber(dig, "reach", layout.tileSize * DigReachInTiles);
+            blocks.Add(dig);
+        }
+
+        var site = new GameObject("Dig Site");
+        site.transform.position = layout.TileCenter(toDig[0]) + Vector3.up * ThingHeight;
+        DigSite digSite = site.AddComponent<DigSite>();
+        SetupTools.SetArray(digSite, "blocks", blocks.ToArray());
+        SetupTools.SetField(digSite, "hope", built.Hope);
+        SetupTools.SetField(digSite, "lamp", built.Lamp);
+        SetupTools.SetNumber(digSite, "secondsPerMeter", level.digSecondsPerMeter);
+        SetupTools.SetFlag(digSite, "isOpen", IsNextTo(layout, sandbags[0], LevelLayout.Dug));
+        SetupTools.SetField(digSite, "meterDug", GameAssets.MeterDug);
+
+        DigThoughts thoughts = game.AddComponent<DigThoughts>();
+        SetupTools.SetField(thoughts, "digSite", digSite);
+        SetupTools.SetField(thoughts, "meterDug", GameAssets.MeterDug);
+        SetDigThoughts(thoughts, level.isLastLevel
+            ? new[]
+            {
+                (4, "A page, pressed into the earth by those before me:\n\"If you are reading this, keep digging from where I stopped.\""),
+                (toDig.Count - 1, "A root. The root of a tree.\nThere is a tree above me."),
+            }
+            : new[] { (1, "The first meter.\n\"Those who sow in tears will reap with songs of joy.\"") });
+        built.Thinkers.Add(thoughts);
+        return digSite;
+    }
+
+    private static void SetDigThoughts(DigThoughts thoughts, (int Meters, string Thought)[] entries)
+    {
+        var fields = new UnityEditor.SerializedObject(thoughts);
+        UnityEditor.SerializedProperty list = fields.FindProperty("list");
+        list.arraySize = entries.Length;
+        for (int i = 0; i < entries.Length; i++)
+        {
+            list.GetArrayElementAtIndex(i).FindPropertyRelative("meters").intValue = entries[i].Meters;
+            list.GetArrayElementAtIndex(i).FindPropertyRelative("thought").stringValue = entries[i].Thought;
+        }
+        fields.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // ---------------------------------------------------------------- quiet places, rules, and the story
+
+    /// <summary>The places where he can pray: his mattress, and every quiet corner on the map.</summary>
+    private static void BuildQuietPlaces(LevelSettings level, Transform things, Transform mattress, Prayer prayer)
+    {
+        LevelLayout layout = level.layout;
+        var places = new List<Vector3> { mattress.position };
+        foreach (Vector2Int tile in layout.FindAll(LevelLayout.Quiet))
+        {
+            places.Add(layout.TileCenter(tile));
+        }
+        foreach (Vector3 position in places)
+        {
+            GameObject place = SetupTools.Child(things, "Quiet Place");
+            place.transform.position = position;
+            Interactable pray = SetupTools.MakeUsable(place, "pray", level.prayerSeconds, false);
+            SetupTools.SetNumber(pray, "reach", QuietPlaceReach);
+            SetupTools.SetField(place.AddComponent<QuietPlace>(), "prayer", prayer);
+        }
+    }
+
+    /// <summary>The rules of the level: winning, the price of a catch, the hope that runs down, the last prayer, the lost day and the bombings.</summary>
+    private static void BuildRules(LevelSettings level, GameObject game, Mattress mattress, LevelGame built)
+    {
+        built.Round = game.AddComponent<LevelRound>();
+        SetupTools.SetField(built.Round, "hope", built.Hope);
+        SetupTools.SetField(built.Round, "tasks", built.Tasks);
+        SetupTools.SetField(built.Round, "mattress", mattress);
+        SetupTools.SetField(built.Round, "playerCaught", GameAssets.PlayerCaught);
+        SetupTools.SetField(built.Round, "levelWon", GameAssets.LevelWon);
+        SetupTools.SetNumber(built.Round, "hopeLostWhenCaught", level.hopeLostWhenCaught);
+        SetupTools.SetFlag(built.Round, "endsOnMattress", !level.isLastLevel);
+
+        HopeDrain drain = game.AddComponent<HopeDrain>();
+        SetupTools.SetField(drain, "hope", built.Hope);
+        SetupTools.SetNumber(drain, "hopeLostPerMinute", level.hopeLostPerMinute);
+        SetupTools.SetField(drain, "heroAwake", GameAssets.HeroAwake);
+        SetupTools.SetField(drain, "levelWon", GameAssets.LevelWon);
+        SetupTools.SetField(drain, "dayLost", GameAssets.DayLost);
+
+        LastPrayer lastPrayer = game.AddComponent<LastPrayer>();
+        SetupTools.SetField(lastPrayer, "hope", built.Hope);
+        SetupTools.SetField(lastPrayer, "dayLost", GameAssets.DayLost);
+        built.Thinkers.Add(lastPrayer);
+
+        DayEnd dayEnd = game.AddComponent<DayEnd>();
+        SetupTools.SetField(dayEnd, "dayLost", GameAssets.DayLost);
+        built.Thinkers.Add(dayEnd);
+
+        if (level.secondsBetweenBombings > 0f)
+        {
+            Bombing bombing = game.AddComponent<Bombing>();
+            SetupTools.SetField(bombing, "heroAwake", GameAssets.HeroAwake);
+            SetupTools.SetField(bombing, "powerOut", GameAssets.PowerOut);
+            SetupTools.SetField(bombing, "powerBack", GameAssets.PowerBack);
+            SetupTools.SetNumber(bombing, "secondsBetween", level.secondsBetweenBombings);
+            SetupTools.SetNumber(bombing, "secondsOfDarkness", level.secondsWithoutPower);
+        }
+    }
+
+    /// <summary>The breaking point of day 140. It starts when he takes the bulb in the guards' room.</summary>
+    private static void BuildBreakingPoint(GameObject game, Mattress mattress, List<Pickup> pickups, LevelGame built)
+    {
+        Transform bulb = PlaceOf(pickups, ItemKind.Bulb);
+        if (bulb == null)
+        {
+            Debug.LogError("The breaking point starts at the bulb of the broken lamp, and the map has no broken lamp ('M').");
+            return;
+        }
+        BreakingPoint breaking = game.AddComponent<BreakingPoint>();
+        SetupTools.SetField(breaking, "startsWhenUsed", bulb.GetComponent<Interactable>());
+        SetupTools.SetField(breaking, "hope", built.Hope);
+        SetupTools.SetField(breaking, "mattress", mattress);
+        built.Thinkers.Add(breaking);
+    }
+
+    /// <summary>The cell check of the last night, on the guard the level names.</summary>
+    private static void BuildCellCheck(LevelSettings level, GuardWalk guard, Mattress mattress)
+    {
+        CellCheck check = guard.gameObject.AddComponent<CellCheck>();
+        SetupTools.SetField(check, "mattress", mattress);
+        SetupTools.SetNumber(check, "doorPoint", level.cellDoorStop - FirstStopNumber);
+        SetupTools.SetField(check, "heroAwake", GameAssets.HeroAwake);
+        SetupTools.SetField(check, "playerCaught", GameAssets.PlayerCaught);
+        SetupTools.SetField(check, "cellCheckComing", GameAssets.CellCheckComing);
+    }
+}

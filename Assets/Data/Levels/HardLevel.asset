@@ -20,3 +20,43 @@ MonoBehaviour:
   cameraSweepAngle: 120
   cameraSweepSeconds: 8
   cameraRange: 9
+  openingThought: 'Tonight. Seven meters, and I am out.
+
+    He looks into the cell
+    every minute. I must be on the mattress when he does.'
+  endThought: The earth opens. Cold air.
+  nextScene: Ending
+  isLastLevel: 1
+  showsTaskMarker: 0
+  findTheMarks: 0
+  bringFood: 1
+  foodIsOptional: 1
+  buildTheLamp: 0
+  hasBreakingPoint: 0
+  canWriteOnSandbag: 1
+  hopeAtStart: 50
+  hopeCeiling: 60
+  hopeLostPerMinute: 3
+  hopeLostWhenCaught: 20
+  prayerSeconds: 6
+  secondsBetweenPrayers: 120
+  verses:
+  - '"There is hope for your future, says the Lord,
+
+    and your children will come
+    back to their own border."
+
+    Jeremiah 31:17'
+  - '"I lift up my eyes to the mountains. From where will my help come?
+
+    My help
+    comes from the Lord, maker of heaven and earth."
+
+    Psalms 121:1-2'
+  digSecondsPerMeter: 6
+  startsWithLamp: 1
+  lampBatterySeconds: 65
+  secondsBetweenBombings: 70
+  secondsWithoutPower: 6
+  guardWhoChecksTheCell: 3
+  cellDoorStop: 3

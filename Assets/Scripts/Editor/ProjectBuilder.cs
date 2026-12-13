@@ -10,7 +10,7 @@ using UnityEngine;
 public static class ProjectBuilder
 {
     // Outside the project folder (next to it), so the build never gets into git.
-    private const string WebGLFolder = "../ex6-webgl-build";
+    private const string WebGLFolder = "../ex7-webgl-build";
 
     /// <summary>
     /// Builds every scene from code: the levels first, and then the tutorial, whose main menu has a button for every level.
@@ -19,11 +19,12 @@ public static class ProjectBuilder
     [MenuItem("Tools/Tunnel/Build All Scenes")]
     public static void BuildAllScenes()
     {
+        EndingBuilder.Build();
         LevelSceneBuilder.BuildAll();
         SceneBuilder.Build();
     }
 
-    /// <summary>Builds the game into ../ex6-webgl-build, ready to zip and upload to itch.io.</summary>
+    /// <summary>Builds the game into ../ex7-webgl-build, ready to zip and upload to itch.io.</summary>
     [MenuItem("Tools/Tunnel/Build WebGL")]
     public static void BuildWebGL()
     {

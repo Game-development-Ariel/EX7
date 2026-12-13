@@ -9,6 +9,9 @@ public class PlayerFreeze : MonoBehaviour
     [SerializeField] private FirstPersonMovement movement;
     [SerializeField] private MouseLook look;
 
+    [Tooltip("The hero's hands (the action key). They stop with the legs")]
+    [SerializeField] private Interactor hands;
+
     [Tooltip("Raised when the eyes are open after the opening. From then the player controls the hero")]
     [SerializeField] private GameEvent heroAwake;
 
@@ -19,7 +22,10 @@ public class PlayerFreeze : MonoBehaviour
 
     [SerializeField] private GameEvent levelWon;
 
-    // After the stage is won the hero stays frozen, even if a catch and a recovery come later.
+    [Tooltip("Raised in a level when the hope ran out and the day is lost. The hero stops for good then too. Empty in the tutorial")]
+    [SerializeField] private GameEvent dayLost;
+
+    // After the stage is won or the day is lost the hero stays frozen, even if a catch and a recovery come later.
     private bool isWon;
 
     private void Awake()
@@ -33,6 +39,10 @@ public class PlayerFreeze : MonoBehaviour
         playerCaught.Subscribe(Freeze);
         heroRecovered.Subscribe(Release);
         levelWon.Subscribe(FreezeForGood);
+        if (dayLost != null)
+        {
+            dayLost.Subscribe(FreezeForGood);
+        }
     }
 
     private void OnDisable()
@@ -41,6 +51,10 @@ public class PlayerFreeze : MonoBehaviour
         playerCaught.Unsubscribe(Freeze);
         heroRecovered.Unsubscribe(Release);
         levelWon.Unsubscribe(FreezeForGood);
+        if (dayLost != null)
+        {
+            dayLost.Unsubscribe(FreezeForGood);
+        }
     }
 
     private void Release()
@@ -66,5 +80,6 @@ public class PlayerFreeze : MonoBehaviour
     {
         movement.enabled = !frozen;
         look.enabled = !frozen;
+        hands.enabled = !frozen;
     }
 }

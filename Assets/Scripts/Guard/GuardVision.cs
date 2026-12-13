@@ -29,6 +29,9 @@ public class GuardVision : MonoBehaviour
     [SerializeField] private GameEvent playerCaught;
     [SerializeField] private GameEvent heroAwake;
 
+    [Tooltip("The hero's mattress in a level. A hero on his mattress is where a prisoner should be, so he is not caught there. Empty in the tutorial")]
+    [SerializeField] private Mattress safePlace;
+
     [Tooltip("Seconds in the light, at the far end of the flashlight, until the guard is sure he sees the hero")]
     [SerializeField] private float secondsToNoticeFar = 0.5f;
 
@@ -52,16 +55,27 @@ public class GuardVision : MonoBehaviour
     private void OnEnable()
     {
         heroAwake.Subscribe(StartLooking);
+        playerCaught.Subscribe(LookAway);
     }
 
     private void OnDisable()
     {
         heroAwake.Unsubscribe(StartLooking);
+        playerCaught.Unsubscribe(LookAway);
+        // Eyes that are turned off (a camera with no power) forget what they started to see.
+        Exposure = 0f;
     }
 
     private void StartLooking()
     {
         heroIsAwake = true;
+    }
+
+    // Whoever caught him, all the eyes see nothing for a moment: one mistake is one catch.
+    private void LookAway()
+    {
+        Exposure = 0f;
+        secondsLeftBlind = secondsBlindAfterCatch;
     }
 
     private void Update()
@@ -72,13 +86,12 @@ public class GuardVision : MonoBehaviour
             return;
         }
         // Until the hero is awake nothing is seen, and farPart only counts while he is seen.
-        bool seen = ClosestSeenPart(out float farPart) && heroIsAwake;
+        bool isSafe = safePlace != null && safePlace.HeroIsOnIt;
+        bool seen = ClosestSeenPart(out float farPart) && heroIsAwake && !isSafe;
         Exposure = GuardSight.NextExposure(Exposure, seen, farPart, secondsToNoticeNear, secondsToNoticeFar, secondsToForget, Time.deltaTime);
 
         if (Exposure >= 1f)
         {
-            Exposure = 0f;
-            secondsLeftBlind = secondsBlindAfterCatch;
             playerCaught.Raise();
         }
     }

@@ -1,0 +1,46 @@
+using System.Collections;
+using UnityEngine;
+
+/// <summary>
+/// The bombings of the later levels: every minute and a half or so a far explosion shakes the tunnel, and the power falls
+/// for a few seconds. PowerOut is raised, and then PowerBack. While the power is out the security cameras are blind
+/// and the bulbs are dark: a chance to cross, not a must.
+/// </summary>
+public class Bombing : MonoBehaviour
+{
+    [SerializeField] private GameEvent heroAwake;
+    [SerializeField] private GameEvent powerOut;
+    [SerializeField] private GameEvent powerBack;
+
+    [Tooltip("Seconds from one bombing to the next. About 90 in the design")]
+    [SerializeField] private float secondsBetween = 90f;
+
+    [Tooltip("Seconds the power stays out. 5 in the design")]
+    [SerializeField] private float secondsOfDarkness = 5f;
+
+    private void OnEnable()
+    {
+        heroAwake.Subscribe(Begin);
+    }
+
+    private void OnDisable()
+    {
+        heroAwake.Unsubscribe(Begin);
+    }
+
+    private void Begin()
+    {
+        StartCoroutine(BombAgainAndAgain());
+    }
+
+    private IEnumerator BombAgainAndAgain()
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(secondsBetween);
+            powerOut.Raise();
+            yield return new WaitForSeconds(secondsOfDarkness);
+            powerBack.Raise();
+        }
+    }
+}

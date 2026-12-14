@@ -2,12 +2,14 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// A small marker on the screen for the place the current tutorial step points at, with the distance to it.
+/// A small marker on the screen for one place in the tunnel, with the distance to it: the place the current tutorial step
+/// points at, the next task of a level, or a guard the hero hears.
 /// When the place is in view the marker sits on it. When it is to the side or behind, the marker waits at the edge of the screen
 /// and points the way, so the player always knows where to turn, even through walls.
 /// </summary>
 public class TargetIndicator : MonoBehaviour
 {
+    [Tooltip("The tutorial, which says where to point in every step. Empty in a level: there other scripts call PointAt")]
     [SerializeField] private TutorialDirector director;
     [SerializeField] private Transform hero;
 
@@ -40,19 +42,31 @@ public class TargetIndicator : MonoBehaviour
 
     private void OnEnable()
     {
-        director.StepStarted += PointAt;
-        director.StepReturned += PointAt;
+        if (director != null)
+        {
+            director.StepStarted += PointAt;
+            director.StepReturned += PointAt;
+        }
     }
 
     private void OnDisable()
     {
-        director.StepStarted -= PointAt;
-        director.StepReturned -= PointAt;
+        if (director != null)
+        {
+            director.StepStarted -= PointAt;
+            director.StepReturned -= PointAt;
+        }
     }
 
     private void PointAt(TutorialStep step)
     {
         target = step != null ? step.ArrowTarget : null;
+    }
+
+    /// <summary>Points the marker at a place. Null hides it.</summary>
+    public void PointAt(Transform place)
+    {
+        target = place;
     }
 
     private void LateUpdate()

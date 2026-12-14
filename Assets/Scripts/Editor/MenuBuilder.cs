@@ -31,11 +31,14 @@ public static class MenuBuilder
     private const string Keys =
         "MOUSE      look around\n" +
         "W A S D    walk\n" +
-        "E          the action of the day, and open a door\n" +
-        "ENTER      skip the opening\n\n" +
-        "Bring the water back to the mattress.\n" +
-        "Stay out of the guard's flashlight.\n" +
-        "In the levels, the cameras see with their light too.";
+        "E          use what is in front of you. Hold it to dig or to pray\n" +
+        "SHIFT      stand still and listen for the guards\n" +
+        "ENTER      skip the opening, and go on after a day\n" +
+        "ESC        pause\n\n" +
+        "Do the tasks of the day, and come back to the mattress.\n" +
+        "Stay out of the light of the guards and the cameras.\n" +
+        "On the mattress you are safe. In a quiet corner you can pray.\n" +
+        "Hope keeps you moving. Do not let it run out.";
 
     // The buttons of the first page, from the top down, this far apart.
     private const float FirstButtonY = -40f;
@@ -76,7 +79,7 @@ public static class MenuBuilder
 
         Transform second = SetupTools.Child(background.transform, "How to Play Page").AddComponent<RectTransform>();
         AddText(second, "Heading", titleFont, 60, TitleColor, new Vector2(0f, 300f), new Vector2(1200f, 90f)).text = "How to play";
-        Text keys = AddText(second, "Keys", smallFont, 28, TitleColor, new Vector2(0f, 20f), new Vector2(980f, 420f));
+        Text keys = AddText(second, "Keys", smallFont, 26, TitleColor, new Vector2(0f, 10f), new Vector2(1300f, 480f));
         keys.alignment = TextAnchor.MiddleLeft;
         keys.lineSpacing = 1.25f;
         keys.text = Keys;

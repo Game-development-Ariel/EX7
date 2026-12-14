@@ -12,6 +12,9 @@ public class FirstPersonMovement : MonoBehaviour
     // A small push down while standing on the floor keeps the controller touching it, so IsGrounded stays true.
     private const float StickToFloorSpeed = -1f;
 
+    // The design's "speed floor": however many things slow him down, he keeps at least half his walking speed.
+    private const float SlowestSpeedPart = 0.5f;
+
     // Slower than this, in meters per second, the hero counts as standing.
     private const float MinSpeedToWalk = 0.1f;
 
@@ -40,8 +43,20 @@ public class FirstPersonMovement : MonoBehaviour
     private int slowGroundCount;
     private float slowGroundPart = 1f;
 
-    /// <summary>The part of the walking speed he has right now: 1 normally, less while he stands on slow ground.</summary>
-    public float SpeedPart => slowGroundCount > 0 ? slowGroundPart : 1f;
+    // The part of his speed that his hope leaves him (see HopeSpeed). 1 until someone sets it.
+    private float hopeSpeedPart = 1f;
+
+    /// <summary>
+    /// The part of the walking speed he has right now: 1 normally, less on slow ground and with little hope.
+    /// The two slow him together, but never below the slowest part: he can always get away.
+    /// </summary>
+    public float SpeedPart => Mathf.Max(SlowestSpeedPart, (slowGroundCount > 0 ? slowGroundPart : 1f) * hopeSpeedPart);
+
+    /// <summary>Sets the part of his speed that his hope leaves him, from 0 to 1.</summary>
+    public void SetHopeSpeed(float part)
+    {
+        hopeSpeedPart = part;
+    }
 
     /// <summary>The hero stepped onto a piece of slow ground that leaves him this part of his speed.</summary>
     public void EnterSlowGround(float part)

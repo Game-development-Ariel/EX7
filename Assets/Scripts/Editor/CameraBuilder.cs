@@ -22,6 +22,7 @@ public static class CameraBuilder
     private static readonly Color LightColor = new Color(0.85f, 0.9f, 1f);
     private const float LightIntensity = 8f;
     private const float BeamLength = 2f;
+    public const string BeamName = "Beam";
 
     private const float HumVolume = 0.15f;
     private const float HumMaxDistance = 7f;
@@ -58,7 +59,7 @@ public static class CameraBuilder
         // and the edge of a camera's light can be sharp.
         eye.shadows = LightShadows.Hard;
 
-        GameObject beam = SetupTools.Child(eye.transform, "Beam");
+        GameObject beam = SetupTools.Child(eye.transform, BeamName);
         string beamPath = "Assets/Meshes/CameraBeam" + level.sceneName + ".asset";
         beam.AddComponent<MeshFilter>().sharedMesh = GuardBuilder.BeamMesh(beamPath, level.cameraConeAngle, BeamLength);
         beam.AddComponent<MeshRenderer>().sharedMaterial = GameAssets.Additive("CameraBeam", null, LightColor);

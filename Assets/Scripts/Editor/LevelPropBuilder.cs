@@ -30,6 +30,7 @@ public static class LevelPropBuilder
     private const int RubbleSeed = 140; // A fixed seed, so the stones lie the same way every time the level is built.
 
     // ---- lamps
+    public const string StrongLampName = "Strong Lamp";
     private static readonly Color StrongLightColor = new Color(1f, 0.95f, 0.85f);
     private const float StrongLightIntensity = 6f;
     private const float StrongLightRange = 10f;
@@ -80,6 +81,10 @@ public static class LevelPropBuilder
     private static readonly Vector3 SackSize = new Vector3(0.55f, 0.32f, 0.4f);
     private static readonly Color BreadColor = new Color(0.8f, 0.6f, 0.35f);
     private static readonly Vector3 BreadSize = new Vector3(0.14f, 0.1f, 0.14f);
+    private const int BreadLoaves = 3;
+    private static readonly Color WhiteSackColor = new Color(0.92f, 0.9f, 0.84f);
+    private static readonly Color LooseBulbColor = new Color(0.9f, 0.88f, 0.75f);
+    private const float LooseBulbSize = 0.09f;
 
     // ---- the cables and the electrical room
     private const int CableCoilParts = 10;
@@ -131,10 +136,11 @@ public static class LevelPropBuilder
     }
 
     /// <summary>
-    /// The things the levels' maps mark with a symbol. The doors, the mattress and the cameras have scripts, so the
-    /// level's builder builds them. digLayers is the earth layer of every tile of the tunnel he digs.
+    /// The things the levels' maps mark with a symbol that never move or change. The things the hero uses (food, water,
+    /// cables, sandbags, the earth he digs) are built by LevelGameBuilder, and the doors, the mattress and the cameras
+    /// by the level's builder.
     /// </summary>
-    public static void SymbolProps(LevelLayout layout, LevelDressing dressing, Dictionary<Vector2Int, int> digLayers, Transform tunnel)
+    public static void SymbolProps(LevelLayout layout, LevelDressing dressing, Transform tunnel)
     {
         Transform props = SetupTools.Child(tunnel, "Level Things").transform;
         for (int row = 0; row < layout.RowCount; row++)
@@ -151,35 +157,17 @@ public static class LevelPropBuilder
                     case LevelLayout.Mattress:
                         QuietLight(props, layout, dressing, tile);
                         break;
-                    case LevelLayout.Sandbags:
-                        Sandbags(props, layout, tile);
-                        break;
                     case LevelLayout.TallyMarks:
                         PropBuilder.TallyMarksOnWall(props, layout, tile);
                         break;
-                    case LevelLayout.Food:
-                        Food(Anchor(props, "Food", layout, tile));
-                        break;
-                    case LevelLayout.Water:
-                        PropBuilder.WaterOnCrates(layout.TileCenter(tile), out _).transform.SetParent(props, true);
-                        break;
                     case LevelLayout.BrokenLamp:
                         BrokenLamp(props, layout, tile);
-                        break;
-                    case LevelLayout.Cable:
-                        CableCoil(props, layout, tile);
                         break;
                     case LevelLayout.GuardSeat:
                         PlasticChair(Anchor(props, "Guard's Chair", layout, tile), false);
                         break;
                     case LevelLayout.Rubble:
                         Rubble(props, layout, tile);
-                        break;
-                    case LevelLayout.Earth:
-                        EarthBlock(props, layout, tile, dressing, digLayers);
-                        break;
-                    case LevelLayout.Root:
-                        Root(EarthBlock(props, layout, tile, dressing, digLayers), layout);
                         break;
                     case LevelLayout.WayOut:
                         PropBuilder.Glow(props, NightAirColor, NightAirRange, NightAirIntensity).transform.position =
@@ -302,7 +290,7 @@ public static class LevelPropBuilder
     /// An empty object on the face of the first wall next to a tile, turned so its forward (+Z) points away from the wall,
     /// into the tile. A tile with no wall gets an anchor in its middle.
     /// </summary>
-    private static Transform Anchor(Transform parent, string name, LevelLayout layout, Vector2Int tile)
+    public static Transform Anchor(Transform parent, string name, LevelLayout layout, Vector2Int tile)
     {
         Transform anchor = SetupTools.Child(parent, name).transform;
         Vector2Int side = layout.FirstWallSide(tile);
@@ -314,7 +302,7 @@ public static class LevelPropBuilder
     }
 
     /// <summary>A shape that stops the hero and hides him from the guards' eyes, like a wall.</summary>
-    private static GameObject Solid(GameObject shape)
+    public static GameObject Solid(GameObject shape)
     {
         shape.AddComponent<BoxCollider>();
         shape.layer = LayerMask.NameToLayer(GameAssets.WallsLayer);
@@ -360,17 +348,13 @@ public static class LevelPropBuilder
     }
 
     /// <summary>
-    /// A wall of sandbags across a tile. If the tunnel he digs starts behind it, he has already pulled the bags
-    /// to one side, and the pile leaves the way into the tunnel open.
+    /// A pile of sandbags against the wall of a tile. The full wall goes across the whole tile and blocks the way.
+    /// The pile "pulled aside" is what is left after the hero moved the bags: thin, with the way into his tunnel open.
+    /// Returns the pile, so the game can show one and hide the other.
     /// </summary>
-    private static void Sandbags(Transform parent, LevelLayout layout, Vector2Int tile)
+    public static GameObject Sandbags(Transform parent, LevelLayout layout, Vector2Int tile, bool pulledAside)
     {
-        bool pulledAside = false;
-        foreach (Vector2Int side in LevelLayout.FourSides)
-        {
-            pulledAside |= layout.SymbolAt(tile + side) == LevelLayout.Dug;
-        }
-        Transform anchor = Anchor(parent, "Sandbags", layout, tile);
+        Transform anchor = Anchor(parent, pulledAside ? "Sandbags Pulled Aside" : "Sandbags", layout, tile);
         float depth = pulledAside ? PulledAsidePileDepth : layout.tileSize - WallGap * 2f;
         int bagsDeep = Mathf.Max(1, Mathf.RoundToInt(depth / SandbagSize.z));
         for (int row = 0; row < SandbagRows; row++)
@@ -393,19 +377,41 @@ public static class LevelPropBuilder
         BoxCollider box = block.AddComponent<BoxCollider>();
         box.size = new Vector3(layout.tileSize, SandbagSize.y * SandbagRows, depth);
         block.layer = LayerMask.NameToLayer(GameAssets.WallsLayer);
+        return anchor.gameObject;
     }
 
-    /// <summary>Food on a crate in the storeroom: loaves of bread and cans.</summary>
-    private static void Food(Transform anchor)
+    /// <summary>The white sandbag the hero writes on, on top of a pile: the top bag of the pile, in white.</summary>
+    public static GameObject WhiteSandbag(Transform pile)
+    {
+        var place = new Vector3(0f, SandbagSize.y * (SandbagRows + 0.5f), SandbagSize.z / 2f);
+        return PropBuilder.Shape(pile, "White Sandbag", PrimitiveType.Cube, place, SandbagSize, GameAssets.Plain("WhiteSack", WhiteSackColor));
+    }
+
+    /// <summary>Food on a crate in the storeroom: loaves of bread. Returns the bread, which is hidden when the hero takes it.</summary>
+    public static GameObject Food(Transform anchor)
     {
         AidCrate(anchor);
-        for (int i = 0; i < 3; i++)
+        GameObject bread = SetupTools.Child(anchor, "Bread");
+        for (int i = 0; i < BreadLoaves; i++)
         {
-            PropBuilder.Shape(anchor, "Bread", PrimitiveType.Sphere,
+            PropBuilder.Shape(bread.transform, "Loaf", PrimitiveType.Sphere,
                 new Vector3((i - 1) * BreadSize.x * 1.3f, AidCrateSize.y + BreadSize.y / 2f, AidCrateSize.z / 2f), BreadSize,
                 GameAssets.Plain("Bread", BreadColor));
         }
+        return bread;
     }
+
+    /// <summary>The bulb that is left in the broken lamp: a small glass that hangs under the lamp's shade, at the given place.</summary>
+    public static GameObject LooseBulb(Transform parent, Vector3 place)
+    {
+        GameObject bulb = PropBuilder.Shape(parent, "Bulb", PrimitiveType.Sphere, Vector3.zero, Vector3.one * LooseBulbSize,
+            GameAssets.Plain("LooseBulb", LooseBulbColor));
+        bulb.transform.position = place;
+        return bulb;
+    }
+
+    /// <summary>How far under the ceiling the shade of a hanging lamp is, in meters. The loose bulb hangs right under it.</summary>
+    public static float LampDropFromCeiling => LampDrop + LampShadeSize.y;
 
     /// <summary>A lamp fixture hanging from the ceiling, its glass broken. No light: the design takes its bulb for the hero's lamp.</summary>
     private static void BrokenLamp(Transform parent, LevelLayout layout, Vector2Int tile)
@@ -418,7 +424,7 @@ public static class LevelPropBuilder
     /// <summary>The guards' strong light: a fixture with a bright bulb that doesn't flicker. Their room is lit, his cell is not.</summary>
     private static void StrongLamp(Transform parent, LevelLayout layout, Vector2Int tile)
     {
-        Transform lamp = LampFixture(parent, "Strong Lamp", layout, tile);
+        Transform lamp = LampFixture(parent, StrongLampName, layout, tile);
         Light light = lamp.gameObject.AddComponent<Light>();
         light.type = LightType.Point;
         light.color = StrongLightColor;
@@ -437,8 +443,8 @@ public static class LevelPropBuilder
         return lamp;
     }
 
-    /// <summary>A coil of cable on the floor, with a faint glow: one of the parts he takes to build his lamp.</summary>
-    private static void CableCoil(Transform parent, LevelLayout layout, Vector2Int tile)
+    /// <summary>A coil of cable on the floor, with a faint glow: one of the parts he takes to build his lamp. Returns the coil.</summary>
+    public static GameObject CableCoil(Transform parent, LevelLayout layout, Vector2Int tile)
     {
         Transform coil = Anchor(parent, "Cable", layout, tile);
         float partLength = 2f * Mathf.PI * CableCoilRadius / CableCoilParts;
@@ -452,6 +458,7 @@ public static class LevelPropBuilder
                 .transform.localRotation = around * Quaternion.Euler(0f, 90f, 90f);
         }
         PropBuilder.Glow(coil, CableGlowColor, CableGlowRange, CableGlowIntensity).transform.localPosition = new Vector3(0f, 0.4f, CableCoilRadius * 2f);
+        return coil.gameObject;
     }
 
     /// <summary>Rubble of the corridor that fell in: broken stones, and a trigger that slows the hero to half his speed.</summary>
@@ -477,9 +484,9 @@ public static class LevelPropBuilder
 
     /// <summary>
     /// Earth that is not dug yet: a block that fills the tile, in the color of its layer. It stops the hero and the guards' eyes.
-    /// Digging (later) only has to remove the block.
+    /// Digging only has to remove the block.
     /// </summary>
-    private static Transform EarthBlock(Transform parent, LevelLayout layout, Vector2Int tile, LevelDressing dressing, Dictionary<Vector2Int, int> digLayers)
+    public static Transform EarthBlock(Transform parent, LevelLayout layout, Vector2Int tile, LevelDressing dressing, Dictionary<Vector2Int, int> digLayers)
     {
         int layer = digLayers.TryGetValue(tile, out int found) ? found : 0;
         Color color = dressing.earthLayers.Length > 0 ? dressing.earthLayers[layer] : Color.white;
@@ -490,7 +497,7 @@ public static class LevelPropBuilder
     }
 
     /// <summary>The roots of a tree across the last block of earth: the last thing between him and the sky.</summary>
-    private static void Root(Transform block, LevelLayout layout)
+    public static void Root(Transform block, LevelLayout layout)
     {
         block.name = "Root";
         Material wood = GameAssets.Plain("Root", RootColor);
@@ -609,7 +616,7 @@ public static class LevelPropBuilder
     }
 
     /// <summary>A crate of humanitarian aid. A crate blocks the way, as topic 8 says.</summary>
-    private static void AidCrate(Transform anchor)
+    public static void AidCrate(Transform anchor)
     {
         Solid(PropBuilder.Shape(anchor, "Aid Crate", PrimitiveType.Cube, new Vector3(0f, AidCrateSize.y / 2f, AidCrateSize.z / 2f + WallGap),
             AidCrateSize, PropBuilder.Wood));

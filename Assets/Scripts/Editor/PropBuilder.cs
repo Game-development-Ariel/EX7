@@ -17,6 +17,7 @@ public static class PropBuilder
     private const float BulbSize = 0.09f;
     private const float WireThickness = 0.012f;
     private const float HaloSize = 0.9f;
+    public const string HaloName = "Halo";
     private static readonly Color HaloColor = new Color(1f, 0.7f, 0.4f, 0.22f);
     private const float HumVolume = 0.12f;
     private const float HumMaxDistance = 6f;
@@ -106,7 +107,7 @@ public static class PropBuilder
             new Vector3(WireThickness, BulbDrop / 2f, WireThickness), GameAssets.Plain("Cable", CableColor));
         Shape(bulb.transform, "Glass", PrimitiveType.Sphere, Vector3.zero, Vector3.one * BulbSize, GameAssets.Glowing("BulbGlass", BulbGlass));
 
-        GameObject halo = Shape(bulb.transform, "Halo", PrimitiveType.Quad, Vector3.zero, Vector3.one * HaloSize,
+        GameObject halo = Shape(bulb.transform, HaloName, PrimitiveType.Quad, Vector3.zero, Vector3.one * HaloSize,
             GameAssets.Additive("Halo", GameAssets.GlowTexture, HaloColor));
         halo.AddComponent<Billboard>();
 

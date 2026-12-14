@@ -33,6 +33,15 @@ public class GuardWalk : MonoBehaviour
     private int next;
     private float secondsLeftStanding;
 
+    /// <summary>Raised when he reaches a point of his route, with the point's number (0 is the first). The cell check listens to it.</summary>
+    public event System.Action<int> ReachedPoint;
+
+    /// <summary>The seconds he will still stand at the point he reached. 0 while he walks.</summary>
+    public float SecondsLeftStanding => secondsLeftStanding;
+
+    /// <summary>The number of the point he stands at or left last (0 is the first).</summary>
+    public int LastPoint => (next + route.Length - 1) % route.Length;
+
     private void OnEnable()
     {
         startWalking.Subscribe(StartWalking);
@@ -67,7 +76,9 @@ public class GuardWalk : MonoBehaviour
         {
             // % wraps around: after the last point comes the first.
             secondsLeftStanding = next < secondsAtPoints.Length ? secondsAtPoints[next] : 0f;
+            int reached = next;
             next = (next + 1) % route.Length;
+            ReachedPoint?.Invoke(reached);
             return;
         }
 

@@ -1,0 +1,59 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// What the hero carries in his hands right now. He takes things in the tunnel and hides them under his mattress.
+/// Being caught on the way costs everything he carries: each thing goes back to where he found it.
+/// </summary>
+public class Carrier : MonoBehaviour
+{
+    [SerializeField] private GameEvent playerCaught;
+
+    [Tooltip("Raised every time he takes a thing. The sound listens to it")]
+    [SerializeField] private GameEvent itemTaken;
+
+    private readonly List<Pickup> carried = new List<Pickup>();
+
+    /// <summary>How many things he carries right now.</summary>
+    public int Count => carried.Count;
+
+    /// <summary>Raised when what he carries changes, so the HUD can follow.</summary>
+    public event Action Changed;
+
+    private void OnEnable()
+    {
+        playerCaught.Subscribe(LoseEverything);
+    }
+
+    private void OnDisable()
+    {
+        playerCaught.Unsubscribe(LoseEverything);
+    }
+
+    public void Take(Pickup pickup)
+    {
+        carried.Add(pickup);
+        itemTaken.Raise();
+        Changed?.Invoke();
+    }
+
+    /// <summary>Hands over everything he carries (to the stash under the mattress) and leaves his hands empty.</summary>
+    public List<Pickup> GiveEverything()
+    {
+        var given = new List<Pickup>(carried);
+        carried.Clear();
+        Changed?.Invoke();
+        return given;
+    }
+
+    private void LoseEverything()
+    {
+        foreach (Pickup pickup in carried)
+        {
+            pickup.PutBack();
+        }
+        carried.Clear();
+        Changed?.Invoke();
+    }
+}

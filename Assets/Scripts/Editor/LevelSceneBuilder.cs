@@ -7,13 +7,16 @@ using UnityEngine;
 /// Builds the scene of every level (easy, medium, hard) from its LevelSettings asset, the same way the tutorial is built:
 /// the tunnel with a floor color for every area, the things on the map and the dressing of the areas, the hero on his mattress,
 /// the doors, the guards on their routes, the security cameras, the sounds and the HUD.
-/// A level is a map to walk through: there are no tasks yet. The guards and the cameras catch, and a catch takes the hero
-/// back to his mattress. Run it from Tools > Tunnel > Build Level Scenes after changing a level asset or a builder.
+/// The game of the level (its tasks, the things the hero takes, digging and the rules) is built on top by LevelGameBuilder.
+/// Run it from Tools > Tunnel > Build Level Scenes after changing a level asset or a builder.
 /// </summary>
 public static class LevelSceneBuilder
 {
     private const string MeshesFolder = "Assets/Meshes/";
     private const float AmbienceVolume = 0.45f;
+    // A negative angle swings the cell door away from the cell, into the corridor.
+    private const float CellDoorOpenAngle = -100f;
+    private const float DiggingVolume = 0.5f;
     // The electrical room's door stands open this wide, as wide as the cell door swings when it opens.
     private const float InnerDoorOpenAngle = 100f;
 
@@ -91,29 +94,48 @@ public static class LevelSceneBuilder
             guardsWay.UnionWith(route.WalkedTiles(layout));
         }
         LevelPropBuilder.MapProps(layout, tunnel.transform);
-        LevelPropBuilder.SymbolProps(layout, dressing, digLayers, tunnel.transform);
+        LevelPropBuilder.SymbolProps(layout, dressing, tunnel.transform);
         LevelPropBuilder.Dress(layout, dressing, guardsWay, tunnel.transform);
 
         Vector3 start = layout.TileCenter(layout.HeroStartTile());
         // He wakes up on his mattress, facing the cell door, as in every stage of the design.
         Vector3 cellDoor = layout.TileCenter(layout.FindAll(LevelLayout.Door)[0]);
         GameObject hero = HeroBuilder.Build(start, cellDoor - start, out Transform head);
-        BuildMattress(layout, tunnel.transform);
+        GameObject mattress = BuildMattress(layout, tunnel.transform, hero.transform);
         MarkStillThings(tunnel.transform);
-        BuildDoors(layout, hero.transform);
+        BuildDoors(layout);
 
+        // The guards and the cameras see with the same eyes. A hero on his mattress is where he should be, so none of them catches him there.
         var eyes = new List<Object>();
+        var guardWalks = new GuardWalk[layout.guards.Count];
         for (int i = 0; i < layout.guards.Count; i++)
         {
-            eyes.Add(GuardBuilder.Build(layout, layout.guards[i], "Guard " + (i + 1), head));
+            GuardVision guard = GuardBuilder.Build(layout, layout.guards[i], "Guard " + (i + 1), head);
+            guardWalks[i] = guard.GetComponent<GuardWalk>();
+            eyes.Add(guard);
         }
         int cameraNumber = 0;
         foreach (char camera in new[] { LevelLayout.CameraOne, LevelLayout.CameraTwo })
         {
             foreach (Vector2Int wallTile in layout.FindAll(camera))
             {
-                eyes.Add(CameraBuilder.Build(layout, wallTile, cameraNumber, level, head));
+                GuardVision cameraEyes = CameraBuilder.Build(layout, wallTile, cameraNumber, level, head);
+                Light cameraLight = cameraEyes.GetComponentInChildren<Light>();
+                AddPowerCut(cameraEyes.gameObject, cameraLight, cameraLight.transform.Find(CameraBuilder.BeamName), cameraEyes, cameraEyes.GetComponent<CameraSweep>());
+                eyes.Add(cameraEyes);
                 cameraNumber++;
+            }
+        }
+        foreach (Object vision in eyes)
+        {
+            SetupTools.SetField(vision, "safePlace", mattress.GetComponent<Mattress>());
+        }
+        // The bulbs and the guards' strong lamp go dark with the cameras when the power falls.
+        foreach (Light light in tunnel.GetComponentsInChildren<Light>())
+        {
+            if (light.GetComponent<LightFlicker>() != null || light.name == LevelPropBuilder.StrongLampName)
+            {
+                AddPowerCut(light.gameObject, light, light.transform.Find(PropBuilder.HaloName), light.GetComponent<LightFlicker>());
             }
         }
 
@@ -127,8 +149,12 @@ public static class LevelSceneBuilder
         GameSettings settings = game.AddComponent<GameSettings>();
         SetupTools.SetField(settings, "mouseLook", hero.GetComponent<MouseLook>());
         SetupTools.SetField(settings, "pictureLook", PostFxBuilder.Build(head.GetComponent<Camera>()));
-        BuildSounds(danger);
-        HudBuilder.BuildForLevel(game, danger, level.caption);
+
+        LevelGame built = LevelGameBuilder.Build(level, dressing, digLayers, game, hero, head, mattress, guardWalks);
+        SetupTools.SetField(hero.GetComponent<PlayerFreeze>(), "dayLost", GameAssets.DayLost);
+        StopAtTheEndOfTheDay(game, eyes);
+        BuildSounds(danger, Object.FindAnyObjectByType<DigSite>());
+        HudBuilder.BuildForLevel(game, danger, level, built);
 
         EditorSceneManager.SaveScene(scene, GameAssets.LevelScenePath(level));
         Debug.Log("Level built and saved: " + GameAssets.LevelScenePath(level));
@@ -197,25 +223,35 @@ public static class LevelSceneBuilder
         }
     }
 
-    private static void BuildMattress(LevelLayout layout, Transform tunnel)
+    /// <summary>The mattress: its shape is part of the still tunnel, and the object the game uses (is the hero on it) is its own.</summary>
+    private static GameObject BuildMattress(LevelLayout layout, Transform tunnel, Transform hero)
     {
-        var mattress = SetupTools.Child(tunnel, "Mattress");
-        mattress.transform.position = layout.TileCenter(layout.FindAll(LevelLayout.Mattress)[0]);
-        PropBuilder.MattressShapes(mattress.transform);
+        Vector3 place = layout.TileCenter(layout.FindAll(LevelLayout.Mattress)[0]);
+        var shape = SetupTools.Child(tunnel, "Mattress");
+        shape.transform.position = place;
+        PropBuilder.MattressShapes(shape.transform);
+
+        var mattress = new GameObject("Mattress Place");
+        mattress.transform.position = place;
+        SetupTools.SetField(mattress.AddComponent<Mattress>(), "hero", hero);
+        return mattress;
     }
 
     /// <summary>
-    /// The cell door opens with E, as in the tutorial. The electrical room's door stands open: the guard of that room
+    /// The cell door opens with the action key, as in the tutorial. The electrical room's door stands open: the guard of that room
     /// walks in and out through it all the time.
     /// </summary>
-    private static void BuildDoors(LevelLayout layout, Transform hero)
+    private static void BuildDoors(LevelLayout layout)
     {
         foreach (Vector2Int place in layout.FindAll(LevelLayout.Door))
         {
             GameObject hinge = PropBuilder.Door(layout, place);
+            SetupTools.MakeUsable(hinge, "open the door", 0f, true);
             Door door = hinge.AddComponent<Door>();
-            SetupTools.SetField(door, "hero", hero);
             SetupTools.SetField(door, "doorOpened", GameAssets.DoorOpened);
+            // The cell is the hero's way home, so the door swings out and lies against the corridor wall.
+            // Swinging in, it stood in the cell across his way to the door.
+            SetupTools.SetNumber(door, "openAngle", CellDoorOpenAngle);
         }
         foreach (Vector2Int place in layout.FindAll(LevelLayout.InnerDoor))
         {
@@ -224,7 +260,45 @@ public static class LevelSceneBuilder
         }
     }
 
-    private static void BuildSounds(DangerMeter danger)
+    /// <summary>
+    /// When the level is won or the day is lost nobody catches any more: the eyes of the guards and the cameras,
+    /// the check of the cell and the bombings (which would turn the cameras on again) are turned off.
+    /// </summary>
+    private static void StopAtTheEndOfTheDay(GameObject game, List<Object> eyes)
+    {
+        var stopped = new List<Object>(eyes);
+        stopped.AddRange(Object.FindObjectsByType<CellCheck>(FindObjectsSortMode.None));
+        stopped.AddRange(Object.FindObjectsByType<Bombing>(FindObjectsSortMode.None));
+        StopOnEvent stop = game.AddComponent<StopOnEvent>();
+        SetupTools.SetArray(stop, "events", new Object[] { GameAssets.LevelWon, GameAssets.DayLost });
+        SetupTools.SetArray(stop, "stopped", stopped.ToArray());
+    }
+
+    /// <summary>
+    /// Makes a thing stop working while the power is out: its light, its glow in the air (a beam or a halo, may be null),
+    /// and the scripts that are given (null ones are skipped).
+    /// </summary>
+    private static void AddPowerCut(GameObject thing, Light light, Transform glow, params Behaviour[] scripts)
+    {
+        var stopped = new List<Object> { light };
+        foreach (Behaviour script in scripts)
+        {
+            if (script != null)
+            {
+                stopped.Add(script);
+            }
+        }
+        PowerCut cut = thing.AddComponent<PowerCut>();
+        SetupTools.SetField(cut, "powerOut", GameAssets.PowerOut);
+        SetupTools.SetField(cut, "powerBack", GameAssets.PowerBack);
+        SetupTools.SetArray(cut, "stopped", stopped.ToArray());
+        if (glow != null)
+        {
+            SetupTools.SetArray(cut, "hidden", new Object[] { glow.gameObject });
+        }
+    }
+
+    private static void BuildSounds(DangerMeter danger, DigSite digSite)
     {
         var sounds = new GameObject("Sounds");
         AudioSource ambience = SceneBuilder.AddSource(sounds.transform, "Ambience", GameAssets.Sound("Ambience"), AmbienceVolume);
@@ -233,9 +307,22 @@ public static class LevelSceneBuilder
         AudioSource heart = SceneBuilder.AddSource(sounds.transform, "Heartbeat", GameAssets.Sound("Heartbeat"), 0f);
         SetupTools.SetField(heart.gameObject.AddComponent<Heartbeat>(), "danger", danger);
 
+        // The scraping of earth, for as long as he digs.
+        if (digSite != null)
+        {
+            AudioSource digging = SceneBuilder.AddSource(sounds.transform, "Digging", GameAssets.Sound("Dig"), DiggingVolume);
+            SetupTools.SetField(digging.gameObject.AddComponent<DiggingSound>(), "digSite", digSite);
+        }
+
         GameObject effects = SceneBuilder.AddSource(sounds.transform, "Effects", null, 1f).gameObject;
         SceneBuilder.AddSound(effects, GameAssets.OpeningFinished, "Wake");
         SceneBuilder.AddSound(effects, GameAssets.PlayerCaught, GameAssets.BeatingSound);
         SceneBuilder.AddSound(effects, GameAssets.DoorOpened, "CrateTouch");
+        SceneBuilder.AddSound(effects, GameAssets.ItemTaken, "CrateTouch");
+        SceneBuilder.AddSound(effects, GameAssets.TaskDone, "Memory");
+        SceneBuilder.AddSound(effects, GameAssets.Prayed, "Memory");
+        SceneBuilder.AddSound(effects, GameAssets.LampBuilt, "Click");
+        SceneBuilder.AddSound(effects, GameAssets.PowerOut, "Rumble");
+        SceneBuilder.AddSound(effects, GameAssets.LevelWon, "Win");
     }
 }

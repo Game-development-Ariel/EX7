@@ -61,6 +61,86 @@ public static class SetupTools
         fields.ApplyModifiedPropertiesWithoutUndo();
     }
 
+    /// <summary>Sets a private [SerializeField] number, the same way typing into the Inspector does.</summary>
+    public static void SetNumber(Object target, string field, float value)
+    {
+        SerializedProperty property = Property(target, field);
+        if (property != null)
+        {
+            // A whole-number field and a decimal field are saved in different ways. A choice from a list (an enum) is saved as a whole number.
+            if (property.propertyType == SerializedPropertyType.Integer || property.propertyType == SerializedPropertyType.Enum)
+            {
+                property.intValue = Mathf.RoundToInt(value);
+            }
+            else
+            {
+                property.floatValue = value;
+            }
+            property.serializedObject.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+
+    /// <summary>Sets a private [SerializeField] text.</summary>
+    public static void SetText(Object target, string field, string value)
+    {
+        SerializedProperty property = Property(target, field);
+        if (property != null)
+        {
+            property.stringValue = value;
+            property.serializedObject.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+
+    /// <summary>Sets a private [SerializeField] yes or no.</summary>
+    public static void SetFlag(Object target, string field, bool value)
+    {
+        SerializedProperty property = Property(target, field);
+        if (property != null)
+        {
+            property.boolValue = value;
+            property.serializedObject.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+
+    /// <summary>Sets a private [SerializeField] array of texts.</summary>
+    public static void SetTexts(Object target, string field, string[] values)
+    {
+        SerializedProperty property = Property(target, field);
+        if (property != null)
+        {
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                property.GetArrayElementAtIndex(i).stringValue = values[i];
+            }
+            property.serializedObject.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+
+    /// <summary>Finds a serialized field by name, and writes an error if the script has no such field.</summary>
+    private static SerializedProperty Property(Object target, string field)
+    {
+        SerializedProperty property = new SerializedObject(target).FindProperty(field);
+        if (property == null)
+        {
+            Debug.LogError($"{target.GetType().Name} has no field called {field}.");
+        }
+        return property;
+    }
+
+    /// <summary>
+    /// Makes an object a thing the hero can use with the action key: the words on the screen, how long the key is held
+    /// (0 for one press), and whether it works one time only.
+    /// </summary>
+    public static Interactable MakeUsable(GameObject thing, string prompt, float holdSeconds, bool worksOnce)
+    {
+        Interactable interactable = thing.AddComponent<Interactable>();
+        SetText(interactable, "prompt", prompt);
+        SetNumber(interactable, "holdSeconds", holdSeconds);
+        SetFlag(interactable, "worksOnce", worksOnce);
+        return interactable;
+    }
+
     /// <summary>A new object that is a child of the parent (or a root object when the parent is null).</summary>
     public static GameObject Child(Transform parent, string name)
     {

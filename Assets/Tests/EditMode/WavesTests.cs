@@ -7,6 +7,11 @@ public class WavesTests
     private const float QuarterCycle = 0.25f;
     private const float ThreeQuarterCycles = 0.75f;
 
+    // The step of the spread and of the noise in these tests, and how many numbers in a row are checked.
+    private const float Step = 0.37f;
+    private const int SpreadSamples = 50;
+    private const int NoiseSamples = 100;
+
     [Test]
     public void OneMinuteHasAsManyBeatsAsTheTempo()
     {
@@ -36,9 +41,9 @@ public class WavesTests
     [Test]
     public void TheSpreadIsAlwaysBetweenZeroAndOne()
     {
-        for (int i = 0; i < 50; i++)
+        for (int i = 0; i < SpreadSamples; i++)
         {
-            float spread = Waves.Spread(i, 0.37f);
+            float spread = Waves.Spread(i, Step);
             Assert.That(spread, Is.InRange(0f, 1f));
         }
     }
@@ -46,7 +51,7 @@ public class WavesTests
     [Test]
     public void NeighborsInTheSpreadGetDifferentNumbers()
     {
-        Assert.AreNotEqual(Waves.Spread(1, 0.37f), Waves.Spread(2, 0.37f));
+        Assert.AreNotEqual(Waves.Spread(1, Step), Waves.Spread(2, Step));
     }
 
     [Test]
@@ -60,9 +65,9 @@ public class WavesTests
     [Test]
     public void TheNoiseStaysBetweenMinusOneAndOne()
     {
-        for (int i = 0; i < 100; i++)
+        for (int i = 0; i < NoiseSamples; i++)
         {
-            Assert.That(Waves.Noise(i * 0.37f, 10f), Is.InRange(-1f, 1f));
+            Assert.That(Waves.Noise(i * Step, 10f), Is.InRange(-1f, 1f));
         }
     }
 

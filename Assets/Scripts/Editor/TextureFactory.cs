@@ -17,11 +17,259 @@ public static class TextureFactory
     // How strongly the height differences tilt the normals. Higher looks rougher.
     private const float BumpStrength = 2.5f;
 
-    /// <summary>For one pixel: the color, and the height (0 low, 1 high) that the normal map is made from.</summary>
+    // A normal goes from -1 to 1 and a color from 0 to 1: multiply by the scale and add the offset.
+    private const float NormalToColorScale = 0.5f;
+    private const float NormalToColorOffset = 0.5f;
+
     // Bump this number after changing how a texture is painted, so the scene builder paints them again.
     private const int Version = 6;
     private const string VersionFile = Folder + "version.txt";
 
+    // The height of a flat surface: halfway between the lowest (0) and the highest (1).
+    private const float MiddleHeight = 0.5f;
+
+    // ---- concrete: each noise has a grid size (cells), a number of layers and a seed
+    private const int ConcreteCloudCells = 3;
+    private const int ConcreteCloudLayers = 3;
+    private const int ConcreteCloudSeed = 11;
+    private const int ConcreteMottleCells = 20;
+    private const int ConcreteMottleLayers = 3;
+    private const int ConcreteMottleSeed = 15;
+    private const int ConcreteGrainCells = 96;
+    private const int ConcreteGrainLayers = 2;
+    private const int ConcreteGrainSeed = 12;
+    private const float ConcreteBoardLines = 4f;        // How many board lines cross the texture.
+    private const float ConcreteGrooveWidth = 0.05f;
+    private const float ConcreteJointLines = 2f;        // How many board ends cross the texture.
+    private const float ConcreteJointWidth = 0.012f;
+    private const float ConcreteDampLow = 0.52f;        // Noise below this is dry, above DampHigh fully damp.
+    private const float ConcreteDampHigh = 0.8f;
+    private const int ConcreteDampCells = 16;
+    private const int ConcreteDampLayers = 2;
+    private const int ConcreteDampSeed = 13;
+    private const float ConcreteHoleLow = 0.86f;        // Noise above this starts an air hole.
+    private const float ConcreteHoleHigh = 0.9f;
+    private const int ConcreteHoleCells = 110;
+    private const int ConcreteHoleLayers = 1;
+    private const int ConcreteHoleSeed = 14;
+    // How much each part raises or lowers the surface.
+    private const float ConcreteCloudHeight = 0.12f;
+    private const float ConcreteMottleHeight = 0.2f;
+    private const float ConcreteGrainHeight = 0.1f;
+    private const float ConcreteGrooveDepth = 0.4f;
+    private const float ConcreteJointDepth = 0.25f;
+    private const float ConcreteHoleDepth = 0.2f;
+    // How much each part lightens or darkens the color.
+    private const float ConcreteBaseShade = 0.82f;
+    private const float ConcreteCloudShade = 0.2f;
+    private const float ConcreteMottleShade = 0.3f;
+    private const float ConcreteGrainShade = 0.16f;
+    private const float ConcreteGrooveShade = 0.3f;
+    private const float ConcreteJointShade = 0.2f;
+    private const float ConcreteHoleShade = 0.15f;
+    private const float ConcreteDampShade = 0.22f;
+    private static readonly Color ConcreteColor = new Color(0.56f, 0.55f, 0.52f);
+
+    // ---- earth
+    private const int EarthLumpCells = 6;
+    private const int EarthLumpLayers = 5;
+    private const int EarthLumpSeed = 21;
+    private const int EarthGritCells = 64;
+    private const int EarthGritLayers = 2;
+    private const int EarthGritSeed = 22;
+    private const float EarthStoneLow = 0.84f;          // Noise above this starts a stone.
+    private const float EarthStoneHigh = 0.9f;
+    private const int EarthStoneCells = 40;
+    private const int EarthStoneLayers = 1;
+    private const int EarthStoneSeed = 23;
+    private const float EarthBaseHeight = 0.4f;
+    private const float EarthLumpHeight = 0.35f;
+    private const float EarthGritHeight = 0.15f;
+    private const float EarthStoneHeight = 0.4f;
+    private const float EarthBaseShade = 0.7f;
+    private const float EarthLumpShade = 0.5f;
+    private const float EarthGritShade = 0.25f;
+    private static readonly Color EarthColor = new Color(0.37f, 0.3f, 0.22f);
+    private static readonly Color EarthStoneColor = new Color(0.5f, 0.48f, 0.44f);
+    private const float EarthStoneCover = 0.7f;         // How much of the stone color shows on a stone.
+
+    // ---- metal
+    private const int MetalWearCells = 5;
+    private const int MetalWearLayers = 4;
+    private const int MetalWearSeed = 31;
+    private const float MetalScratchLow = 0.7f;
+    private const float MetalScratchHigh = 0.9f;
+    private const int MetalScratchCells = 40;
+    private const int MetalScratchLayers = 1;
+    private const int MetalScratchSeed = 32;
+    private const float MetalRustLow = 0.55f;
+    private const float MetalRustHigh = 0.75f;
+    private const int MetalRustCells = 7;
+    private const int MetalRustLayers = 4;
+    private const int MetalRustSeed = 33;
+    private const float MetalWearHeight = 0.05f;
+    private const float MetalScratchDepth = 0.1f;
+    private const float MetalRivetHeight = 0.5f;
+    private const float MetalRustDepth = 0.1f;
+    private static readonly Color MetalPaintColor = new Color(0.2f, 0.23f, 0.22f);
+    private const float MetalPaintBaseShade = 0.8f;
+    private const float MetalPaintWearShade = 0.4f;
+    private const float MetalScratchShine = 0.5f;       // A scratch shows the bright metal under the paint.
+    private static readonly Color MetalRustColor = new Color(0.35f, 0.2f, 0.12f);
+    private const float MetalRustBaseShade = 0.7f;
+    private const float MetalRustWearShade = 0.6f;
+    private const float MetalRustCover = 0.75f;         // How much of the rust color shows where there is rust.
+
+    // ---- the rivets of the metal door
+    private const float RivetGrid = 4f;                 // The rivets sit in a grid of this many cells each way.
+    private const float RivetEdgeLow = 0.25f;           // Rivets are kept only outside the middle square, from here...
+    private const float RivetEdgeHigh = 0.75f;          // ...to here.
+    private const float RivetInnerRadius = 0.06f;       // Full height inside this distance from the middle of a cell.
+    private const float RivetOuterRadius = 0.1f;        // No rivet beyond this distance.
+
+    // ---- wood
+    private const float WoodPlanks = 4f;
+    private const float WoodPlankGrainShift = 0.37f;    // Moves the grain of each plank, so no two planks match.
+    private const int WoodGrainCells = 32;
+    private const int WoodGrainLayers = 3;
+    private const int WoodGrainSeed = 41;
+    private const float WoodGapWidth = 0.04f;
+    private const float WoodPlankBaseShade = 0.85f;
+    private const float WoodPlankShadeRange = 0.3f;
+    private const int WoodPlankShadeRow = 7;            // The grid row the plank shades are read from.
+    private const int WoodPlankShadeSeed = 42;
+    private const float WoodGrainHeight = 0.15f;
+    private const float WoodGapDepth = 0.5f;
+    private static readonly Color WoodColor = new Color(0.42f, 0.31f, 0.2f);
+    private const float WoodGrainBaseShade = 0.75f;
+    private const float WoodGrainShade = 0.5f;
+    private const float WoodGapShade = 0.7f;
+
+    // ---- cloth
+    private const float ClothWeaveBase = 0.5f;
+    private const float ClothWeaveStrength = 0.5f;
+    private const float ClothWeaveFrequency = 0.8f;     // How fast the threads repeat, per pixel.
+    private const int ClothStainCells = 4;
+    private const int ClothStainLayers = 4;
+    private const int ClothStainSeed = 51;
+    private const int ClothCreaseCells = 10;
+    private const int ClothCreaseLayers = 3;
+    private const int ClothCreaseSeed = 52;
+    private const float ClothStripes = 16f;             // How many stripes cross the cloth.
+    private const float ClothStripeEdgeLow = 0.36f;     // The stripe fades in between these two distances from its middle.
+    private const float ClothStripeEdgeHigh = 0.44f;
+    private const float ClothWeaveHeight = 0.06f;
+    private const float ClothCreaseHeight = 0.35f;
+    private static readonly Color ClothColor = new Color(0.55f, 0.53f, 0.48f);
+    private static readonly Color ClothStripeColor = new Color(0.36f, 0.4f, 0.46f);
+    private const float ClothBaseShade = 0.7f;
+    private const float ClothStainShade = 0.45f;
+    private const float ClothCreaseShade = 0.2f;
+
+    // ---- sack
+    private const float SackWeaveBase = 0.5f;
+    private const float SackWeaveStrength = 0.25f;
+    private const float SackWeaveFrequency = 0.5f;      // How fast the threads repeat, per pixel.
+    private const int SackDirtCells = 5;
+    private const int SackDirtLayers = 4;
+    private const int SackDirtSeed = 61;
+    private const float SackWeaveHeight = 0.35f;
+    private const float SackDirtHeight = 0.2f;
+    private static readonly Color SackColor = new Color(0.55f, 0.48f, 0.36f);
+    private const float SackBaseShade = 0.65f;
+    private const float SackDirtShade = 0.5f;
+    private const float SackWeaveShade = 0.15f;
+
+    // ---- the cloth both flags are made of
+    private const int FlagClothCells = 6;
+    private const int FlagClothLayers = 3;
+    private const float FlagClothHeight = 0.1f;
+    private const float FlagBaseShade = 0.85f;
+    private const float FlagClothShade = 0.3f;
+
+    // ---- the Palestinian flag
+    private const int PalestinianFlagSeed = 83;
+    // The triangle's point is a third of the way across, in the middle of the height.
+    private const float FlagTrianglePoint = 1f / 3f;
+    private const float FlagTopStripeStart = 2f / 3f;   // Above this height the stripe is black.
+    private const float FlagMiddleStripeStart = 1f / 3f; // Above this height the stripe is white, below it green.
+    private static readonly Color FlagRed = new Color(0.8f, 0.08f, 0.14f);
+    private static readonly Color FlagBlack = new Color(0.06f, 0.06f, 0.06f);
+    private static readonly Color FlagWhite = new Color(0.93f, 0.92f, 0.88f);
+    private static readonly Color FlagGreen = new Color(0.02f, 0.47f, 0.24f);
+
+    // ---- the Hamas flag
+    private const int HamasFlagSeed = 97;
+    private const float HamasBandBottom = 0.38f;
+    private const float HamasBandTop = 0.62f;
+    private const int HamasStrokeCells = 24;
+    private const int HamasStrokeLayers = 2;
+    private const int HamasStrokeSeed = 101;
+    private const float HamasStrokeLevel = 0.62f;       // Noise above this is a white stroke.
+    private static readonly Color HamasWritingColor = new Color(0.95f, 0.95f, 0.92f);
+    private static readonly Color HamasGreen = new Color(0.04f, 0.5f, 0.24f);
+
+    // ---- the wall map
+    private const float MapGridLines = 8f;
+    private const float MapGridWidth = 0.04f;
+    private const int MapPaperCells = 5;
+    private const int MapPaperLayers = 4;
+    private const int MapPaperSeed = 113;
+    private const float MapRoadWidth = 0.012f;
+    private const int MapRoadCells = 4;
+    private const int MapRoadSeed = 127;
+    private static readonly Color MapInkColor = new Color(0.35f, 0.22f, 0.15f);
+    private static readonly Color MapPaperColor = new Color(0.86f, 0.8f, 0.64f);
+    private const float MapPaperBaseShade = 0.85f;
+    private const float MapPaperShade = 0.25f;
+    private const float MapGridInk = 0.35f;             // How dark the grid is drawn.
+    private const float MapRoadInk = 0.8f;              // How dark the roads are drawn.
+
+    // ---- the tally marks. Places are from 0 to 1 across the picture.
+    private const int TallyGroups = 6;
+    private const int TallyGroupsPerRow = 3;
+    private const int TallyLinesPerGroup = 4;
+    private const int TallySeed = 738;
+    private static readonly Color TallyScratchColor = new Color(1f, 0.98f, 0.92f);
+    private const float TallyLeftMargin = 0.08f;
+    private const float TallyGroupSpacing = 0.31f;
+    private const float TallyTopRowBottom = 0.58f;
+    private const float TallyBottomRowBottom = 0.14f;
+    private const float TallyLineSpacing = 0.05f;
+    private const float TallyLean = 0.03f;              // How far the top of a line may lean to a side.
+    private const float TallyLineHeight = 0.26f;
+    private const float TallyLineExtraHeight = 0.04f;   // A random bit more height, up to this much.
+    // The fifth line crosses the other four: it starts left of the group and low, and ends right of it and high.
+    private const float TallyCrossOverhang = 0.03f;
+    private const float TallyCrossStartHeight = 0.06f;
+    private const float TallyCrossLength = 0.19f;
+    private const float TallyCrossEndHeight = 0.22f;
+
+    // ---- one scratched line, in pixels
+    private const float ScratchHalfWidth = 3f;
+    private const int ScratchReach = 4;                 // Pixels around the line that are checked, each way.
+    private const float ScratchOpacity = 0.9f;
+
+    // ---- the soft step (Ramp): the curve is t * t * (3 - 2 * t)
+    private const float RampCurveBase = 3f;
+    private const float RampCurveSlope = 2f;
+
+    // ---- the hash: big prime numbers and bit shifts that scramble the input
+    private const int HashPrimeX = 374761393;
+    private const int HashPrimeY = 668265263;
+    private const int HashPrimeSeed = 1274126177;
+    private const int HashPrimeMix = 1274126177;
+    private const int HashFirstShift = 13;
+    private const int HashSecondShift = 16;
+    private const int HashMask = 0xFFFFFF;              // Keeps the lowest 24 bits: the largest number the hash gives.
+
+    // ---- layered noise
+    private const float FirstLayerStrength = 0.5f;
+    private const float LayerStrengthFalloff = 0.5f;    // Each layer is half as strong as the one before...
+    private const int LayerCellGrowth = 2;              // ...and twice as fine.
+    private const int StretchFactor = 8;                // Stretched noise is this many times longer along v.
+
+    /// <summary>For one pixel: the color, and the height (0 low, 1 high) that the normal map is made from.</summary>
     private delegate void Painter(float u, float v, out Color color, out float height);
 
     [MenuItem("Tools/Tunnel/Paint Textures")]
@@ -81,7 +329,7 @@ public static class TextureFactory
                 float down = heights[((y + Size - 1) % Size) * Size + x];
                 float up = heights[((y + 1) % Size) * Size + x];
                 Vector3 normal = new Vector3((left - right) * BumpStrength, (down - up) * BumpStrength, 1f).normalized;
-                normals[y * Size + x] = new Color(normal.x * 0.5f + 0.5f, normal.y * 0.5f + 0.5f, normal.z * 0.5f + 0.5f, 1f);
+                normals[y * Size + x] = new Color(normal.x * NormalToColorScale + NormalToColorOffset, normal.y * NormalToColorScale + NormalToColorOffset, normal.z * NormalToColorScale + NormalToColorOffset, 1f);
             }
         }
         return normals;
@@ -111,84 +359,85 @@ public static class TextureFactory
     /// <summary>Poured concrete: cloudy gray, lines where the casting boards met, dark streaks of damp, and small holes.</summary>
     private static void PaintConcrete(float u, float v, out Color color, out float height)
     {
-        float clouds = Fbm(u, v, 3, 3, 11);
-        float mottle = Fbm(u, v, 20, 3, 15);
-        float grain = Fbm(u, v, 96, 2, 12);
-        // Four board lines across the texture. Groove is 1 on a line and falls to 0 next to it.
-        float groove = Line(v * 4f, 0.05f);
-        // Thinner lines the other way, where one casting board ended and the next began. Two across the texture.
-        float joint = Line(u * 2f, 0.012f);
+        float clouds = Fbm(u, v, ConcreteCloudCells, ConcreteCloudLayers, ConcreteCloudSeed);
+        float mottle = Fbm(u, v, ConcreteMottleCells, ConcreteMottleLayers, ConcreteMottleSeed);
+        float grain = Fbm(u, v, ConcreteGrainCells, ConcreteGrainLayers, ConcreteGrainSeed);
+        // The board lines across the texture. Groove is 1 on a line and falls to 0 next to it.
+        float groove = Line(v * ConcreteBoardLines, ConcreteGrooveWidth);
+        // Thinner lines the other way, where one casting board ended and the next began.
+        float joint = Line(u * ConcreteJointLines, ConcreteJointWidth);
         // Damp runs down the wall: noise that changes fast sideways and slowly downwards.
-        float damp = Ramp(0.52f, 0.8f, StretchedNoise(u, v, 16, 2, 13));
+        float damp = Ramp(ConcreteDampLow, ConcreteDampHigh, StretchedNoise(u, v, ConcreteDampCells, ConcreteDampLayers, ConcreteDampSeed));
         // A few small air holes, as real poured concrete has.
-        float hole = Ramp(0.86f, 0.9f, Fbm(u, v, 110, 1, 14));
+        float hole = Ramp(ConcreteHoleLow, ConcreteHoleHigh, Fbm(u, v, ConcreteHoleCells, ConcreteHoleLayers, ConcreteHoleSeed));
 
-        height = 0.5f + 0.12f * (clouds - 0.5f) + 0.2f * (mottle - 0.5f) + 0.1f * (grain - 0.5f) - 0.4f * groove - 0.25f * joint - 0.2f * hole;
-        float shade = 0.82f + 0.2f * (clouds - 0.5f) + 0.3f * (mottle - 0.5f) + 0.16f * (grain - 0.5f)
-            - 0.3f * groove - 0.2f * joint - 0.15f * hole - 0.22f * damp;
-        color = Tint(new Color(0.56f, 0.55f, 0.52f), shade);
+        height = MiddleHeight + ConcreteCloudHeight * (clouds - 0.5f) + ConcreteMottleHeight * (mottle - 0.5f) + ConcreteGrainHeight * (grain - 0.5f)
+            - ConcreteGrooveDepth * groove - ConcreteJointDepth * joint - ConcreteHoleDepth * hole;
+        float shade = ConcreteBaseShade + ConcreteCloudShade * (clouds - 0.5f) + ConcreteMottleShade * (mottle - 0.5f) + ConcreteGrainShade * (grain - 0.5f)
+            - ConcreteGrooveShade * groove - ConcreteJointShade * joint - ConcreteHoleShade * hole - ConcreteDampShade * damp;
+        color = Tint(ConcreteColor, shade);
     }
 
     /// <summary>The floor: packed earth with small stones.</summary>
     private static void PaintEarth(float u, float v, out Color color, out float height)
     {
-        float lumps = Fbm(u, v, 6, 5, 21);
-        float grit = Fbm(u, v, 64, 2, 22);
-        float stone = Ramp(0.84f, 0.9f, Fbm(u, v, 40, 1, 23));
+        float lumps = Fbm(u, v, EarthLumpCells, EarthLumpLayers, EarthLumpSeed);
+        float grit = Fbm(u, v, EarthGritCells, EarthGritLayers, EarthGritSeed);
+        float stone = Ramp(EarthStoneLow, EarthStoneHigh, Fbm(u, v, EarthStoneCells, EarthStoneLayers, EarthStoneSeed));
 
-        height = 0.4f + 0.35f * (lumps - 0.5f) + 0.15f * (grit - 0.5f) + 0.4f * stone;
-        float shade = 0.7f + 0.5f * lumps + 0.25f * (grit - 0.5f);
-        color = Color.Lerp(Tint(new Color(0.37f, 0.3f, 0.22f), shade), new Color(0.5f, 0.48f, 0.44f), stone * 0.7f);
+        height = EarthBaseHeight + EarthLumpHeight * (lumps - 0.5f) + EarthGritHeight * (grit - 0.5f) + EarthStoneHeight * stone;
+        float shade = EarthBaseShade + EarthLumpShade * lumps + EarthGritShade * (grit - 0.5f);
+        color = Color.Lerp(Tint(EarthColor, shade), EarthStoneColor, stone * EarthStoneCover);
     }
 
     /// <summary>The door: dark painted metal with scratches, rust at the edges and a row of rivets around it.</summary>
     private static void PaintMetal(float u, float v, out Color color, out float height)
     {
-        float wear = Fbm(u, v, 5, 4, 31);
-        float scratch = Ramp(0.7f, 0.9f, StretchedNoise(v, u, 40, 1, 32));
-        float rust = Ramp(0.55f, 0.75f, Fbm(u, v, 7, 4, 33));
+        float wear = Fbm(u, v, MetalWearCells, MetalWearLayers, MetalWearSeed);
+        float scratch = Ramp(MetalScratchLow, MetalScratchHigh, StretchedNoise(v, u, MetalScratchCells, MetalScratchLayers, MetalScratchSeed));
+        float rust = Ramp(MetalRustLow, MetalRustHigh, Fbm(u, v, MetalRustCells, MetalRustLayers, MetalRustSeed));
         float rivet = Rivets(u, v);
 
-        height = 0.5f + 0.05f * (wear - 0.5f) - 0.1f * scratch + 0.5f * rivet - 0.1f * rust;
-        Color paint = Tint(new Color(0.2f, 0.23f, 0.22f), 0.8f + 0.4f * wear + 0.5f * scratch);
-        color = Color.Lerp(paint, Tint(new Color(0.35f, 0.2f, 0.12f), 0.7f + 0.6f * wear), rust * 0.75f);
+        height = MiddleHeight + MetalWearHeight * (wear - 0.5f) - MetalScratchDepth * scratch + MetalRivetHeight * rivet - MetalRustDepth * rust;
+        Color paint = Tint(MetalPaintColor, MetalPaintBaseShade + MetalPaintWearShade * wear + MetalScratchShine * scratch);
+        color = Color.Lerp(paint, Tint(MetalRustColor, MetalRustBaseShade + MetalRustWearShade * wear), rust * MetalRustCover);
     }
 
-    /// <summary>A crate: four planks with grain along them and dark gaps between.</summary>
+    /// <summary>A crate: planks with grain along them and dark gaps between.</summary>
     private static void PaintWood(float u, float v, out Color color, out float height)
     {
-        float plank = Mathf.Floor(v * 4f);
+        float plank = Mathf.Floor(v * WoodPlanks);
         // Every plank gets its own shade and its own grain, by giving the noise a different seed.
-        float grain = StretchedNoise(v + plank * 0.37f, u, 32, 3, 41 + (int)plank);
-        float gap = Line(v * 4f, 0.04f);
-        float plankShade = 0.85f + 0.3f * Hash((int)plank, 7, 42);
+        float grain = StretchedNoise(v + plank * WoodPlankGrainShift, u, WoodGrainCells, WoodGrainLayers, WoodGrainSeed + (int)plank);
+        float gap = Line(v * WoodPlanks, WoodGapWidth);
+        float plankShade = WoodPlankBaseShade + WoodPlankShadeRange * Hash((int)plank, WoodPlankShadeRow, WoodPlankShadeSeed);
 
-        height = 0.5f + 0.15f * (grain - 0.5f) - 0.5f * gap;
-        color = Tint(new Color(0.42f, 0.31f, 0.2f), plankShade * (0.75f + 0.5f * grain) * (1f - 0.7f * gap));
+        height = MiddleHeight + WoodGrainHeight * (grain - 0.5f) - WoodGapDepth * gap;
+        color = Tint(WoodColor, plankShade * (WoodGrainBaseShade + WoodGrainShade * grain) * (1f - WoodGapShade * gap));
     }
 
     /// <summary>The mattress: thin striped cloth, worn and stained.</summary>
     private static void PaintCloth(float u, float v, out Color color, out float height)
     {
-        float weave = 0.5f + 0.5f * Mathf.Sin(u * Size * 0.8f) * Mathf.Sin(v * Size * 0.8f);
-        float stain = Fbm(u, v, 4, 4, 51);
-        float crease = Fbm(u, v, 10, 3, 52);
-        // Thin pale-blue stripes along the cloth, sixteen across. The edge of a stripe is soft, like a printed pattern.
-        float stripe = Ramp(0.36f, 0.44f, Mathf.Abs(Mathf.Repeat(u * 16f, 1f) - 0.5f));
+        float weave = ClothWeaveBase + ClothWeaveStrength * Mathf.Sin(u * Size * ClothWeaveFrequency) * Mathf.Sin(v * Size * ClothWeaveFrequency);
+        float stain = Fbm(u, v, ClothStainCells, ClothStainLayers, ClothStainSeed);
+        float crease = Fbm(u, v, ClothCreaseCells, ClothCreaseLayers, ClothCreaseSeed);
+        // Thin pale-blue stripes along the cloth. The edge of a stripe is soft, like a printed pattern.
+        float stripe = Ramp(ClothStripeEdgeLow, ClothStripeEdgeHigh, Mathf.Abs(Mathf.Repeat(u * ClothStripes, 1f) - 0.5f));
 
-        height = 0.5f + 0.06f * (weave - 0.5f) + 0.35f * (crease - 0.5f);
-        Color cloth = Color.Lerp(new Color(0.55f, 0.53f, 0.48f), new Color(0.36f, 0.4f, 0.46f), stripe);
-        color = Tint(cloth, 0.7f + 0.45f * stain + 0.2f * (crease - 0.5f));
+        height = MiddleHeight + ClothWeaveHeight * (weave - 0.5f) + ClothCreaseHeight * (crease - 0.5f);
+        Color cloth = Color.Lerp(ClothColor, ClothStripeColor, stripe);
+        color = Tint(cloth, ClothBaseShade + ClothStainShade * stain + ClothCreaseShade * (crease - 0.5f));
     }
 
     /// <summary>A sandbag: rough woven sack.</summary>
     private static void PaintSack(float u, float v, out Color color, out float height)
     {
-        float weave = 0.5f + 0.25f * Mathf.Sin(u * Size * 0.5f) + 0.25f * Mathf.Sin(v * Size * 0.5f);
-        float dirt = Fbm(u, v, 5, 4, 61);
+        float weave = SackWeaveBase + SackWeaveStrength * Mathf.Sin(u * Size * SackWeaveFrequency) + SackWeaveStrength * Mathf.Sin(v * Size * SackWeaveFrequency);
+        float dirt = Fbm(u, v, SackDirtCells, SackDirtLayers, SackDirtSeed);
 
-        height = 0.5f + 0.35f * (weave - 0.5f) + 0.2f * (dirt - 0.5f);
-        color = Tint(new Color(0.55f, 0.48f, 0.36f), 0.65f + 0.5f * dirt + 0.15f * (weave - 0.5f));
+        height = MiddleHeight + SackWeaveHeight * (weave - 0.5f) + SackDirtHeight * (dirt - 0.5f);
+        color = Tint(SackColor, SackBaseShade + SackDirtShade * dirt + SackWeaveShade * (weave - 0.5f));
     }
 
     /// <summary>
@@ -198,28 +447,26 @@ public static class TextureFactory
     /// </summary>
     private static void PaintPalestinianFlag(float u, float v, out Color color, out float height)
     {
-        // The triangle's point is a third of the way across, in the middle of the height.
-        const float trianglePoint = 1f / 3f;
-        float cloth = Fbm(u, v, 6, 3, 83);
-        height = 0.5f + 0.1f * (cloth - 0.5f);
+        float cloth = Fbm(u, v, FlagClothCells, FlagClothLayers, PalestinianFlagSeed);
+        height = MiddleHeight + FlagClothHeight * (cloth - 0.5f);
         Color stripe;
-        if (u < trianglePoint * (1f - Mathf.Abs(v - 0.5f) * 2f))
+        if (u < FlagTrianglePoint * (1f - Mathf.Abs(v - 0.5f) * 2f))
         {
-            stripe = new Color(0.8f, 0.08f, 0.14f);
+            stripe = FlagRed;
         }
-        else if (v > 2f / 3f)
+        else if (v > FlagTopStripeStart)
         {
-            stripe = new Color(0.06f, 0.06f, 0.06f);
+            stripe = FlagBlack;
         }
-        else if (v > 1f / 3f)
+        else if (v > FlagMiddleStripeStart)
         {
-            stripe = new Color(0.93f, 0.92f, 0.88f);
+            stripe = FlagWhite;
         }
         else
         {
-            stripe = new Color(0.02f, 0.47f, 0.24f);
+            stripe = FlagGreen;
         }
-        color = Tint(stripe, 0.85f + 0.3f * cloth);
+        color = Tint(stripe, FlagBaseShade + FlagClothShade * cloth);
     }
 
     /// <summary>
@@ -228,29 +475,24 @@ public static class TextureFactory
     /// </summary>
     private static void PaintHamasFlag(float u, float v, out Color color, out float height)
     {
-        const float bandBottom = 0.38f;
-        const float bandTop = 0.62f;
-        float cloth = Fbm(u, v, 6, 3, 97);
+        float cloth = Fbm(u, v, FlagClothCells, FlagClothLayers, HamasFlagSeed);
         // Thin wavy strokes inside the band, like a line of handwriting.
-        float strokes = StretchedNoise(u, v, 24, 2, 101);
-        bool writing = v > bandBottom && v < bandTop && strokes > 0.62f;
-        height = 0.5f + 0.1f * (cloth - 0.5f);
-        color = Tint(writing ? new Color(0.95f, 0.95f, 0.92f) : new Color(0.04f, 0.5f, 0.24f), 0.85f + 0.3f * cloth);
+        float strokes = StretchedNoise(u, v, HamasStrokeCells, HamasStrokeLayers, HamasStrokeSeed);
+        bool writing = v > HamasBandBottom && v < HamasBandTop && strokes > HamasStrokeLevel;
+        height = MiddleHeight + FlagClothHeight * (cloth - 0.5f);
+        color = Tint(writing ? HamasWritingColor : HamasGreen, FlagBaseShade + FlagClothShade * cloth);
     }
 
     /// <summary>The map on the guards' wall: old paper with a grid and the lines of roads and borders.</summary>
     private static void PaintWallMap(float u, float v, out Color color, out float height)
     {
-        const float gridLines = 8f;
-        const float gridWidth = 0.04f;
-        float paper = Fbm(u, v, 5, 4, 113);
-        float grid = Mathf.Max(Line(u * gridLines, gridWidth), Line(v * gridLines, gridWidth));
+        float paper = Fbm(u, v, MapPaperCells, MapPaperLayers, MapPaperSeed);
+        float grid = Mathf.Max(Line(u * MapGridLines, MapGridWidth), Line(v * MapGridLines, MapGridWidth));
         // The roads and borders: where a smooth noise crosses a level.
-        float roads = 1f - Ramp(0f, 0.012f, Mathf.Abs(Noise(u, v, 4, 127) - 0.5f));
-        height = 0.5f;
-        Color ink = new Color(0.35f, 0.22f, 0.15f);
-        Color baseColor = Tint(new Color(0.86f, 0.8f, 0.64f), 0.85f + 0.25f * paper);
-        color = Color.Lerp(baseColor, ink, Mathf.Max(grid * 0.35f, roads * 0.8f));
+        float roads = 1f - Ramp(0f, MapRoadWidth, Mathf.Abs(Noise(u, v, MapRoadCells, MapRoadSeed) - 0.5f));
+        height = MiddleHeight;
+        Color baseColor = Tint(MapPaperColor, MapPaperBaseShade + MapPaperShade * paper);
+        color = Color.Lerp(baseColor, MapInkColor, Mathf.Max(grid * MapGridInk, roads * MapRoadInk));
     }
 
     /// <summary>
@@ -259,23 +501,27 @@ public static class TextureFactory
     /// </summary>
     private static void PaintTallyMarks()
     {
-        const int groups = 6;
         var pixels = new Color[Size * Size];
-        var random = new System.Random(738);
-        Color scratchColor = new Color(1f, 0.98f, 0.92f);
+        var random = new System.Random(TallySeed);
 
-        for (int group = 0; group < groups; group++)
+        for (int group = 0; group < TallyGroups; group++)
         {
-            // Three groups in a row, two rows. Every line is a little crooked, like a hand made it.
-            float left = 0.08f + (group % 3) * 0.31f;
-            float bottom = group < 3 ? 0.58f : 0.14f;
-            for (int line = 0; line < 4; line++)
+            // The groups stand in two rows. Every line is a little crooked, like a hand made it.
+            float left = TallyLeftMargin + (group % TallyGroupsPerRow) * TallyGroupSpacing;
+            float bottom = group < TallyGroupsPerRow ? TallyTopRowBottom : TallyBottomRowBottom;
+            for (int line = 0; line < TallyLinesPerGroup; line++)
             {
-                float x = left + line * 0.05f;
-                float lean = ((float)random.NextDouble() - 0.5f) * 0.03f;
-                DrawScratch(pixels, new Vector2(x, bottom), new Vector2(x + lean, bottom + 0.26f + (float)random.NextDouble() * 0.04f), scratchColor);
+                float x = left + line * TallyLineSpacing;
+                float lean = ((float)random.NextDouble() - 0.5f) * TallyLean;
+                DrawScratch(
+                    pixels,
+                    new Vector2(x, bottom),
+                    new Vector2(x + lean, bottom + TallyLineHeight + (float)random.NextDouble() * TallyLineExtraHeight),
+                    TallyScratchColor);
             }
-            DrawScratch(pixels, new Vector2(left - 0.03f, bottom + 0.06f), new Vector2(left + 0.19f, bottom + 0.22f), scratchColor);
+            Vector2 crossStart = new Vector2(left - TallyCrossOverhang, bottom + TallyCrossStartHeight);
+            Vector2 crossEnd = new Vector2(left + TallyCrossLength, bottom + TallyCrossEndHeight);
+            DrawScratch(pixels, crossStart, crossEnd, TallyScratchColor);
         }
         Save("TallyMarks.png", pixels);
     }
@@ -283,16 +529,15 @@ public static class TextureFactory
     /// <summary>Draws one scratched line into a see-through picture. The ends are given from 0 to 1 across the picture.</summary>
     private static void DrawScratch(Color[] pixels, Vector2 from, Vector2 to, Color color)
     {
-        const float halfWidth = 3f;
         Vector2 a = from * Size;
         Vector2 b = to * Size;
         int steps = Mathf.CeilToInt(Vector2.Distance(a, b));
         for (int i = 0; i <= steps; i++)
         {
             Vector2 point = Vector2.Lerp(a, b, (float)i / steps);
-            for (int dy = -4; dy <= 4; dy++)
+            for (int dy = -ScratchReach; dy <= ScratchReach; dy++)
             {
-                for (int dx = -4; dx <= 4; dx++)
+                for (int dx = -ScratchReach; dx <= ScratchReach; dx++)
                 {
                     int x = Mathf.RoundToInt(point.x) + dx;
                     int y = Mathf.RoundToInt(point.y) + dy;
@@ -301,7 +546,7 @@ public static class TextureFactory
                         continue;
                     }
                     // The line is solid in its middle and fades out at its edge.
-                    float alpha = Mathf.Clamp01(halfWidth - new Vector2(dx, dy).magnitude) * 0.9f;
+                    float alpha = Mathf.Clamp01(ScratchHalfWidth - new Vector2(dx, dy).magnitude) * ScratchOpacity;
                     if (alpha > pixels[y * Size + x].a)
                     {
                         pixels[y * Size + x] = new Color(color.r, color.g, color.b, alpha);
@@ -320,7 +565,7 @@ public static class TextureFactory
     private static float Ramp(float low, float high, float x)
     {
         float t = Mathf.Clamp01((x - low) / (high - low));
-        return t * t * (3f - 2f * t);
+        return t * t * (RampCurveBase - RampCurveSlope * t);
     }
 
     private static Color Tint(Color color, float shade)
@@ -335,14 +580,14 @@ public static class TextureFactory
         return 1f - Ramp(0f, width, distance);
     }
 
-    /// <summary>A bump near every corner of a 4 by 4 grid: the rivets of the door.</summary>
+    /// <summary>A bump in the middle of every cell of a grid, kept only near the edges of the texture: the rivets of the door.</summary>
     private static float Rivets(float u, float v)
     {
-        float x = Mathf.Repeat(u * 4f, 1f) - 0.5f;
-        float y = Mathf.Repeat(v * 4f, 1f) - 0.5f;
-        bool nearEdge = u < 0.25f || u > 0.75f || v < 0.25f || v > 0.75f;
+        float x = Mathf.Repeat(u * RivetGrid, 1f) - 0.5f;
+        float y = Mathf.Repeat(v * RivetGrid, 1f) - 0.5f;
+        bool nearEdge = u < RivetEdgeLow || u > RivetEdgeHigh || v < RivetEdgeLow || v > RivetEdgeHigh;
         float distance = new Vector2(x, y).magnitude;
-        return nearEdge ? 1f - Ramp(0.06f, 0.1f, distance) : 0f;
+        return nearEdge ? 1f - Ramp(RivetInnerRadius, RivetOuterRadius, distance) : 0f;
     }
 
     /// <summary>A repeatable "random" number from 0 to 1 for a grid point. The same input always gives the same number.</summary>
@@ -350,9 +595,9 @@ public static class TextureFactory
     {
         unchecked
         {
-            uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1274126177);
-            h = (h ^ (h >> 13)) * 1274126177;
-            return ((h ^ (h >> 16)) & 0xFFFFFF) / (float)0xFFFFFF;
+            uint h = (uint)(x * HashPrimeX + y * HashPrimeY + seed * HashPrimeSeed);
+            h = (h ^ (h >> HashFirstShift)) * HashPrimeMix;
+            return ((h ^ (h >> HashSecondShift)) & HashMask) / (float)HashMask;
         }
     }
 
@@ -381,14 +626,14 @@ public static class TextureFactory
     private static float Fbm(float u, float v, int cells, int layers, int seed)
     {
         float sum = 0f;
-        float strength = 0.5f;
+        float strength = FirstLayerStrength;
         float total = 0f;
         for (int i = 0; i < layers; i++)
         {
             sum += Noise(u, v, cells, seed + i) * strength;
             total += strength;
-            cells *= 2;
-            strength *= 0.5f;
+            cells *= LayerCellGrowth;
+            strength *= LayerStrengthFalloff;
         }
         return sum / total;
     }
@@ -397,15 +642,15 @@ public static class TextureFactory
     private static float StretchedNoise(float u, float v, int cells, int layers, int seed)
     {
         float sum = 0f;
-        float strength = 0.5f;
+        float strength = FirstLayerStrength;
         float total = 0f;
         for (int i = 0; i < layers; i++)
         {
-            // The grid has one eighth of the points along v, so the pattern is eight times longer that way.
-            sum += StretchedSample(u, v, cells, Math.Max(1, cells / 8), seed + i) * strength;
+            // The grid has fewer points along v, so the pattern is longer that way.
+            sum += StretchedSample(u, v, cells, Math.Max(1, cells / StretchFactor), seed + i) * strength;
             total += strength;
-            cells *= 2;
-            strength *= 0.5f;
+            cells *= LayerCellGrowth;
+            strength *= LayerStrengthFalloff;
         }
         return sum / total;
     }

@@ -12,6 +12,7 @@ public class ThoughtOnEvent : MonoBehaviour
     [TextArea]
     [SerializeField] private string thought;
 
+    [Tooltip("Seconds the thought stays on the screen")]
     [SerializeField] private float seconds = 4f;
 
     private void OnEnable()

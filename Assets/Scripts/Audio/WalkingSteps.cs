@@ -7,9 +7,6 @@ using UnityEngine;
 [RequireComponent(typeof(AudioSource))]
 public class WalkingSteps : MonoBehaviour
 {
-    // Slower than this, in meters per second, the object counts as standing.
-    private const float MinSpeedToWalk = 0.1f;
-
     [Tooltip("One of these is picked at random for every step")]
     [SerializeField] private AudioClip[] steps;
 
@@ -36,7 +33,7 @@ public class WalkingSteps : MonoBehaviour
         }
         float speed = (transform.position - lastPosition).magnitude / Time.deltaTime;
         lastPosition = transform.position;
-        if (speed < MinSpeedToWalk)
+        if (speed < FirstPersonMovement.MinSpeedToWalk)
         {
             return;
         }

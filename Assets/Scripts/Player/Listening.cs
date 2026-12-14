@@ -25,8 +25,8 @@ public class Listening : MonoBehaviour
     {
         if (listenAction.bindings.Count == 0)
         {
-            listenAction.AddBinding("<Keyboard>/leftShift");
-            listenAction.AddBinding("<Gamepad>/leftShoulder");
+            listenAction.AddBinding(DefaultKeys.Listen);
+            listenAction.AddBinding(DefaultKeys.PadListen);
         }
     }
 

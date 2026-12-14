@@ -35,7 +35,10 @@ public class Prayer : MonoBehaviour
     [SerializeField] private string thoughtWhenTooSoon = "The words don't come yet. Later.";
     [SerializeField] private string thoughtWhenWornOut = "The words no longer reach me. I need something new.";
     [SerializeField] private string thoughtWhenFull = "I am as steady as I can be here. I will keep the words for a harder hour.";
+
+    [Tooltip("The short reason shown next to the hope bar when the hope changes")]
     [SerializeField] private string reason = "a prayer";
+
     [SerializeField] private float thoughtSeconds = 6f;
     [SerializeField] private float verseSeconds = 9f;
 

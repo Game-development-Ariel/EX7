@@ -54,9 +54,9 @@ public class OpeningFilm : MonoBehaviour
     {
         if (skipAction.bindings.Count == 0)
         {
-            skipAction.AddBinding("<Keyboard>/enter");
-            skipAction.AddBinding("<Keyboard>/space");
-            skipAction.AddBinding("<Gamepad>/start");
+            skipAction.AddBinding(DefaultKeys.Enter);
+            skipAction.AddBinding(DefaultKeys.Space);
+            skipAction.AddBinding(DefaultKeys.PadStart);
         }
     }
 
@@ -76,9 +76,9 @@ public class OpeningFilm : MonoBehaviour
     {
         hasStarted = true;
         // "Restart" in the pause window asked to start right in the stage: the film ends before it begins.
-        if (SessionStart.GoStraightToStage)
+        if (RestartNote.IsLeft)
         {
-            SessionStart.GoStraightToStage = false;
+            RestartNote.Clear();
             WasSkipped = true;
             Finish();
         }

@@ -9,6 +9,10 @@ public class CameraSweepTests
     private const float Seconds = 8f;
     private const float Tolerance = 0.001f;
 
+    // The test of the ends looks at the camera this often, in seconds, over this many whole sweeps.
+    private const float SecondsBetweenLooks = 0.1f;
+    private const float SweepsToWatch = 2f;
+
     // More cameras than any level has, to check that the spread holds.
     private const int ManyCameras = 10;
 
@@ -37,7 +41,7 @@ public class CameraSweepTests
     [Test]
     public void ItNeverTurnsPastItsEnds()
     {
-        for (float time = 0f; time < Seconds * 2f; time += 0.1f)
+        for (float time = 0f; time < Seconds * SweepsToWatch; time += SecondsBetweenLooks)
         {
             float yaw = CameraSweep.Yaw(Middle, Sweep, Seconds, time);
             Assert.LessOrEqual(yaw, Middle + Sweep / 2f + Tolerance);

@@ -15,8 +15,15 @@ public class FirstPersonMovement : MonoBehaviour
     // The design's "speed floor": however many things slow him down, he keeps at least half his walking speed.
     private const float SlowestSpeedPart = 0.5f;
 
-    // Slower than this, in meters per second, the hero counts as standing.
-    private const float MinSpeedToWalk = 0.1f;
+    /// <summary>Slower than this, in meters per second, someone counts as standing. The guard's step sounds use it too.</summary>
+    public const float MinSpeedToWalk = 0.1f;
+
+    // The names the Input System gives to four keys that work together as one direction, and to each of the four.
+    private const string FourKeysAsDirection = "2DVector";
+    private const string Up = "Up";
+    private const string Down = "Down";
+    private const string Left = "Left";
+    private const string Right = "Right";
 
     [Tooltip("Walking speed, in meters per second. The hero is weak, so he is slow")]
     [SerializeField] private float walkSpeed = 2.6f;
@@ -96,17 +103,17 @@ public class FirstPersonMovement : MonoBehaviour
     {
         if (moveAction.bindings.Count == 0)
         {
-            moveAction.AddCompositeBinding("2DVector")
-                .With("Up", "<Keyboard>/w")
-                .With("Down", "<Keyboard>/s")
-                .With("Left", "<Keyboard>/a")
-                .With("Right", "<Keyboard>/d");
-            moveAction.AddCompositeBinding("2DVector")
-                .With("Up", "<Keyboard>/upArrow")
-                .With("Down", "<Keyboard>/downArrow")
-                .With("Left", "<Keyboard>/leftArrow")
-                .With("Right", "<Keyboard>/rightArrow");
-            moveAction.AddBinding("<Gamepad>/leftStick");
+            moveAction.AddCompositeBinding(FourKeysAsDirection)
+                .With(Up, DefaultKeys.Forward)
+                .With(Down, DefaultKeys.Back)
+                .With(Left, DefaultKeys.Left)
+                .With(Right, DefaultKeys.Right);
+            moveAction.AddCompositeBinding(FourKeysAsDirection)
+                .With(Up, DefaultKeys.ArrowUp)
+                .With(Down, DefaultKeys.ArrowDown)
+                .With(Left, DefaultKeys.ArrowLeft)
+                .With(Right, DefaultKeys.ArrowRight);
+            moveAction.AddBinding(DefaultKeys.PadMove);
         }
     }
 

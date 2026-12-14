@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEngine;
 
 /// <summary>
 /// Tests of the real level assets in the project: every map uses only the legend, is a rectangle, has a mattress and a

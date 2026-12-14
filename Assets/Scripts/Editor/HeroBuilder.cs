@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -30,7 +31,7 @@ public static class HeroBuilder
         controller.minMoveDistance = 0f;
 
         GameObject cameraObject = SetupTools.Child(hero.transform, "Head");
-        cameraObject.tag = "MainCamera";
+        cameraObject.tag = GameAssets.MainCameraTag;
         cameraObject.transform.localPosition = new Vector3(0f, EyeHeight, 0f);
         Camera camera = cameraObject.AddComponent<Camera>();
         camera.clearFlags = CameraClearFlags.SolidColor;
@@ -73,11 +74,35 @@ public static class HeroBuilder
         SetupTools.SetField(hands, "head", head);
         SetupTools.SetField(freeze, "movement", movement);
         SetupTools.SetField(freeze, "look", look);
+        SetupTools.SetField(freeze, "mouse", hero.AddComponent<MouseCatcher>());
         SetupTools.SetField(freeze, "hands", hands);
         SetupTools.SetField(freeze, "heroAwake", GameAssets.HeroAwake);
         SetupTools.SetField(freeze, "playerCaught", GameAssets.PlayerCaught);
         SetupTools.SetField(freeze, "heroRecovered", GameAssets.HeroRecovered);
         SetupTools.SetField(freeze, "levelWon", GameAssets.LevelWon);
         return hero;
+    }
+
+    /// <summary>
+    /// Connects the hero to the things of the finished scene. It is called last, when everything is built:
+    /// his hands get every thing that can be used, and the pictures and markers that follow his eyes get his camera.
+    /// </summary>
+    public static void ConnectToScene(GameObject hero, Transform head)
+    {
+        var things = new List<Object>();
+        // Root by root and child by child, so the list has the same order in every build.
+        foreach (GameObject root in hero.scene.GetRootGameObjects())
+        {
+            things.AddRange(root.GetComponentsInChildren<Interactable>(true));
+            foreach (Billboard picture in root.GetComponentsInChildren<Billboard>(true))
+            {
+                SetupTools.SetField(picture, "viewer", head);
+            }
+            foreach (TargetIndicator marker in root.GetComponentsInChildren<TargetIndicator>(true))
+            {
+                SetupTools.SetField(marker, "view", head.GetComponent<Camera>());
+            }
+        }
+        SetupTools.SetArray(hero.GetComponent<Interactor>(), "things", things.ToArray());
     }
 }

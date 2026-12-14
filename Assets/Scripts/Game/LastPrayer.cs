@@ -19,6 +19,7 @@ public class LastPrayer : MonoBehaviour
     [TextArea]
     [SerializeField] private string verse = "\"Hear, O Israel: the Lord our God, the Lord is one.\"";
 
+    [Tooltip("The short reason shown next to the hope bar when the hope changes")]
     [SerializeField] private string reason = "Shema Yisrael";
 
     [SerializeField] private float verseSeconds = 8f;

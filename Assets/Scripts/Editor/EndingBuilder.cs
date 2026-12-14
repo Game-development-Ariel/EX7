@@ -17,6 +17,11 @@ public static class EndingBuilder
 
     // The screen is laid out for this size and scales with the real screen.
     private static readonly Vector2 ReferenceScreen = new Vector2(1920f, 1080f);
+    // The canvas follows the screen's width and its height equally: half way between the two.
+    private const float MatchWidthAndHeight = 0.5f;
+
+    private const string TitleFontPath = "Fonts/CrimsonText";
+    private const string SmallFontPath = "Fonts/CourierPrime";
 
     // ---------------------------------------------------------------- the words
 
@@ -51,6 +56,30 @@ public static class EndingBuilder
     // The message comes when the night color has covered the screen. The hint, and the key, come when the message was read.
     private const float MessageAt = 4f;
     private const float MenuHintAt = 8f;
+    // A line whose hiding second is 0 never leaves.
+    private const float NeverHides = 0f;
+
+    // ---------------------------------------------------------------- the places of the words
+
+    // The verse in the middle of the sky, and its source under it.
+    private static readonly Vector2 VersePosition = new Vector2(0f, 40f);
+    private static readonly Vector2 VerseSize = new Vector2(1500f, 220f);
+    private const int VerseFontSize = 54;
+    private static readonly Vector2 VerseSourcePosition = new Vector2(0f, -110f);
+    private static readonly Vector2 VerseSourceSize = new Vector2(800f, 40f);
+    private const int VerseSourceFontSize = 24;
+
+    // The line of the catch, in the middle of the black screen.
+    private static readonly Vector2 CatchLineSize = new Vector2(1500f, 120f);
+    private const int CatchLineFontSize = 46;
+
+    // The message of the release, and the hint for the key at the bottom of the screen.
+    private static readonly Vector2 MessagePosition = new Vector2(0f, 40f);
+    private static readonly Vector2 MessageSize = new Vector2(1500f, 240f);
+    private const int MessageFontSize = 56;
+    private static readonly Vector2 MenuHintPosition = new Vector2(0f, -440f);
+    private static readonly Vector2 MenuHintSize = new Vector2(800f, 40f);
+    private const int MenuHintFontSize = 22;
 
     // ---------------------------------------------------------------- the colors
 
@@ -90,6 +119,8 @@ public static class EndingBuilder
     private const float HandWaitingHeight = -1500f;
     // The hand's picture reaches to the right. Turned by this many degrees it reaches up and toward the middle.
     private const float HandAngle = 55f;
+    // A scale that flips a picture from left to right.
+    private static readonly Vector3 Mirrored = new Vector3(-1f, 1f, 1f);
 
     // ---------------------------------------------------------------- the wall
 
@@ -98,6 +129,7 @@ public static class EndingBuilder
 
     // The marks are in groups of five: four upright lines and one line across them.
     private const int MarksInGroup = 5;
+    private const int UprightLines = MarksInGroup - 1;
     private const int GroupsInRow = 15;
     private const int GroupRows = 10;
     // The room every group gets on the wall.
@@ -114,8 +146,18 @@ public static class EndingBuilder
     private const float LineHeightChange = 8f;
     private const int MarkSeed = 141;
 
+    // A few soft shades, one on the other, so the marks behind the number are dark enough for it to be read.
+    private static readonly Vector2 CounterShadePosition = new Vector2(0f, 20f);
     private static readonly Vector2 CounterShadeSize = new Vector2(1500f, 760f);
     private const int CounterShades = 3;
+
+    // The big number of the day, and the quiet words under it.
+    private static readonly Vector2 CounterPosition = new Vector2(0f, 60f);
+    private static readonly Vector2 CounterSize = new Vector2(1000f, 220f);
+    private const int CounterFontSize = 150;
+    private static readonly Vector2 CountWordPosition = new Vector2(0f, -100f);
+    private static readonly Vector2 CountWordSize = new Vector2(1000f, 50f);
+    private const int CountWordFontSize = 30;
 
     // The light of the sunrise: warm and pale, with no alpha at the start (Sunrise raises it).
     private static readonly Color HorizonLightColor = new Color(1f, 0.86f, 0.62f, 0f);
@@ -143,8 +185,8 @@ public static class EndingBuilder
         filmFields.FindProperty("secondsBeforeKeyWorks").floatValue = MenuHintAt;
         filmFields.ApplyModifiedPropertiesWithoutUndo();
 
-        Font titleFont = Resources.Load<Font>("Fonts/CrimsonText");
-        Font smallFont = Resources.Load<Font>("Fonts/CourierPrime");
+        Font titleFont = Resources.Load<Font>(TitleFontPath);
+        Font smallFont = Resources.Load<Font>(SmallFontPath);
         GameObject screen = NewCanvas();
 
         // The order here is the drawing order: what is created later is drawn on top.
@@ -155,7 +197,7 @@ public static class EndingBuilder
         BuildWords(screen, film, titleFont, smallFont);
         PutOnTheUILayer(screen);
 
-        System.IO.Directory.CreateDirectory("Assets/Scenes");
+        System.IO.Directory.CreateDirectory(GameAssets.ScenesFolder);
         EditorSceneManager.SaveScene(scene, ScenePath);
         AssetDatabase.SaveAssets();
         GameAssets.PutScenesInTheBuild();
@@ -166,7 +208,7 @@ public static class EndingBuilder
     private static void BuildCamera()
     {
         var cameraObject = new GameObject("Camera");
-        cameraObject.tag = "MainCamera";
+        cameraObject.tag = GameAssets.MainCameraTag;
         Camera camera = cameraObject.AddComponent<Camera>();
         camera.clearFlags = CameraClearFlags.SolidColor;
         camera.backgroundColor = Color.black;
@@ -182,8 +224,7 @@ public static class EndingBuilder
         CanvasScaler scaler = screen.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = ReferenceScreen;
-        // Half way between following the screen's width and its height.
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.matchWidthOrHeight = MatchWidthAndHeight;
         return screen;
     }
 
@@ -197,7 +238,7 @@ public static class EndingBuilder
         group.alpha = 0f;
         MenuBuilder.AddImage(sky, "Night", null, NightColor, Vector2.zero, SkySize);
 
-        Sprite glow = Resources.Load<Sprite>("UI/Glow");
+        Sprite glow = GameAssets.GlowSprite;
         var random = new System.Random(StarSeed);
         var stars = new Object[StarCount];
         for (int i = 0; i < StarCount; i++)
@@ -229,10 +270,10 @@ public static class EndingBuilder
         left.rectTransform.localRotation = Quaternion.Euler(0f, 0f, HandAngle);
         Image right = MenuBuilder.AddImage(screen.transform, "Right Hand", hand, Color.black, new Vector2(HandDistance, HandWaitingHeight), HandSize);
         // The right hand is mirrored so it reaches to the left, and turned the other way so it also reaches up and toward the middle.
-        right.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+        right.rectTransform.localScale = Mirrored;
         right.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -HandAngle);
 
-        Image black = MenuBuilder.AddImage(screen.transform, "Black", null, new Color(0f, 0f, 0f, 0f), Vector2.zero, Vector2.zero);
+        Image black = MenuBuilder.AddImage(screen.transform, "Black", null, Color.clear, Vector2.zero, Vector2.zero);
         Stretch(black.rectTransform);
 
         EndingHands hands = screen.AddComponent<EndingHands>();
@@ -261,16 +302,15 @@ public static class EndingBuilder
 
         Object[] marks = BuildMarks(wall);
 
-        // Two soft shades, one on the other, so the marks behind the number are dark enough for it to be read.
         for (int i = 0; i < CounterShades; i++)
         {
-            MenuBuilder.AddImage(wall, "Counter Shade", Resources.Load<Sprite>("UI/Glow"), CounterShadeColor, new Vector2(0f, 20f), CounterShadeSize);
+            MenuBuilder.AddImage(wall, "Counter Shade", GameAssets.GlowSprite, CounterShadeColor, CounterShadePosition, CounterShadeSize);
         }
-        Text counter = MenuBuilder.AddText(wall, "Counter", titleFont, 150, TextColor, new Vector2(0f, 60f), new Vector2(1000f, 220f));
+        Text counter = MenuBuilder.AddText(wall, "Counter", titleFont, CounterFontSize, TextColor, CounterPosition, CounterSize);
 
         for (int i = 0; i < CountWords.Length; i++)
         {
-            Text word = MenuBuilder.AddText(wall, "Word " + i, smallFont, 30, QuietTextColor, new Vector2(0f, -100f), new Vector2(1000f, 50f));
+            Text word = MenuBuilder.AddText(wall, "Word " + i, smallFont, CountWordFontSize, QuietTextColor, CountWordPosition, CountWordSize);
             word.text = CountWords[i];
             float showAt = FirstWordAt + i * SecondsBetweenWords;
             AddLine(word, film, EndingPart.Count, showAt, showAt + SecondsAWordStays);
@@ -314,10 +354,10 @@ public static class EndingBuilder
             }
 
             Image mark;
-            if (placeInGroup < MarksInGroup - 1)
+            if (placeInGroup < UprightLines)
             {
                 // One of the four upright lines, side by side around the middle of the group.
-                float x = (placeInGroup - (MarksInGroup - 2) / 2f) * LineSpacing;
+                float x = (placeInGroup - (UprightLines - 1) / 2f) * LineSpacing;
                 var size = new Vector2(LineWidth, LineHeight + Shake(random, LineHeightChange));
                 mark = MenuBuilder.AddImage(parent, "Mark", null, MarkColor, groupPlace + new Vector2(x, 0f), size);
                 mark.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Shake(random, LineLean));
@@ -343,14 +383,14 @@ public static class EndingBuilder
     /// <summary>The background of the release. It starts see-through, and the Sunrise script gives it its colors.</summary>
     private static void BuildSunrise(GameObject screen, EndingFilm film)
     {
-        Image background = MenuBuilder.AddImage(screen.transform, "Sunrise", null, new Color(0f, 0f, 0f, 0f), Vector2.zero, Vector2.zero);
+        Image background = MenuBuilder.AddImage(screen.transform, "Sunrise", null, Color.clear, Vector2.zero, Vector2.zero);
         Stretch(background.rectTransform);
         Sunrise sunrise = screen.AddComponent<Sunrise>();
         SetupTools.SetField(sunrise, "film", film);
         SetupTools.SetField(sunrise, "background", background);
 
         // The sun itself is never seen: only its light, low and wide, behind the horizon at the bottom of the screen.
-        Image horizon = MenuBuilder.AddImage(screen.transform, "Horizon Light", Resources.Load<Sprite>("UI/Glow"), HorizonLightColor,
+        Image horizon = MenuBuilder.AddImage(screen.transform, "Horizon Light", GameAssets.GlowSprite, HorizonLightColor,
             HorizonLightPlace, HorizonLightSize);
         SetupTools.SetField(sunrise, "horizonLight", horizon);
     }
@@ -359,26 +399,26 @@ public static class EndingBuilder
     private static void BuildWords(GameObject screen, EndingFilm film, Font titleFont, Font smallFont)
     {
         Transform parent = screen.transform;
-        Text verse = MenuBuilder.AddText(parent, "Verse", titleFont, 54, TextColor, new Vector2(0f, 40f), new Vector2(1500f, 220f));
+        Text verse = MenuBuilder.AddText(parent, "Verse", titleFont, VerseFontSize, TextColor, VersePosition, VerseSize);
         verse.text = Verse;
         AddLine(verse, film, EndingPart.Stars, VerseAt, VerseUntil);
-        Text source = MenuBuilder.AddText(parent, "Verse Source", smallFont, 24, QuietTextColor, new Vector2(0f, -110f), new Vector2(800f, 40f));
+        Text source = MenuBuilder.AddText(parent, "Verse Source", smallFont, VerseSourceFontSize, QuietTextColor, VerseSourcePosition, VerseSourceSize);
         source.text = VerseSource;
         AddLine(source, film, EndingPart.Stars, VerseAt, VerseUntil);
 
-        Text catchLine = MenuBuilder.AddText(parent, "Catch Line", titleFont, 46, TextColor, Vector2.zero, new Vector2(1500f, 120f));
+        Text catchLine = MenuBuilder.AddText(parent, "Catch Line", titleFont, CatchLineFontSize, TextColor, Vector2.zero, CatchLineSize);
         catchLine.text = CatchLine;
         AddLine(catchLine, film, EndingPart.Catch, CatchLineAt, CatchLineUntil);
 
-        // The message and the hint stay: 0 for the hiding second means the line never leaves.
-        Text message = MenuBuilder.AddText(parent, "Message", titleFont, 56, MessageColor, new Vector2(0f, 40f), new Vector2(1500f, 240f));
+        // The message and the hint stay until the film ends.
+        Text message = MenuBuilder.AddText(parent, "Message", titleFont, MessageFontSize, MessageColor, MessagePosition, MessageSize);
         message.text = Message;
         AddTextShadow(message);
-        AddLine(message, film, EndingPart.Release, MessageAt, 0f);
-        Text hint = MenuBuilder.AddText(parent, "Menu Hint", smallFont, 22, MessageColor, new Vector2(0f, -440f), new Vector2(800f, 40f));
+        AddLine(message, film, EndingPart.Release, MessageAt, NeverHides);
+        Text hint = MenuBuilder.AddText(parent, "Menu Hint", smallFont, MenuHintFontSize, MessageColor, MenuHintPosition, MenuHintSize);
         hint.text = MenuHint;
         AddTextShadow(hint);
-        AddLine(hint, film, EndingPart.Release, MenuHintAt, 0f);
+        AddLine(hint, film, EndingPart.Release, MenuHintAt, NeverHides);
     }
 
     /// <summary>Makes a text one line of the film: it is shown from one second of a part to another, and fades in and out.</summary>
@@ -417,7 +457,7 @@ public static class EndingBuilder
     {
         foreach (Transform part in screen.GetComponentsInChildren<Transform>(true))
         {
-            part.gameObject.layer = LayerMask.NameToLayer("UI");
+            part.gameObject.layer = LayerMask.NameToLayer(GameAssets.UiLayer);
         }
     }
 }

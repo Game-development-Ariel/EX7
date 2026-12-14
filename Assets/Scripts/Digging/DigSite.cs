@@ -24,6 +24,7 @@ public class DigSite : MonoBehaviour
     [Tooltip("The hope every dug meter gives. 3 in the design")]
     [SerializeField] private int hopePerMeter = 3;
 
+    [Tooltip("The short reason shown next to the hope bar when the hope changes")]
     [SerializeField] private string hopeReason = "one more meter";
 
     [Tooltip("True when the way to the earth is already open (the sandbags were moved before this level)")]

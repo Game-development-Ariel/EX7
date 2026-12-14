@@ -18,6 +18,9 @@ public class LevelRound : MonoBehaviour
     [Tooltip("How much hope is lost every time the hero is caught. The design: 5 on the easy level, 10 on the medium, 20 on the hard")]
     [SerializeField] private int hopeLostWhenCaught = 10;
 
+    [Tooltip("Why the hope went down after a catch, shown next to the hope bar")]
+    [SerializeField] private string reasonWhenCaught = "caught";
+
     [Tooltip("True when the level ends only on the mattress. False for the last level, which ends at the way out")]
     [SerializeField] private bool endsOnMattress = true;
 
@@ -72,7 +75,7 @@ public class LevelRound : MonoBehaviour
         if (waitsToPayForCatch)
         {
             waitsToPayForCatch = false;
-            hope.Lose(hopeLostWhenCaught, "caught");
+            hope.Lose(hopeLostWhenCaught, reasonWhenCaught);
         }
         bool isAtTheEnd = tasks.AllDone && (mattress.HeroIsOnIt || !endsOnMattress);
         if (!isAtTheEnd)

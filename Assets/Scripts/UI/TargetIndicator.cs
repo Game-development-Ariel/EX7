@@ -21,6 +21,12 @@ public class TargetIndicator : MonoBehaviour
 
     [SerializeField] private Text distanceText;
 
+    [Tooltip("Written after the distance: meters")]
+    [SerializeField] private string distanceUnit = " m";
+
+    [Tooltip("The hero's camera. The marker is placed where the camera sees the place")]
+    [SerializeField] private Camera view;
+
     [Tooltip("How far from the middle of the screen the marker may go, as a part of the screen. 0.5 is the very edge")]
     [Range(0.1f, 0.5f)]
     [SerializeField] private float edge = 0.42f;
@@ -32,11 +38,9 @@ public class TargetIndicator : MonoBehaviour
     [SerializeField] private float hideDistance = 1.6f;
 
     private Transform target;
-    private Camera view;
 
     private void Start()
     {
-        view = Camera.main;
         marker.gameObject.SetActive(false);
     }
 
@@ -87,6 +91,6 @@ public class TargetIndicator : MonoBehaviour
         Vector2 anchor = ScreenEdge.Middle + fromMiddle;
         marker.anchorMin = anchor;
         marker.anchorMax = anchor;
-        distanceText.text = Mathf.RoundToInt(distance) + " m";
+        distanceText.text = Mathf.RoundToInt(distance) + distanceUnit;
     }
 }

@@ -21,7 +21,6 @@ public static class HudBuilder
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
     private static readonly Vector2 BottomCenter = new Vector2(0.5f, 0f);
     private static readonly Vector2 BottomLeft = new Vector2(0f, 0f);
-    private static readonly Vector2 BottomRight = new Vector2(1f, 0f);
     private static readonly Vector2 MiddleLeft = new Vector2(0f, 0.5f);
     private static readonly Vector2 TopCenter = new Vector2(0.5f, 1f);
     private static readonly Vector2 TopRight = new Vector2(1f, 1f);
@@ -34,6 +33,107 @@ public static class HudBuilder
     private const float CaptionSeconds = 4f;
     private const float CaughtThoughtSeconds = 4f;
     private const float StoryThoughtSeconds = 8f;
+    // The short thoughts of the tutorial (the water was taken, the hero was caught) stay a little longer.
+    private const float TutorialThoughtSeconds = 5f;
+
+    // The fonts and the pictures of the HUD, in the Resources folder.
+    private const string ThoughtFontPath = "Fonts/CourierPrime";
+    private const string TitleFontPath = "Fonts/CrimsonText";
+    private const string BarBackPath = "UI/BarBack";
+    private const string BarFillPath = "UI/BarFill";
+    private const string ChevronPath = "UI/Chevron";
+
+    // The canvas follows the screen's width and its height equally: half way between the two.
+    private const float MatchWidthAndHeight = 0.5f;
+
+    // The hope bar in the top left corner, and under it the line that says why the hope just changed.
+    private static readonly Vector2 HopeBarPosition = new Vector2(40f, -40f);
+    private static readonly Vector2 HopeBarSize = new Vector2(360f, 22f);
+    private static readonly Vector2 HopeReasonPosition = new Vector2(40f, -74f);
+    private static readonly Vector2 HopeReasonSize = new Vector2(700f, 34f);
+    private const int HopeReasonFontSize = 22;
+
+    // The lamp's battery: a small bar under the hope's reason, with the word "lamp" to its right.
+    private static readonly Vector2 BatteryBarPosition = new Vector2(40f, -118f);
+    private static readonly Vector2 BatteryBarSize = new Vector2(220f, 14f);
+    private static readonly Vector2 BatteryLabelPosition = new Vector2(232f, 6f);
+    private static readonly Vector2 BatteryLabelSize = new Vector2(200f, 26f);
+    private const int BatteryLabelFontSize = 20;
+
+    // The list of the day's tasks, in the top right corner: clear enough to read at a glance, quieter than the thoughts.
+    private static readonly Vector2 TaskListPosition = new Vector2(-40f, -36f);
+    private static readonly Vector2 TaskListSize = new Vector2(900f, 260f);
+    private const int TaskListFontSize = 26;
+    private const float TaskListLineSpacing = 1.2f;
+    private static readonly Color TaskListColor = new Color(0.9f, 0.87f, 0.8f, 0.85f);
+    private static readonly Color TaskListEdgeColor = new Color(0f, 0f, 0f, 0.7f);
+
+    // The word "listening" at the top of the screen, and the line of keys in the bottom left corner of a level.
+    private static readonly Vector2 ListeningPosition = new Vector2(0f, -40f);
+    private static readonly Vector2 ListeningSize = new Vector2(600f, 36f);
+    private const int ListeningFontSize = 24;
+    private static readonly Vector2 KeysLinePosition = new Vector2(40f, 36f);
+    private static readonly Vector2 KeysLineSize = new Vector2(900f, 30f);
+    private const int KeysLineFontSize = 20;
+
+    // The words of the action key above the thoughts, and under them the bar that fills while the key is held.
+    private static readonly Vector2 PromptPosition = new Vector2(0f, 330f);
+    private static readonly Vector2 PromptSize = new Vector2(900f, 70f);
+    private static readonly Vector2 PromptWordsPosition = new Vector2(0f, 26f);
+    private static readonly Vector2 PromptWordsSize = new Vector2(900f, 40f);
+    private const int PromptFontSize = 28;
+    private static readonly Vector2 PromptBarSize = new Vector2(300f, 12f);
+
+    // The thought line at the bottom of the screen. A level's thoughts are longer, so its line has more room.
+    private static readonly Vector2 ThoughtLinePosition = new Vector2(0f, 150f);
+    private static readonly Vector2 TutorialThoughtLineSize = new Vector2(1400f, 130f);
+    private static readonly Vector2 LevelThoughtLineSize = new Vector2(1500f, 170f);
+    private const int ThoughtFontSize = 32;
+    // A soft dark copy of the letters, a little to the right and down, keeps them readable over a bright wall.
+    private static readonly Color ThoughtShadowColor = new Color(0f, 0f, 0f, 0.85f);
+    private static readonly Vector2 ThoughtShadowDistance = new Vector2(2f, -2f);
+
+    // The level's caption ("Day 23"), big, at the top of the screen.
+    private static readonly Vector2 CaptionPosition = new Vector2(0f, -120f);
+    private static readonly Vector2 CaptionSize = new Vector2(1400f, 110f);
+    private const int CaptionFontSize = 72;
+
+    // The line at the bottom that offers to go on after the stage is won.
+    private static readonly Vector2 NextHintPosition = new Vector2(0f, 70f);
+    private static readonly Vector2 NextHintSize = new Vector2(800f, 40f);
+    private const int NextHintFontSize = 24;
+
+    // The danger edges are a dark red that starts see-through. DangerVignette raises its alpha.
+    private static readonly Color DangerEdgesColor = new Color(0.12f, 0f, 0f, 0f);
+    // Two copies of the dark-edges picture, one over the other, make the edges of the narrow view fully black.
+    private const int TunnelEdgeCopies = 2;
+
+    // A marker on the screen: a small arrow, and the distance in numbers under it.
+    private static readonly Vector2 MarkerSize = new Vector2(120f, 90f);
+    private static readonly Vector2 MarkerArrowPosition = new Vector2(0f, 14f);
+    private static readonly Vector2 MarkerArrowSize = new Vector2(46f, 46f);
+    private static readonly Vector2 MarkerDistancePosition = new Vector2(0f, -26f);
+    private static readonly Vector2 MarkerDistanceSize = new Vector2(140f, 34f);
+    private const int MarkerFontSize = 26;
+
+    // The black screen between the frozen days: the day's title, and a smaller line under it.
+    private static readonly Vector2 DayTitlePosition = new Vector2(0f, 60f);
+    private static readonly Vector2 DayTitleSize = new Vector2(900f, 130f);
+    private const int DayTitleFontSize = 86;
+    private static readonly Vector2 StageNamePosition = new Vector2(0f, -30f);
+    private static readonly Vector2 StageNameSize = new Vector2(900f, 50f);
+    private const int StageNameFontSize = 26;
+    // The text's color with no alpha: both lines start invisible.
+    private static readonly Color HiddenTextColor = new Color(0.86f, 0.84f, 0.78f, 0f);
+
+    // The tutorial's keys box in the bottom left corner: a small arrow that moves, and the keys to its right.
+    private static readonly Vector2 KeysBoxPosition = new Vector2(40f, 40f);
+    private static readonly Vector2 KeysBoxSize = new Vector2(760f, 64f);
+    private static readonly Vector2 MovingArrowPosition = new Vector2(18f, 0f);
+    private static readonly Vector2 MovingArrowSize = new Vector2(28f, 28f);
+    private static readonly Vector2 KeysBoxTextPosition = new Vector2(70f, 0f);
+    private static readonly Vector2 KeysBoxTextSize = new Vector2(680f, 50f);
+    private const int KeysBoxFontSize = 26;
 
     public static void Build(GameObject game, GameObject hero, TutorialDirector director, OpeningFilm film, DangerMeter danger, FrozenDays days)
     {
@@ -47,7 +147,7 @@ public static class HudBuilder
         BuildDangerEdges(hud, danger);
         BuildTunnelVision(hud, hope);
         BuildHopeBar(hud.transform, hope);
-        Text reasonText = AddText(hud.transform, "Hope Reason", TopLeft, new Vector2(40f, -74f), new Vector2(700f, 34f), thoughtFont, 22, TextAnchor.MiddleLeft);
+        Text reasonText = AddText(hud.transform, "Hope Reason", TopLeft, HopeReasonPosition, HopeReasonSize, thoughtFont, HopeReasonFontSize, TextAnchor.MiddleLeft);
         reasonText.color = HopeColor;
         ThoughtLine reason = reasonText.gameObject.AddComponent<ThoughtLine>();
         SetupTools.SetField(reason, "text", reasonText);
@@ -60,16 +160,16 @@ public static class HudBuilder
         // After the tutorial the game goes on to the first level.
         BuildNextSceneHint(hud, game, thoughtFont, "Enter   continue to day 23", GameAssets.Levels[0].sceneName, false);
 
-        Text thoughtText = AddText(hud.transform, "Thought", BottomCenter, new Vector2(0f, 150f), new Vector2(1400f, 130f), thoughtFont, 32, TextAnchor.MiddleCenter);
+        Text thoughtText = AddText(hud.transform, "Thought", BottomCenter, ThoughtLinePosition, TutorialThoughtLineSize, thoughtFont, ThoughtFontSize, TextAnchor.MiddleCenter);
         // A soft dark copy behind the letters keeps them readable over a bright wall.
         Shadow shadow = thoughtText.gameObject.AddComponent<Shadow>();
-        shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
-        shadow.effectDistance = new Vector2(2f, -2f);
+        shadow.effectColor = ThoughtShadowColor;
+        shadow.effectDistance = ThoughtShadowDistance;
         ThoughtLine thoughts = hud.AddComponent<ThoughtLine>();
         SetupTools.SetField(thoughts, "text", thoughtText);
-        AddThought(hud, thoughts, GameAssets.BottlePicked, "Water. Back to the mattress.", 5f);
-        AddThought(hud, thoughts, GameAssets.PlayerCaught, "Back in the cell. Whatever I carried is gone.", 5f);
-        AddThought(hud, thoughts, GameAssets.LevelWon, "Water. Day 5 is over, and I am still here.\nEighteen days later...", 8f);
+        AddThought(hud, thoughts, GameAssets.BottlePicked, "Water. Back to the mattress.", TutorialThoughtSeconds);
+        AddThought(hud, thoughts, GameAssets.PlayerCaught, "Back in the cell. Whatever I carried is gone.", TutorialThoughtSeconds);
+        AddThought(hud, thoughts, GameAssets.LevelWon, "Water. Day 5 is over, and I am still here.\nEighteen days later...", StoryThoughtSeconds);
 
         SetupTools.SetField(daysView, "thoughts", thoughts);
         SetupTools.SetField(daysView, "reason", reason);
@@ -111,7 +211,7 @@ public static class HudBuilder
         BuildEyes(hud, GameAssets.DayLost);
 
         // Created after the eyes, so the caption is drawn over the black while the eyes are still opening.
-        Text captionText = AddText(hud.transform, "Caption", TopCenter, new Vector2(0f, -120f), new Vector2(1400f, 110f), TitleFont, 72, TextAnchor.MiddleCenter);
+        Text captionText = AddText(hud.transform, "Caption", TopCenter, CaptionPosition, CaptionSize, TitleFont, CaptionFontSize, TextAnchor.MiddleCenter);
         ThoughtLine captionLine = captionText.gameObject.AddComponent<ThoughtLine>();
         SetupTools.SetField(captionLine, "text", captionText);
         AddThought(hud, captionLine, GameAssets.EyesOpen, level.caption, CaptionSeconds);
@@ -141,10 +241,10 @@ public static class HudBuilder
     /// <summary>The line of the hero's thoughts at the bottom of the screen, with a soft dark copy behind the letters.</summary>
     private static ThoughtLine BuildThoughtLine(GameObject hud, Font font)
     {
-        Text thoughtText = AddText(hud.transform, "Thought", BottomCenter, new Vector2(0f, 150f), new Vector2(1500f, 170f), font, 32, TextAnchor.MiddleCenter);
+        Text thoughtText = AddText(hud.transform, "Thought", BottomCenter, ThoughtLinePosition, LevelThoughtLineSize, font, ThoughtFontSize, TextAnchor.MiddleCenter);
         Shadow shadow = thoughtText.gameObject.AddComponent<Shadow>();
-        shadow.effectColor = new Color(0f, 0f, 0f, 0.85f);
-        shadow.effectDistance = new Vector2(2f, -2f);
+        shadow.effectColor = ThoughtShadowColor;
+        shadow.effectDistance = ThoughtShadowDistance;
         ThoughtLine thoughts = thoughtText.gameObject.AddComponent<ThoughtLine>();
         SetupTools.SetField(thoughts, "text", thoughtText);
         return thoughts;
@@ -153,7 +253,7 @@ public static class HudBuilder
     /// <summary>The line next to the hope bar that says why the hope just changed.</summary>
     private static void BuildHopeReason(GameObject hud, Hope hope, Font font)
     {
-        Text reasonText = AddText(hud.transform, "Hope Reason", TopLeft, new Vector2(40f, -74f), new Vector2(700f, 34f), font, 22, TextAnchor.MiddleLeft);
+        Text reasonText = AddText(hud.transform, "Hope Reason", TopLeft, HopeReasonPosition, HopeReasonSize, font, HopeReasonFontSize, TextAnchor.MiddleLeft);
         reasonText.color = HopeColor;
         ThoughtLine line = reasonText.gameObject.AddComponent<ThoughtLine>();
         SetupTools.SetField(line, "text", reasonText);
@@ -166,14 +266,14 @@ public static class HudBuilder
     private static void BuildBatteryBar(GameObject hud, Lamp lamp, Font font)
     {
         Image back = AddImage(hud.transform, "Battery Bar", Color.white);
-        back.sprite = Resources.Load<Sprite>("UI/BarBack");
-        Place(back.rectTransform, TopLeft, new Vector2(40f, -118f), new Vector2(220f, 14f));
+        back.sprite = Resources.Load<Sprite>(BarBackPath);
+        Place(back.rectTransform, TopLeft, BatteryBarPosition, BatteryBarSize);
         Image fill = AddImage(back.transform, "Fill", BatteryColor);
-        fill.sprite = Resources.Load<Sprite>("UI/BarFill");
+        fill.sprite = Resources.Load<Sprite>(BarFillPath);
         fill.type = Image.Type.Filled;
         fill.fillMethod = Image.FillMethod.Horizontal;
         Stretch(fill.rectTransform);
-        Text label = AddText(back.transform, "Label", TopLeft, new Vector2(232f, 6f), new Vector2(200f, 26f), font, 20, TextAnchor.MiddleLeft);
+        Text label = AddText(back.transform, "Label", TopLeft, BatteryLabelPosition, BatteryLabelSize, font, BatteryLabelFontSize, TextAnchor.MiddleLeft);
         label.text = "lamp";
         label.color = QuietTextColor;
 
@@ -183,18 +283,12 @@ public static class HudBuilder
         SetupTools.SetField(bar, "fill", fill);
     }
 
-    // The list of the day's tasks, in the top right corner: clear enough to read at a glance, quieter than the thoughts.
-    private static readonly Vector2 TaskListSize = new Vector2(900f, 260f);
-    private const int TaskListFontSize = 26;
-    private static readonly Color TaskListColor = new Color(0.9f, 0.87f, 0.8f, 0.85f);
-    private static readonly Color TaskListEdgeColor = new Color(0f, 0f, 0f, 0.7f);
-
     /// <summary>The list of the level's tasks at the top right, like the headings of the journal.</summary>
     private static void BuildTaskList(GameObject hud, LevelGame built, Font font)
     {
-        Text text = AddText(hud.transform, "Tasks", TopRight, new Vector2(-40f, -36f), TaskListSize, font, TaskListFontSize, TextAnchor.UpperLeft);
+        Text text = AddText(hud.transform, "Tasks", TopRight, TaskListPosition, TaskListSize, font, TaskListFontSize, TextAnchor.UpperLeft);
         text.color = TaskListColor;
-        text.lineSpacing = 1.2f;
+        text.lineSpacing = TaskListLineSpacing;
         // A thin dark edge, so the list can be read over a lit wall too.
         Outline edge = text.gameObject.AddComponent<Outline>();
         edge.effectColor = TaskListEdgeColor;
@@ -226,10 +320,10 @@ public static class HudBuilder
         {
             guardMarkers[i] = BuildTargetMarker(hud, "Guard Marker " + (i + 1), null, built.Hero, font, GuardMarkerColor);
         }
-        Text listeningLabel = AddText(hud.transform, "Listening", TopCenter, new Vector2(0f, -40f), new Vector2(600f, 36f), font, 24, TextAnchor.MiddleCenter);
+        Text listeningLabel = AddText(hud.transform, "Listening", TopCenter, ListeningPosition, ListeningSize, font, ListeningFontSize, TextAnchor.MiddleCenter);
         listeningLabel.text = ". . .  listening  . . .";
         listeningLabel.color = GuardMarkerColor;
-        Text keys = AddText(hud.transform, "Keys", BottomLeft, new Vector2(40f, 36f), new Vector2(900f, 30f), font, 20, TextAnchor.MiddleLeft);
+        Text keys = AddText(hud.transform, "Keys", BottomLeft, KeysLinePosition, KeysLineSize, font, KeysLineFontSize, TextAnchor.MiddleLeft);
         keys.text = "SHIFT  stand and listen      E  use      ESC  pause";
         keys.color = QuietTextColor;
 
@@ -245,14 +339,14 @@ public static class HudBuilder
     private static void BuildPrompt(GameObject hud, Interactor hands, Font font)
     {
         RectTransform box = SetupTools.Child(hud.transform, "Action Prompt").AddComponent<RectTransform>();
-        Place(box, BottomCenter, new Vector2(0f, 330f), new Vector2(900f, 70f));
-        Text words = AddText(box, "Words", BottomCenter, new Vector2(0f, 26f), new Vector2(900f, 40f), font, 28, TextAnchor.MiddleCenter);
+        Place(box, BottomCenter, PromptPosition, PromptSize);
+        Text words = AddText(box, "Words", BottomCenter, PromptWordsPosition, PromptWordsSize, font, PromptFontSize, TextAnchor.MiddleCenter);
         words.color = HopeColor;
         Image back = AddImage(box, "Bar", Color.white);
-        back.sprite = Resources.Load<Sprite>("UI/BarBack");
-        Place(back.rectTransform, BottomCenter, Vector2.zero, new Vector2(300f, 12f));
+        back.sprite = Resources.Load<Sprite>(BarBackPath);
+        Place(back.rectTransform, BottomCenter, Vector2.zero, PromptBarSize);
         Image fill = AddImage(back.transform, "Fill", HopeColor);
-        fill.sprite = Resources.Load<Sprite>("UI/BarFill");
+        fill.sprite = Resources.Load<Sprite>(BarFillPath);
         fill.type = Image.Type.Filled;
         fill.fillMethod = Image.FillMethod.Horizontal;
         Stretch(fill.rectTransform);
@@ -265,8 +359,8 @@ public static class HudBuilder
         SetupTools.SetField(prompt, "barFill", fill);
     }
 
-    private static Font ThoughtFont => Resources.Load<Font>("Fonts/CourierPrime");
-    private static Font TitleFont => Resources.Load<Font>("Fonts/CrimsonText");
+    private static Font ThoughtFont => Resources.Load<Font>(ThoughtFontPath);
+    private static Font TitleFont => Resources.Load<Font>(TitleFontPath);
 
     /// <summary>A canvas that covers the screen and scales with it, laid out for the reference screen.</summary>
     private static GameObject NewCanvas()
@@ -277,8 +371,7 @@ public static class HudBuilder
         CanvasScaler scaler = hud.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = ReferenceScreen;
-        // Half way between following the screen's width and its height.
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.matchWidthOrHeight = MatchWidthAndHeight;
         return hud;
     }
 
@@ -287,15 +380,15 @@ public static class HudBuilder
     {
         foreach (Transform part in hud.GetComponentsInChildren<Transform>(true))
         {
-            part.gameObject.layer = LayerMask.NameToLayer("UI");
+            part.gameObject.layer = LayerMask.NameToLayer(GameAssets.UiLayer);
         }
     }
 
     /// <summary>The dark edges that close in when a flashlight is on the hero.</summary>
     private static void BuildDangerEdges(GameObject hud, DangerMeter danger)
     {
-        Image edges = AddImage(hud.transform, "Danger Edges", new Color(0.12f, 0f, 0f, 0f));
-        edges.sprite = Resources.Load<Sprite>("UI/Vignette");
+        Image edges = AddImage(hud.transform, "Danger Edges", DangerEdgesColor);
+        edges.sprite = GameAssets.VignetteSprite;
         Stretch(edges.rectTransform);
         DangerVignette vignette = hud.AddComponent<DangerVignette>();
         SetupTools.SetField(vignette, "danger", danger);
@@ -309,15 +402,15 @@ public static class HudBuilder
     private static TargetIndicator BuildTargetMarker(GameObject hud, string name, TutorialDirector director, Transform hero, Font font, Color color)
     {
         RectTransform marker = SetupTools.Child(hud.transform, name).AddComponent<RectTransform>();
-        Place(marker, Center, Vector2.zero, new Vector2(120f, 90f));
+        Place(marker, Center, Vector2.zero, MarkerSize);
         marker.pivot = Center;
 
         Image arrow = AddImage(marker, "Arrow", color);
-        arrow.sprite = Resources.Load<Sprite>("UI/Chevron");
-        Place(arrow.rectTransform, Center, new Vector2(0f, 14f), new Vector2(46f, 46f));
+        arrow.sprite = Resources.Load<Sprite>(ChevronPath);
+        Place(arrow.rectTransform, Center, MarkerArrowPosition, MarkerArrowSize);
         arrow.rectTransform.pivot = Center;
 
-        Text distance = AddText(marker, "Distance", Center, new Vector2(0f, -26f), new Vector2(140f, 34f), font, 26, TextAnchor.MiddleCenter);
+        Text distance = AddText(marker, "Distance", Center, MarkerDistancePosition, MarkerDistanceSize, font, MarkerFontSize, TextAnchor.MiddleCenter);
         distance.rectTransform.pivot = Center;
         distance.color = color;
 
@@ -334,15 +427,15 @@ public static class HudBuilder
     /// <summary>The black screen between the frozen days, with the day's title ("Day 2") and a smaller line under it.</summary>
     private static FrozenDaysView BuildDayScreen(GameObject hud, FrozenDays days, Font titleFont, Font smallFont)
     {
-        Image black = AddImage(hud.transform, "Day Black", new Color(0f, 0f, 0f, 0f));
+        Image black = AddImage(hud.transform, "Day Black", Color.clear);
         Stretch(black.rectTransform);
-        Text day = AddText(hud.transform, "Day Title", Center, new Vector2(0f, 60f), new Vector2(900f, 130f), titleFont, 86, TextAnchor.MiddleCenter);
+        Text day = AddText(hud.transform, "Day Title", Center, DayTitlePosition, DayTitleSize, titleFont, DayTitleFontSize, TextAnchor.MiddleCenter);
         day.rectTransform.pivot = Center;
-        Text place = AddText(hud.transform, "Stage Name", Center, new Vector2(0f, -30f), new Vector2(900f, 50f), smallFont, 26, TextAnchor.MiddleCenter);
+        Text place = AddText(hud.transform, "Stage Name", Center, StageNamePosition, StageNameSize, smallFont, StageNameFontSize, TextAnchor.MiddleCenter);
         place.rectTransform.pivot = Center;
         // Both start invisible. FrozenDaysView fades them with the black.
-        day.color = new Color(TextColor.r, TextColor.g, TextColor.b, 0f);
-        place.color = new Color(TextColor.r, TextColor.g, TextColor.b, 0f);
+        day.color = HiddenTextColor;
+        place.color = HiddenTextColor;
 
         FrozenDaysView view = hud.AddComponent<FrozenDaysView>();
         SetupTools.SetField(view, "days", days);
@@ -357,14 +450,13 @@ public static class HudBuilder
     {
         RectTransform circle = SetupTools.Child(hud.transform, "Tunnel Vision").AddComponent<RectTransform>();
         Stretch(circle);
-        // Two copies of the dark-edges picture, one over the other, make the edges fully black.
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < TunnelEdgeCopies; i++)
         {
             Image edges = AddImage(circle, "Edges " + i, Color.black);
-            edges.sprite = Resources.Load<Sprite>("UI/Vignette");
+            edges.sprite = GameAssets.VignetteSprite;
             Stretch(edges.rectTransform);
         }
-        Image darkness = AddImage(hud.transform, "Low Hope Darkness", new Color(0f, 0f, 0f, 0f));
+        Image darkness = AddImage(hud.transform, "Low Hope Darkness", Color.clear);
         Stretch(darkness.rectTransform);
 
         TunnelVision vision = hud.AddComponent<TunnelVision>();
@@ -379,7 +471,7 @@ public static class HudBuilder
     /// </summary>
     private static void BuildNextSceneHint(GameObject hud, GameObject game, Font font, string hintText, string nextScene, bool goesOnByItself)
     {
-        Text hint = AddText(hud.transform, "Next Hint", BottomCenter, new Vector2(0f, 70f), new Vector2(800f, 40f), font, 24, TextAnchor.MiddleCenter);
+        Text hint = AddText(hud.transform, "Next Hint", BottomCenter, NextHintPosition, NextHintSize, font, NextHintFontSize, TextAnchor.MiddleCenter);
         hint.text = hintText;
         hint.color = QuietTextColor;
         NextSceneKey next = game.AddComponent<NextSceneKey>();
@@ -392,11 +484,11 @@ public static class HudBuilder
     private static void BuildHopeBar(Transform hud, Hope hope)
     {
         Image back = AddImage(hud, "Hope Bar", Color.white);
-        back.sprite = Resources.Load<Sprite>("UI/BarBack");
-        Place(back.rectTransform, TopLeft, new Vector2(40f, -40f), new Vector2(360f, 22f));
+        back.sprite = Resources.Load<Sprite>(BarBackPath);
+        Place(back.rectTransform, TopLeft, HopeBarPosition, HopeBarSize);
 
         Image fill = AddImage(back.transform, "Fill", HopeColor);
-        fill.sprite = Resources.Load<Sprite>("UI/BarFill");
+        fill.sprite = Resources.Load<Sprite>(BarFillPath);
         fill.type = Image.Type.Filled;
         fill.fillMethod = Image.FillMethod.Horizontal;
         Stretch(fill.rectTransform);
@@ -410,14 +502,14 @@ public static class HudBuilder
     private static GameObject BuildKeysBox(Transform hud, Font font, out Text keysText, out RectTransform movingArrow)
     {
         Image box = AddImage(hud, "Keys Box", PanelColor);
-        Place(box.rectTransform, BottomLeft, new Vector2(40f, 40f), new Vector2(760f, 64f));
+        Place(box.rectTransform, BottomLeft, KeysBoxPosition, KeysBoxSize);
 
         Image arrow = AddImage(box.transform, "Moving Arrow", HopeColor);
-        arrow.sprite = Resources.Load<Sprite>("UI/Chevron");
-        Place(arrow.rectTransform, MiddleLeft, new Vector2(18f, 0f), new Vector2(28f, 28f));
+        arrow.sprite = Resources.Load<Sprite>(ChevronPath);
+        Place(arrow.rectTransform, MiddleLeft, MovingArrowPosition, MovingArrowSize);
         movingArrow = arrow.rectTransform;
 
-        keysText = AddText(box.transform, "Keys", MiddleLeft, new Vector2(70f, 0f), new Vector2(680f, 50f), font, 26, TextAnchor.MiddleLeft);
+        keysText = AddText(box.transform, "Keys", MiddleLeft, KeysBoxTextPosition, KeysBoxTextSize, font, KeysBoxFontSize, TextAnchor.MiddleLeft);
         return box.gameObject;
     }
 

@@ -26,6 +26,7 @@ public static class SceneBuilder
 
     private static readonly Vector3 MattressTriggerSize = new Vector3(1.5f, 1.5f, 2.3f);
     private const float BottleTriggerRadius = 1.45f;
+    private const float BottleTriggerHeight = 0.8f;
 
     private const string ArrowSpotName = "Arrow Spot";
     // The arrow floats 1.2 meters above its target, so this puts it at about head height in the doorway.
@@ -97,8 +98,9 @@ public static class SceneBuilder
         SetupTools.SetField(settings, "mouseLook", hero.GetComponent<MouseLook>());
         SetupTools.SetField(settings, "pictureLook", PostFxBuilder.Build(head.GetComponent<Camera>()));
         HudBuilder.Build(game, hero, director, film, danger, days);
+        HeroBuilder.ConnectToScene(hero, head);
 
-        System.IO.Directory.CreateDirectory("Assets/Scenes");
+        System.IO.Directory.CreateDirectory(GameAssets.ScenesFolder);
         EditorSceneManager.SaveScene(scene, GameAssets.ScenePath);
         GameAssets.PutScenesInTheBuild();
         AssetDatabase.SaveAssets();
@@ -199,7 +201,7 @@ public static class SceneBuilder
         SphereCollider trigger = bottle.AddComponent<SphereCollider>();
         trigger.isTrigger = true;
         trigger.radius = BottleTriggerRadius;
-        trigger.center = Vector3.up * 0.8f;
+        trigger.center = Vector3.up * BottleTriggerHeight;
 
         WaterBottle waterBottle = bottle.AddComponent<WaterBottle>();
         SetupTools.SetField(waterBottle, "bottleDropped", GameAssets.BottleDropped);

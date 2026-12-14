@@ -10,8 +10,22 @@ using UnityEngine;
 public static class GameAssets
 {
     public const string ScenePath = "Assets/Scenes/Tutorial.unity";
-    private const string ScenesFolder = "Assets/Scenes/";
+    public const string ScenesFolder = "Assets/Scenes/";
     public const string WallsLayer = "Walls";
+
+    /// <summary>Unity's own layer for everything on a canvas.</summary>
+    public const string UiLayer = "UI";
+
+    /// <summary>The tag Unity looks for when a script asks for the main camera.</summary>
+    public const string MainCameraTag = "MainCamera";
+
+    /// <summary>The name of the "how shiny" number in the URP Lit shader.</summary>
+    public const string SmoothnessProperty = "_Smoothness";
+
+    // Pictures in the Resources folder that many builders put on the screen.
+    private const string GlowSpritePath = "UI/Glow";
+    private const string VignetteSpritePath = "UI/Vignette";
+    private const string GlowTexturePath = "Assets/Resources/UI/Glow.png";
 
     private const string EventsFolder = "Assets/Data/Events/";
     private const string MaterialsFolder = "Assets/Materials/";
@@ -24,6 +38,76 @@ public static class GameAssets
     private static readonly Color ConcreteTint = new Color(0.9f, 0.88f, 0.84f);
     private const float EarthSmoothness = 0.12f;
     private const float ConcreteSmoothness = 0.15f;
+    // A new material is rough, until Surface() gives it its own smoothness.
+    private const float DefaultSmoothness = 0.1f;
+
+    // The names of the numbers, the textures and the switches ("keywords") of the URP shaders.
+    private const string NormalMapProperty = "_BumpMap";
+    private const string NormalMapKeyword = "_NORMALMAP";
+    private const string MetallicProperty = "_Metallic";
+    private const string SurfaceTypeProperty = "_Surface";
+    private const string BlendModeProperty = "_Blend";
+    private const string SourceBlendProperty = "_SrcBlend";
+    private const string DestinationBlendProperty = "_DstBlend";
+    private const string DepthWriteProperty = "_ZWrite";
+    private const string CullProperty = "_Cull";
+    private const string TransparentKeyword = "_SURFACE_TYPE_TRANSPARENT";
+    private const string AlphaClipProperty = "_AlphaClip";
+    private const string AlphaCutoffProperty = "_Cutoff";
+    private const string AlphaTestKeyword = "_ALPHATEST_ON";
+
+    // The values the shaders expect in those numbers.
+    private const float TransparentSurface = 1f;
+    private const float AdditiveBlend = 2f;
+    private const float SwitchedOff = 0f;
+    private const float SwitchedOn = 1f;
+    // A pixel of a decal that is more see-through than this is not drawn.
+    private const float DecalAlphaCutoff = 0.35f;
+
+    // The sky of every look of the opening film: the color at the top of the screen and at the bottom.
+    private static readonly Color NightSkyTop = new Color(0.03f, 0.02f, 0.1f);
+    private static readonly Color NightSkyBottom = new Color(0.3f, 0.08f, 0.34f);
+    private static readonly Color DawnSkyTop = new Color(0.1f, 0.09f, 0.28f);
+    private static readonly Color DawnSkyBottom = new Color(0.9f, 0.4f, 0.36f);
+    private static readonly Color SunriseSkyTop = new Color(0.3f, 0.36f, 0.62f);
+    private static readonly Color SunriseSkyBottom = new Color(1f, 0.68f, 0.42f);
+    private static readonly Color AttackSkyTop = new Color(0.2f, 0.2f, 0.25f);
+    private static readonly Color AttackSkyBottom = new Color(0.5f, 0.38f, 0.32f);
+    private static readonly Color FallingSkyTop = new Color(0.16f, 0.16f, 0.19f);
+    private static readonly Color FallingSkyBottom = new Color(0.42f, 0.32f, 0.28f);
+    private static readonly Color TakenSkyTop = new Color(0.12f, 0.12f, 0.14f);
+    private static readonly Color TakenSkyBottom = new Color(0.3f, 0.24f, 0.22f);
+
+    // The second every part of the opening film starts at, and the second the film ends.
+    private const float HeadphonesStart = 0f;
+    private const float PartyStart = 3f;
+    private const float DawnStart = 9f;
+    private const float SunriseStart = 15f;
+    private const float StopStart = 18f;
+    private const float AttackStart = 19f;
+    private const float FallStart = 30f;
+    private const float TakenStart = 40f;
+    private const float BlackStart = 45f;
+    private const float DateStart = 50f;
+    private const float OpeningSeconds = 55f;
+
+    // How fast the picture changes into the look of every part: 1 takes one second, 0.2 takes five.
+    private const float HeadphonesChangeSpeed = 1f;
+    private const float PartyChangeSpeed = 0.8f;
+    private const float DawnChangeSpeed = 0.2f;
+    private const float SunriseChangeSpeed = 0.5f;
+    private const float StopChangeSpeed = 0f;
+    private const float AttackChangeSpeed = 0.9f;
+    private const float FallChangeSpeed = 0.3f;
+    private const float TakenChangeSpeed = 0.35f;
+    private const float BlackChangeSpeed = 1f;
+    private const float DateChangeSpeed = 1f;
+
+    // How loud the party music is in every part that has music, from 0 (cut) to 1.
+    private const float NoMusic = 0f;
+    private const float PartyMusic = 0.8f;
+    private const float DawnMusic = 0.9f;
+    private const float SunriseMusic = 1f;
 
     public static GameEvent GameStarted => Event("GameStarted");
     public static GameEvent OpeningFinished => Event("OpeningFinished");
@@ -236,16 +320,16 @@ public static class GameAssets
             var black = new OpeningLook();
             var night = new OpeningLook
             {
-                skyTop = new Color(0.03f, 0.02f, 0.1f),
-                skyBottom = new Color(0.3f, 0.08f, 0.34f),
+                skyTop = NightSkyTop,
+                skyBottom = NightSkyBottom,
                 dance = 1f,
                 beams = 1f,
                 edges = 0.4f,
             };
             var dawn = new OpeningLook
             {
-                skyTop = new Color(0.1f, 0.09f, 0.28f),
-                skyBottom = new Color(0.9f, 0.4f, 0.36f),
+                skyTop = DawnSkyTop,
+                skyBottom = DawnSkyBottom,
                 sun = 0.45f,
                 dance = 1f,
                 beams = 0.8f,
@@ -253,8 +337,8 @@ public static class GameAssets
             };
             var sunrise = new OpeningLook
             {
-                skyTop = new Color(0.3f, 0.36f, 0.62f),
-                skyBottom = new Color(1f, 0.68f, 0.42f),
+                skyTop = SunriseSkyTop,
+                skyBottom = SunriseSkyBottom,
                 sun = 1f,
                 dance = 1f,
                 beams = 0.45f,
@@ -263,8 +347,8 @@ public static class GameAssets
             };
             var attack = new OpeningLook
             {
-                skyTop = new Color(0.2f, 0.2f, 0.25f),
-                skyBottom = new Color(0.5f, 0.38f, 0.32f),
+                skyTop = AttackSkyTop,
+                skyBottom = AttackSkyBottom,
                 sun = 1f,
                 panic = 1f,
                 rockets = 1f,
@@ -274,8 +358,8 @@ public static class GameAssets
             };
             var falling = new OpeningLook
             {
-                skyTop = new Color(0.16f, 0.16f, 0.19f),
-                skyBottom = new Color(0.42f, 0.32f, 0.28f),
+                skyTop = FallingSkyTop,
+                skyBottom = FallingSkyBottom,
                 sun = 1f,
                 panic = 1f,
                 rockets = 0.4f,
@@ -286,8 +370,8 @@ public static class GameAssets
             };
             var taken = new OpeningLook
             {
-                skyTop = new Color(0.12f, 0.12f, 0.14f),
-                skyBottom = new Color(0.3f, 0.24f, 0.22f),
+                skyTop = TakenSkyTop,
+                skyBottom = TakenSkyBottom,
                 sun = 1f,
                 panic = 1f,
                 smoke = 1f,
@@ -298,19 +382,19 @@ public static class GameAssets
             };
             var dark = new OpeningLook { fall = 1f, hands = 1f, edges = 1f, panic = 1f, smoke = 1f };
 
-            timeline.beats.Add(Beat("Headphones", 0f, "Play with headphones, in the dark.", black, 1f, 0f, null));
-            timeline.beats.Add(Beat("The party", 3f, "", night, 0.8f, 0.8f, null));
-            timeline.beats.Add(Beat("Dawn", 9f, "", dawn, 0.2f, 0.9f, null));
-            timeline.beats.Add(Beat("Sunrise and the bracelet", 15f, "", sunrise, 0.5f, 1f, null));
-            OpeningBeat stop = Beat("Everything stops", 18f, "", sunrise, 0f, 0f, null);
+            timeline.beats.Add(Beat("Headphones", HeadphonesStart, "Play with headphones, in the dark.", black, HeadphonesChangeSpeed, NoMusic, null));
+            timeline.beats.Add(Beat("The party", PartyStart, "", night, PartyChangeSpeed, PartyMusic, null));
+            timeline.beats.Add(Beat("Dawn", DawnStart, "", dawn, DawnChangeSpeed, DawnMusic, null));
+            timeline.beats.Add(Beat("Sunrise and the bracelet", SunriseStart, "", sunrise, SunriseChangeSpeed, SunriseMusic, null));
+            OpeningBeat stop = Beat("Everything stops", StopStart, "", sunrise, StopChangeSpeed, NoMusic, null);
             stop.freeze = true;
             timeline.beats.Add(stop);
-            timeline.beats.Add(Beat("The attack", 19f, "", attack, 0.9f, 0f, heartbeat));
-            timeline.beats.Add(Beat("He falls", 30f, "", falling, 0.3f, 0f, breathing));
-            timeline.beats.Add(Beat("Taken", 40f, "", taken, 0.35f, 0f, breathing));
-            timeline.beats.Add(Beat("Black", 45f, "", dark, 1f, 0f, breathing));
-            timeline.beats.Add(Beat("The date", 50f, "The seventh of October.", dark, 1f, 0f, null));
-            timeline.totalSeconds = 55f;
+            timeline.beats.Add(Beat("The attack", AttackStart, "", attack, AttackChangeSpeed, NoMusic, heartbeat));
+            timeline.beats.Add(Beat("He falls", FallStart, "", falling, FallChangeSpeed, NoMusic, breathing));
+            timeline.beats.Add(Beat("Taken", TakenStart, "", taken, TakenChangeSpeed, NoMusic, breathing));
+            timeline.beats.Add(Beat("Black", BlackStart, "", dark, BlackChangeSpeed, NoMusic, breathing));
+            timeline.beats.Add(Beat("The date", DateStart, "The seventh of October.", dark, DateChangeSpeed, NoMusic, null));
+            timeline.totalSeconds = OpeningSeconds;
             EditorUtility.SetDirty(timeline);
             return timeline;
         }
@@ -338,10 +422,10 @@ public static class GameAssets
     {
         Material material = Material(name, LitShader, tint);
         material.mainTexture = SetupTools.Load<Texture2D>(TextureFactory.Folder + textureName + ".png");
-        material.SetTexture("_BumpMap", SetupTools.Load<Texture2D>(TextureFactory.Folder + textureName + "_Normal.png"));
-        material.EnableKeyword("_NORMALMAP"); // Without the keyword the shader ignores the normal map.
-        material.SetFloat("_Smoothness", smoothness);
-        material.SetFloat("_Metallic", metallic);
+        material.SetTexture(NormalMapProperty, SetupTools.Load<Texture2D>(TextureFactory.Folder + textureName + "_Normal.png"));
+        material.EnableKeyword(NormalMapKeyword); // Without the keyword the shader ignores the normal map.
+        material.SetFloat(SmoothnessProperty, smoothness);
+        material.SetFloat(MetallicProperty, metallic);
         return material;
     }
 
@@ -355,13 +439,13 @@ public static class GameAssets
         Material material = Material(name, ParticleShader, color);
         material.mainTexture = texture;
         // The same settings the Inspector makes when Surface Type is Transparent and Blending Mode is Additive.
-        material.SetFloat("_Surface", 1f);
-        material.SetFloat("_Blend", 2f);
-        material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-        material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
-        material.SetFloat("_ZWrite", 0f);
-        material.SetFloat("_Cull", 0f);
-        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        material.SetFloat(SurfaceTypeProperty, TransparentSurface);
+        material.SetFloat(BlendModeProperty, AdditiveBlend);
+        material.SetFloat(SourceBlendProperty, (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        material.SetFloat(DestinationBlendProperty, (float)UnityEngine.Rendering.BlendMode.One);
+        material.SetFloat(DepthWriteProperty, SwitchedOff);
+        material.SetFloat(CullProperty, SwitchedOff);
+        material.EnableKeyword(TransparentKeyword);
         material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
         return material;
     }
@@ -374,14 +458,21 @@ public static class GameAssets
     {
         Material material = Material(name, LitShader, Color.white);
         material.mainTexture = SetupTools.Load<Texture2D>(TextureFactory.Folder + textureName + ".png");
-        material.SetFloat("_AlphaClip", 1f);
-        material.SetFloat("_Cutoff", 0.35f);
-        material.EnableKeyword("_ALPHATEST_ON");
+        material.SetFloat(AlphaClipProperty, SwitchedOn);
+        material.SetFloat(AlphaCutoffProperty, DecalAlphaCutoff);
+        material.EnableKeyword(AlphaTestKeyword);
         material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
         return material;
     }
 
-    public static Texture2D GlowTexture => SetupTools.Load<Texture2D>("Assets/Resources/UI/Glow.png");
+    /// <summary>The picture of the soft round glow, as a texture: for a material, like the halo around a bulb.</summary>
+    public static Texture2D GlowTexture => SetupTools.Load<Texture2D>(GlowTexturePath);
+
+    /// <summary>A soft round glow, bright in the middle. The screens use it for lights, smoke and shades.</summary>
+    public static Sprite GlowSprite => Resources.Load<Sprite>(GlowSpritePath);
+
+    /// <summary>A picture that is dark at the edges of the screen and clear in the middle.</summary>
+    public static Sprite VignetteSprite => Resources.Load<Sprite>(VignetteSpritePath);
 
     /// <summary>A plain material of one color that the lights light up.</summary>
     public static Material Plain(string name, Color color)
@@ -407,9 +498,9 @@ public static class GameAssets
         }
         material.color = color;
         // Rough by default. Surface() sets its own value after this.
-        if (material.HasProperty("_Smoothness"))
+        if (material.HasProperty(SmoothnessProperty))
         {
-            material.SetFloat("_Smoothness", 0.1f);
+            material.SetFloat(SmoothnessProperty, DefaultSmoothness);
         }
         EditorUtility.SetDirty(material);
         return material;

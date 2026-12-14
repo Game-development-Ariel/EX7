@@ -8,6 +8,9 @@ using UnityEngine;
 /// </summary>
 public class MeshParts
 {
+    // A piece whose facing direction has more than this much of "up" or "down" in it is a floor or a ceiling, and not a wall.
+    private const float FacesUpOrDown = 0.7f;
+
     private readonly List<Vector3> vertices = new List<Vector3>();
     private readonly List<Vector3> normals = new List<Vector3>();
     private readonly List<Vector2> uvs = new List<Vector2>();
@@ -72,7 +75,7 @@ public class MeshParts
     /// </summary>
     private static Vector2 FlatUv(Vector3 point, Vector3 facing)
     {
-        if (Mathf.Abs(facing.y) > 0.7f)
+        if (Mathf.Abs(facing.y) > FacesUpOrDown)
         {
             return new Vector2(point.x, point.z);
         }

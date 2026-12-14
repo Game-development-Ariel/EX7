@@ -16,6 +16,9 @@ public class Interactor : MonoBehaviour
     [Tooltip("How far to the side of where he looks a thing may be, in degrees. Up and down don't count: food lies on the floor")]
     [SerializeField] private float sideAngle = 65f;
 
+    [Tooltip("Every thing in the scene that can be used. The scene builder fills the list. A thing that is turned off is skipped")]
+    [SerializeField] private Interactable[] things = new Interactable[0];
+
     [Tooltip("The action key. E by default")]
     [SerializeField] private InputAction useAction = new InputAction(type: InputActionType.Button);
 
@@ -29,8 +32,8 @@ public class Interactor : MonoBehaviour
     {
         if (useAction.bindings.Count == 0)
         {
-            useAction.AddBinding("<Keyboard>/e");
-            useAction.AddBinding("<Gamepad>/buttonWest");
+            useAction.AddBinding(DefaultKeys.Action);
+            useAction.AddBinding(DefaultKeys.PadAction);
         }
     }
 
@@ -101,8 +104,14 @@ public class Interactor : MonoBehaviour
         float smallestAngle = float.MaxValue;
         Vector3 looking = head.forward;
         looking.y = 0f;
-        foreach (Interactable thing in Interactable.All)
+        foreach (Interactable thing in things)
         {
+            // Only a thing that is turned on can be used: earth that is not next in line, or a thing already taken, is off.
+            if (!thing.isActiveAndEnabled)
+            {
+                continue;
+            }
+
             Vector3 toThing = thing.transform.position - head.position;
             toThing.y = 0f; // Only the distance along the floor counts.
             float distance = toThing.magnitude;

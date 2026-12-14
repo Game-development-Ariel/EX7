@@ -6,11 +6,15 @@ using UnityEngine;
 /// </summary>
 public class HopeReason : MonoBehaviour
 {
+    // Written between the number and the reason.
+    private const string GapBeforeReason = "   ";
+
     [SerializeField] private Hope hope;
 
     [Tooltip("The line next to the hope bar")]
     [SerializeField] private ThoughtLine line;
 
+    [Tooltip("Seconds the reason stays on the screen")]
     [SerializeField] private float seconds = 4f;
 
     private void OnEnable()
@@ -25,8 +29,6 @@ public class HopeReason : MonoBehaviour
 
     private void Show(int change, string reason)
     {
-        // A plus sign before a rise. A fall already has its minus sign.
-        string sign = change > 0 ? "+" : "";
-        line.Show(sign + change + "   " + reason, seconds);
+        line.Show(Hope.WithSign(change) + GapBeforeReason + reason, seconds);
     }
 }

@@ -10,6 +10,9 @@ using UnityEngine;
 /// </summary>
 public class Hope : MonoBehaviour
 {
+    // Written before a rise of the hope. A fall already has its minus sign.
+    private const string PlusSign = "+";
+
     [SerializeField] private int maximum = 100;
 
     [Tooltip("The hope when the hero first opens his eyes in the tunnel: 15 in the design")]
@@ -22,7 +25,6 @@ public class Hope : MonoBehaviour
     private int floor;
 
     public int Current { get; private set; }
-    public int Maximum => maximum;
 
     /// <summary>True when the hope can't go higher in this level.</summary>
     public bool IsAtTheTop => Current >= Mathf.Min(maximum, ceiling);
@@ -39,6 +41,12 @@ public class Hope : MonoBehaviour
     private void Awake()
     {
         Current = Mathf.Min(atStart, ceiling);
+    }
+
+    /// <summary>A change of hope as text for the screen: 5 becomes "+5", and -5 stays "-5", which already has its sign.</summary>
+    public static string WithSign(int change)
+    {
+        return (change > 0 ? PlusSign : "") + change;
     }
 
     public void Add(int amount)

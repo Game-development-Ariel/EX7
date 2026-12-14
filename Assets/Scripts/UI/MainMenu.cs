@@ -48,7 +48,7 @@ public class MainMenu : MonoBehaviour
         ShowFirstPage();
 
         // "Restart" in the pause window asked to start right in the stage: the menu steps aside at once.
-        if (SessionStart.GoStraightToStage)
+        if (RestartNote.IsLeft)
         {
             gameObject.SetActive(false);
             gameStarted.Raise();

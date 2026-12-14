@@ -24,6 +24,7 @@ public class NextSceneKey : MonoBehaviour
     [Tooltip("True to go on without a key when the seconds are over, and with no hint")]
     [SerializeField] private bool goesOnByItself;
 
+    [Tooltip("Goes on to the next scene. Enter by default")]
     [SerializeField] private InputAction nextAction = new InputAction(type: InputActionType.Button);
 
     private bool keyWorks;
@@ -32,8 +33,8 @@ public class NextSceneKey : MonoBehaviour
     {
         if (nextAction.bindings.Count == 0)
         {
-            nextAction.AddBinding("<Keyboard>/enter");
-            nextAction.AddBinding("<Gamepad>/start");
+            nextAction.AddBinding(DefaultKeys.Enter);
+            nextAction.AddBinding(DefaultKeys.PadStart);
         }
         hint.SetActive(false);
     }

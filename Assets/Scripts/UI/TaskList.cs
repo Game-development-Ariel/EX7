@@ -14,6 +14,8 @@ public class TaskList : MonoBehaviour
 
     [SerializeField] private string openMark = "-  ";
     [SerializeField] private string doneMark = "+  ";
+    [Tooltip("Written between a task's title and its progress")]
+    [SerializeField] private string gapBeforeProgress = "  ";
     [SerializeField] private string optionalNote = "  (if I can)";
     [SerializeField] private string wayBack = ">  back to the mattress";
 
@@ -25,7 +27,7 @@ public class TaskList : MonoBehaviour
             lines.Append(task.IsDone ? doneMark : openMark).Append(task.Title);
             if (!task.IsDone && task.Progress != "")
             {
-                lines.Append("  ").Append(task.Progress);
+                lines.Append(gapBeforeProgress).Append(task.Progress);
             }
             if (!task.IsDone && task.IsOptional)
             {

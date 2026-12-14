@@ -6,8 +6,10 @@ using UnityEngine;
 [Serializable]
 public class DigThought
 {
+    [Tooltip("The thought comes when this many meters were dug in the level")]
     public int meters = 1;
 
+    [Tooltip("What the hero thinks then")]
     [TextArea]
     public string thought;
 }
@@ -21,7 +23,11 @@ public class DigThoughts : MonoBehaviour
     [SerializeField] private DigSite digSite;
     [SerializeField] private ThoughtLine thoughts;
     [SerializeField] private GameEvent meterDug;
+
+    [Tooltip("The thoughts of this level, each with the number of meters it comes after")]
     [SerializeField] private List<DigThought> list = new List<DigThought>();
+
+    [Tooltip("Seconds a thought stays on the screen")]
     [SerializeField] private float seconds = 9f;
 
     private void OnEnable()

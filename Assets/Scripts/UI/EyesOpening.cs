@@ -30,13 +30,20 @@ public class EyesOpening : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float firstOpening = 0.6f;
 
+    [Tooltip("Seconds of each slow move of the eyelids: the first opening, the full opening, and the closing at the end of the stage")]
     [SerializeField] private float secondsToOpen = 2.5f;
+
+    [Tooltip("Seconds the eyes take to shut again between the two openings, like a heavy blink")]
     [SerializeField] private float secondsOfBlink = 0.7f;
 
     [Header("Caught, and the end of the stage")]
+    [Tooltip("Seconds the eyes take to shut when he is caught, and to open again after it")]
     [SerializeField] private float secondsToClose = 0.5f;
+
     [Tooltip("Seconds the eyes stay fully shut after being caught. The builder sets it so the black lasts as long as the blows")]
     [SerializeField] private float blackSecondsWhenCaught = 0.6f;
+
+    [Tooltip("Seconds after the stage ends before the eyes start to close for good")]
     [SerializeField] private float secondsBeforeEndFade = 2f;
 
     private void OnEnable()

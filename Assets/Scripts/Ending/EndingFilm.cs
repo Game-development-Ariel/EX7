@@ -23,11 +23,8 @@ public class EndingFilm : MonoBehaviour
     // The key in PlayerPrefs that remembers the ending was already watched on this computer.
     private const string WatchedKey = "EndingWatched";
 
-    // The main menu is in the first scene of the build's list.
-    private const int MainMenuScene = 0;
-
     // How many parts the film has: one clock for each value of EndingPart.
-    private const int PartCount = 4;
+    private static readonly int PartCount = System.Enum.GetValues(typeof(EndingPart)).Length;
 
     [Header("The parts")]
     [Tooltip("Seconds of the first part: the night sky and the verse")]
@@ -96,9 +93,9 @@ public class EndingFilm : MonoBehaviour
     {
         if (continueAction.bindings.Count == 0)
         {
-            continueAction.AddBinding("<Keyboard>/enter");
-            continueAction.AddBinding("<Keyboard>/space");
-            continueAction.AddBinding("<Gamepad>/start");
+            continueAction.AddBinding(DefaultKeys.Enter);
+            continueAction.AddBinding(DefaultKeys.Space);
+            continueAction.AddBinding(DefaultKeys.PadStart);
         }
     }
 
@@ -129,7 +126,7 @@ public class EndingFilm : MonoBehaviour
         {
             if (SecondsIn(EndingPart.Release) >= secondsBeforeKeyWorks)
             {
-                SceneManager.LoadScene(MainMenuScene);
+                SceneManager.LoadScene(SceneNumbers.MainMenu);
             }
         }
         else if (CanSkip && Second >= secondsBeforeSkipWorks)

@@ -12,6 +12,7 @@ using UnityEngine.UI;
 /// </summary>
 public static class MenuBuilder
 {
+    // Everything on the menu is measured from the middle of its parent: (0.5, 0.5) is half way across and half way up.
     private static readonly Vector2 Middle = new Vector2(0.5f, 0.5f);
 
     private static readonly Color TitleColor = new Color(0.9f, 0.87f, 0.8f);
@@ -23,6 +24,7 @@ public static class MenuBuilder
     private static readonly Color ButtonChosen = new Color(1f, 0.85f, 0.55f);
     private static readonly Color ButtonPressed = new Color(1f, 0.95f, 0.8f);
     private static readonly Vector2 ButtonSize = new Vector2(520f, 64f);
+    private const int ButtonFontSize = 34;
     private const float ButtonFadeSeconds = 0.12f;
 
     private const string Title = "Light in the Tunnel";
@@ -40,9 +42,35 @@ public static class MenuBuilder
         "On the mattress you are safe. In a quiet corner you can pray.\n" +
         "Hope keeps you moving. Do not let it run out.";
 
-    // The buttons of the first page, from the top down, this far apart.
+    // The buttons of the first page, from the top down, this far apart. They stand in the middle of the screen's width.
     private const float FirstButtonY = -40f;
     private const float ButtonSpacing = 70f;
+    private const float ButtonX = 0f;
+
+    // The weak glow behind the game's name: a square this wide, above the middle of the screen.
+    private static readonly Vector2 GlowPosition = new Vector2(0f, 230f);
+    private const float GlowWidth = 1500f;
+
+    // The first page: the game's name, the line under it, and the warning at the bottom of the screen.
+    private static readonly Vector2 TitlePosition = new Vector2(0f, 190f);
+    private static readonly Vector2 TitleSize = new Vector2(1600f, 160f);
+    private const int TitleFontSize = 104;
+    private static readonly Vector2 SubtitlePosition = new Vector2(0f, 95f);
+    private static readonly Vector2 SubtitleSize = new Vector2(1200f, 40f);
+    private const int SubtitleFontSize = 24;
+    private static readonly Vector2 WarningPosition = new Vector2(0f, -470f);
+    private static readonly Vector2 WarningSize = new Vector2(1400f, 36f);
+    private const int WarningFontSize = 20;
+
+    // The second page: its heading, the list of keys, and the Back button under the list.
+    private static readonly Vector2 HeadingPosition = new Vector2(0f, 300f);
+    private static readonly Vector2 HeadingSize = new Vector2(1200f, 90f);
+    private const int HeadingFontSize = 60;
+    private static readonly Vector2 KeysPosition = new Vector2(0f, 10f);
+    private static readonly Vector2 KeysSize = new Vector2(1300f, 480f);
+    private const int KeysFontSize = 26;
+    private const float KeysLineSpacing = 1.25f;
+    private static readonly Vector2 BackButtonPosition = new Vector2(0f, -300f);
 
     public static GameObject Build(GameObject hud, Font titleFont, Font smallFont)
     {
@@ -57,33 +85,33 @@ public static class MenuBuilder
         background.raycastTarget = true;
         CanvasGroup group = background.gameObject.AddComponent<CanvasGroup>();
 
-        Image glow = AddImage(background.transform, "Glow", Resources.Load<Sprite>("UI/Glow"), GlowColor, new Vector2(0f, 230f), Vector2.one * 1500f);
+        Image glow = AddImage(background.transform, "Glow", GameAssets.GlowSprite, GlowColor, GlowPosition, Vector2.one * GlowWidth);
         glow.gameObject.AddComponent<ImageFlicker>();
 
         Transform first = SetupTools.Child(background.transform, "First Page").AddComponent<RectTransform>();
-        AddText(first, "Title", titleFont, 104, TitleColor, new Vector2(0f, 190f), new Vector2(1600f, 160f)).text = Title;
-        AddText(first, "Subtitle", smallFont, 24, QuietColor, new Vector2(0f, 95f), new Vector2(1200f, 40f)).text = Subtitle;
+        AddText(first, "Title", titleFont, TitleFontSize, TitleColor, TitlePosition, TitleSize).text = Title;
+        AddText(first, "Subtitle", smallFont, SubtitleFontSize, QuietColor, SubtitlePosition, SubtitleSize).text = Subtitle;
         float y = FirstButtonY;
-        Button begin = AddButton(first, "Begin", smallFont, new Vector2(0f, y));
+        Button begin = AddButton(first, "Begin", smallFont, new Vector2(ButtonX, y));
         foreach (LevelSettings level in GameAssets.Levels)
         {
             y -= ButtonSpacing;
-            Button button = AddButton(first, level.menuLabel, smallFont, new Vector2(0f, y));
+            Button button = AddButton(first, level.menuLabel, smallFont, new Vector2(ButtonX, y));
             var fields = new UnityEditor.SerializedObject(button.gameObject.AddComponent<LoadSceneButton>());
             fields.FindProperty("sceneName").stringValue = level.sceneName;
             fields.ApplyModifiedPropertiesWithoutUndo();
         }
         y -= ButtonSpacing;
-        Button howTo = AddButton(first, "How to play", smallFont, new Vector2(0f, y));
-        AddText(first, "Warning", smallFont, 20, QuietColor, new Vector2(0f, -470f), new Vector2(1400f, 36f)).text = Warning;
+        Button howTo = AddButton(first, "How to play", smallFont, new Vector2(ButtonX, y));
+        AddText(first, "Warning", smallFont, WarningFontSize, QuietColor, WarningPosition, WarningSize).text = Warning;
 
         Transform second = SetupTools.Child(background.transform, "How to Play Page").AddComponent<RectTransform>();
-        AddText(second, "Heading", titleFont, 60, TitleColor, new Vector2(0f, 300f), new Vector2(1200f, 90f)).text = "How to play";
-        Text keys = AddText(second, "Keys", smallFont, 26, TitleColor, new Vector2(0f, 10f), new Vector2(1300f, 480f));
+        AddText(second, "Heading", titleFont, HeadingFontSize, TitleColor, HeadingPosition, HeadingSize).text = "How to play";
+        Text keys = AddText(second, "Keys", smallFont, KeysFontSize, TitleColor, KeysPosition, KeysSize);
         keys.alignment = TextAnchor.MiddleLeft;
-        keys.lineSpacing = 1.25f;
+        keys.lineSpacing = KeysLineSpacing;
         keys.text = Keys;
-        Button back = AddButton(second, "Back", smallFont, new Vector2(0f, -300f));
+        Button back = AddButton(second, "Back", smallFont, BackButtonPosition);
 
         MainMenu menu = background.gameObject.AddComponent<MainMenu>();
         SetupTools.SetField(menu, "gameStarted", GameAssets.GameStarted);
@@ -107,7 +135,7 @@ public static class MenuBuilder
     /// <summary>A button that is only words. The words change color when the button is chosen and when it is pressed.</summary>
     public static Button AddButton(Transform parent, string label, Font font, Vector2 position)
     {
-        Text text = AddText(parent, label + " Button", font, 34, Color.white, position, ButtonSize);
+        Text text = AddText(parent, label + " Button", font, ButtonFontSize, Color.white, position, ButtonSize);
         text.text = label;
         text.raycastTarget = true; // The words themselves are what the mouse clicks.
 

@@ -18,6 +18,17 @@ public class Carrier : MonoBehaviour
     /// <summary>How many things he carries right now.</summary>
     public int Count => carried.Count;
 
+    /// <summary>How many things of one kind he carries right now.</summary>
+    public int CountOf(ItemKind kind)
+    {
+        int count = 0;
+        foreach (Pickup pickup in carried)
+        {
+            count += pickup.Kind == kind ? 1 : 0;
+        }
+        return count;
+    }
+
     /// <summary>Raised when what he carries changes, so the HUD can follow.</summary>
     public event Action Changed;
 

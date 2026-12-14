@@ -14,6 +14,14 @@ public static class LevelPropBuilder
     // A thing stands this far from its wall, so the two don't flicker through each other.
     private const float WallGap = 0.02f;
 
+    // ---- angles, in degrees
+    private const float QuarterTurn = 90f;
+    private const float FullCircle = 360f;
+
+    // ---- how shiny the sacks and the cloth on the walls are (0 is chalk, 1 is a mirror)
+    private const float SackSmoothness = 0.05f;
+    private const float WallClothSmoothness = 0.05f;
+
     // ---- hiding places and sandbags
     private static readonly Vector3 HidingCrateSize = new Vector3(0.62f, 0.85f, 0.55f);
     private const int HidingCrateStack = 2; // Two crates on each other are taller than the hero's eyes.
@@ -22,10 +30,19 @@ public static class LevelPropBuilder
     private const int SandbagsInRow = 2;
     // When the hero has already dug behind the sandbags, he pulled them to one side, and the pile is this deep.
     private const float PulledAsidePileDepth = 0.45f;
+    // The whole pile is moved back by the bag's length divided by this (a quarter of a bag), so the shifted rows stay in the middle.
+    private const float PartOfBagThePileMovesBack = 4f;
+    private const int DeadEndWalls = 3; // A tile with walls on this many sides is a niche, and needs no crates to hide behind.
 
     // ---- rubble
     private const int RubbleStones = 7;
     private const float RubbleStoneSize = 0.32f;
+    // A stone is between this part of the stone size and this part plus one.
+    private const float RubbleSmallestStone = 0.5f;
+    // A stone is lower and less deep than it is wide.
+    private const float RubbleStoneHeightPart = 0.6f;
+    private const float RubbleStoneDepthPart = 0.8f;
+    private const float RubbleMaxTilt = 40f;
     private const float RubbleTriggerHeight = 1f;
     private const int RubbleSeed = 140; // A fixed seed, so the stones lie the same way every time the level is built.
 
@@ -39,6 +56,7 @@ public static class LevelPropBuilder
     private static readonly Color BrokenGlassColor = new Color(0.4f, 0.42f, 0.4f);
     private const float LampDrop = 0.45f;
     private const float LampWireThickness = 0.012f;
+    private const float BrokenGlassTilt = 40f;
 
     // ---- things on the walls
     private static readonly Vector2 FlagSize = new Vector2(1f, 0.5f);
@@ -58,19 +76,33 @@ public static class LevelPropBuilder
     private const float LegThickness = 0.03f;
     private static readonly Vector3 TableTopSize = new Vector3(0.7f, 0.04f, 0.45f);
     private const float TableHeight = 0.5f;
+    // The kettle stands left of the table's middle, and the two glasses right of it: one nearer the wall, one farther.
     private static readonly Vector3 KettleSize = new Vector3(0.14f, 0.1f, 0.14f);
+    private const float KettleSideways = -0.15f;
     private static readonly Vector3 CupSize = new Vector3(0.06f, 0.04f, 0.06f);
     private static readonly Color TeaGlassColor = new Color(0.75f, 0.45f, 0.2f);
+    private const float NearGlassSideways = 0.1f;
+    private const float NearGlassTowardWall = 0.08f;
+    private const float FarGlassSideways = 0.2f;
+    private const float FarGlassFromWall = 0.06f;
+    // The radio, with its antenna a third of its width from its middle, leaning.
     private static readonly Vector3 RadioSize = new Vector3(0.32f, 0.18f, 0.12f);
     private static readonly Color RadioColor = new Color(0.12f, 0.12f, 0.12f);
     private const float AntennaLength = 0.35f;
+    private const float AntennaPartOfWidth = 3f;
+    private const float AntennaLean = -20f;
+    private const float FanBaseSize = 0.3f;
     private const float FanPoleHeight = 1.1f;
     private const float FanHeadSize = 0.4f;
     private static readonly Vector3 RifleSize = new Vector3(0.05f, 0.9f, 0.07f);
     private const float RifleLean = 15f;
     private static readonly Vector3 GuardMattressSize = new Vector3(1.3f, 0.1f, 0.65f);
     private static readonly Color GuardMattressColor = new Color(0.55f, 0.3f, 0.28f);
+    // The bags of snacks lie in a row: each a little farther from the wall and turned more than the one before.
     private static readonly Vector3 SnackSize = new Vector3(0.16f, 0.06f, 0.22f);
+    private const float SnackSpacing = 1.2f; // In widths of a bag, from middle to middle.
+    private const float SnackStepFromWall = 0.05f;
+    private const float SnackTurnStep = 25f;
     private static readonly Color[] SnackColors = { new Color(0.9f, 0.3f, 0.2f), new Color(0.95f, 0.75f, 0.2f), new Color(0.3f, 0.5f, 0.85f) };
 
     // ---- the storeroom
@@ -78,10 +110,14 @@ public static class LevelPropBuilder
     private static readonly Vector3 BottleSize = new Vector3(0.08f, 0.13f, 0.08f);
     private static readonly Color WaterColor = new Color(0.55f, 0.8f, 1f);
     private const int BottlesInPack = 3; // A pack is 3 by 2 bottles.
+    private const int BottleRowsInPack = 2;
+    private const float BottleSpacing = 1.1f; // In widths of a bottle, from middle to middle.
     private static readonly Vector3 SackSize = new Vector3(0.55f, 0.32f, 0.4f);
+    private const float SackTurn = 8f;
     private static readonly Color BreadColor = new Color(0.8f, 0.6f, 0.35f);
     private static readonly Vector3 BreadSize = new Vector3(0.14f, 0.1f, 0.14f);
     private const int BreadLoaves = 3;
+    private const float BreadSpacing = 1.3f; // In widths of a loaf, from middle to middle.
     private static readonly Color WhiteSackColor = new Color(0.92f, 0.9f, 0.84f);
     private static readonly Color LooseBulbColor = new Color(0.9f, 0.88f, 0.75f);
     private const float LooseBulbSize = 0.09f;
@@ -92,16 +128,22 @@ public static class LevelPropBuilder
     private static readonly Color CableGlowColor = new Color(1f, 0.85f, 0.6f);
     private const float CableGlowRange = 1.8f;
     private const float CableGlowIntensity = 0.5f;
+    private const float CableGlowHeight = 0.4f;
 
     // ---- the tunnel he digs
     private static readonly Color RootColor = new Color(0.32f, 0.22f, 0.14f);
     private const int RootParts = 5;
     private const float RootThickness = 0.07f;
+    private const float RootHalfLength = 0.6f; // In the block's own units, where the whole block is 1 long.
+    // Every root leans and turns more than the one under it.
+    private const float RootFirstLean = 70f;
+    private const float RootLeanStep = 9f;
+    private const float RootTurnStep = 37f;
     private static readonly Color NightAirColor = new Color(0.55f, 0.65f, 0.9f);
     private const float NightAirIntensity = 0.5f;
     private const float NightAirRange = 3f;
 
-    private static Material Sack => GameAssets.Surface("Sack", "Sack", Color.white, 0.05f);
+    private static Material Sack => GameAssets.Surface("Sack", "Sack", Color.white, SackSmoothness);
     private static Material Stone => GameAssets.ConcreteWall;
 
     /// <summary>The things every map can have, the tutorial's too: bulbs, the bucket, puddles, and the pipe and cable along every corridor.</summary>
@@ -322,7 +364,6 @@ public static class LevelPropBuilder
         {
             walls += layout.IsWall(tile + side) ? 1 : 0;
         }
-        const int DeadEndWalls = 3;
         if (walls >= DeadEndWalls)
         {
             return;
@@ -365,7 +406,7 @@ public static class LevelPropBuilder
                 {
                     // Every second row is shifted by half a bag, like bricks.
                     float shift = row % 2 == 0 ? 0f : SandbagSize.x / 2f;
-                    float x = (along - (SandbagsInRow - 1) / 2f) * SandbagSize.x + shift - SandbagSize.x / 4f;
+                    float x = (along - (SandbagsInRow - 1) / 2f) * SandbagSize.x + shift - SandbagSize.x / PartOfBagThePileMovesBack;
                     var place = new Vector3(x, SandbagSize.y * (row + 0.5f), SandbagSize.z * (deep + 0.5f));
                     PropBuilder.Shape(anchor, "Sandbag", PrimitiveType.Cube, place, SandbagSize, Sack);
                 }
@@ -395,7 +436,7 @@ public static class LevelPropBuilder
         for (int i = 0; i < BreadLoaves; i++)
         {
             PropBuilder.Shape(bread.transform, "Loaf", PrimitiveType.Sphere,
-                new Vector3((i - 1) * BreadSize.x * 1.3f, AidCrateSize.y + BreadSize.y / 2f, AidCrateSize.z / 2f), BreadSize,
+                new Vector3((i - 1) * BreadSize.x * BreadSpacing, AidCrateSize.y + BreadSize.y / 2f, AidCrateSize.z / 2f), BreadSize,
                 GameAssets.Plain("Bread", BreadColor));
         }
         return bread;
@@ -418,7 +459,7 @@ public static class LevelPropBuilder
     {
         Transform lamp = LampFixture(parent, "Broken Lamp", layout, tile);
         PropBuilder.Shape(lamp, "Broken Glass", PrimitiveType.Sphere, Vector3.down * LampShadeSize.y, Vector3.one * LampShadeSize.y,
-            GameAssets.Plain("BrokenGlass", BrokenGlassColor)).transform.localRotation = Quaternion.Euler(0f, 0f, 40f);
+            GameAssets.Plain("BrokenGlass", BrokenGlassColor)).transform.localRotation = Quaternion.Euler(0f, 0f, BrokenGlassTilt);
     }
 
     /// <summary>The guards' strong light: a fixture with a bright bulb that doesn't flicker. Their room is lit, his cell is not.</summary>
@@ -447,17 +488,17 @@ public static class LevelPropBuilder
     public static GameObject CableCoil(Transform parent, LevelLayout layout, Vector2Int tile)
     {
         Transform coil = Anchor(parent, "Cable", layout, tile);
-        float partLength = 2f * Mathf.PI * CableCoilRadius / CableCoilParts;
+        float partLength = Waves.FullTurn * CableCoilRadius / CableCoilParts;
         for (int i = 0; i < CableCoilParts; i++)
         {
-            float angle = 360f * i / CableCoilParts;
+            float angle = FullCircle * i / CableCoilParts;
             Quaternion around = Quaternion.Euler(0f, angle, 0f);
             Vector3 place = new Vector3(0f, LegThickness, CableCoilRadius * 2f) + around * (Vector3.forward * CableCoilRadius);
             // A cylinder stands along Y, so it is laid down and turned along the circle.
             PropBuilder.Shape(coil, "Coil", PrimitiveType.Cylinder, place, new Vector3(LegThickness, partLength / 2f, LegThickness), PropBuilder.CableBlack)
-                .transform.localRotation = around * Quaternion.Euler(0f, 90f, 90f);
+                .transform.localRotation = around * Quaternion.Euler(0f, QuarterTurn, QuarterTurn);
         }
-        PropBuilder.Glow(coil, CableGlowColor, CableGlowRange, CableGlowIntensity).transform.localPosition = new Vector3(0f, 0.4f, CableCoilRadius * 2f);
+        PropBuilder.Glow(coil, CableGlowColor, CableGlowRange, CableGlowIntensity).transform.localPosition = new Vector3(0f, CableGlowHeight, CableCoilRadius * 2f);
         return coil.gameObject;
     }
 
@@ -471,9 +512,9 @@ public static class LevelPropBuilder
         for (int i = 0; i < RubbleStones; i++)
         {
             var place = new Vector3(((float)random.NextDouble() - 0.5f) * half * 2f, 0f, ((float)random.NextDouble() - 0.5f) * half * 2f);
-            float size = RubbleStoneSize * (0.5f + (float)random.NextDouble());
-            PropBuilder.Shape(rubble, "Stone", PrimitiveType.Cube, place, new Vector3(size, size * 0.6f, size * 0.8f), Stone)
-                .transform.localRotation = Quaternion.Euler((float)random.NextDouble() * 40f, (float)random.NextDouble() * 360f, 0f);
+            float size = RubbleStoneSize * (RubbleSmallestStone + (float)random.NextDouble());
+            PropBuilder.Shape(rubble, "Stone", PrimitiveType.Cube, place, new Vector3(size, size * RubbleStoneHeightPart, size * RubbleStoneDepthPart), Stone)
+                .transform.localRotation = Quaternion.Euler((float)random.NextDouble() * RubbleMaxTilt, (float)random.NextDouble() * FullCircle, 0f);
         }
         BoxCollider trigger = rubble.gameObject.AddComponent<BoxCollider>();
         trigger.isTrigger = true;
@@ -505,9 +546,9 @@ public static class LevelPropBuilder
         {
             // The block is scaled to the tile, so the roots are placed in its own units (from -0.5 to 0.5), sticking out of its faces.
             var place = new Vector3(0f, (i - RootParts / 2f) / RootParts, 0f);
-            Vector3 scale = new Vector3(RootThickness / layout.tileSize, 0.6f, RootThickness / layout.tileSize);
+            Vector3 scale = new Vector3(RootThickness / layout.tileSize, RootHalfLength, RootThickness / layout.tileSize);
             PropBuilder.Shape(block, "Root", PrimitiveType.Cylinder, place, scale, wood)
-                .transform.localRotation = Quaternion.Euler(70f + i * 9f, i * 37f, 0f);
+                .transform.localRotation = Quaternion.Euler(RootFirstLean + i * RootLeanStep, i * RootTurnStep, 0f);
         }
     }
 
@@ -517,7 +558,7 @@ public static class LevelPropBuilder
     private static void WallCloth(Transform anchor, string texture, Vector2 size)
     {
         PropBuilder.Shape(anchor, "Cloth", PrimitiveType.Cube, new Vector3(0f, WallThingHeight, ClothThickness),
-            new Vector3(size.x, size.y, ClothThickness), GameAssets.Surface(texture, texture, Color.white, 0.05f));
+            new Vector3(size.x, size.y, ClothThickness), GameAssets.Surface(texture, texture, Color.white, WallClothSmoothness));
     }
 
     private static void ElectricPanel(Transform anchor)
@@ -554,10 +595,10 @@ public static class LevelPropBuilder
         PropBuilder.Shape(anchor, "Top", PrimitiveType.Cube, new Vector3(0f, TableHeight, middle), TableTopSize, PropBuilder.Wood);
         Legs(anchor, new Vector2(TableTopSize.x, TableTopSize.z), TableHeight, middle, PropBuilder.Wood);
         float onTop = TableHeight + TableTopSize.y / 2f;
-        PropBuilder.Shape(anchor, "Kettle", PrimitiveType.Cylinder, new Vector3(-0.15f, onTop + KettleSize.y, middle), KettleSize, PropBuilder.Metal);
+        PropBuilder.Shape(anchor, "Kettle", PrimitiveType.Cylinder, new Vector3(KettleSideways, onTop + KettleSize.y, middle), KettleSize, PropBuilder.Metal);
         Material tea = GameAssets.Plain("Tea", TeaGlassColor);
-        PropBuilder.Shape(anchor, "Glass", PrimitiveType.Cylinder, new Vector3(0.1f, onTop + CupSize.y, middle - 0.08f), CupSize, tea);
-        PropBuilder.Shape(anchor, "Glass", PrimitiveType.Cylinder, new Vector3(0.2f, onTop + CupSize.y, middle + 0.06f), CupSize, tea);
+        PropBuilder.Shape(anchor, "Glass", PrimitiveType.Cylinder, new Vector3(NearGlassSideways, onTop + CupSize.y, middle - NearGlassTowardWall), CupSize, tea);
+        PropBuilder.Shape(anchor, "Glass", PrimitiveType.Cylinder, new Vector3(FarGlassSideways, onTop + CupSize.y, middle + FarGlassFromWall), CupSize, tea);
     }
 
     /// <summary>Four thin legs under a top of this size, standing on the floor.</summary>
@@ -577,19 +618,18 @@ public static class LevelPropBuilder
     {
         PropBuilder.Shape(anchor, "Radio", PrimitiveType.Cube, new Vector3(0f, RadioSize.y / 2f, RadioSize.z / 2f + WallGap), RadioSize,
             GameAssets.Plain("Radio", RadioColor));
-        PropBuilder.Shape(anchor, "Antenna", PrimitiveType.Cylinder, new Vector3(RadioSize.x / 3f, RadioSize.y + AntennaLength / 2f, RadioSize.z / 2f),
-            new Vector3(LegThickness / 2f, AntennaLength / 2f, LegThickness / 2f), PropBuilder.Metal).transform.localRotation = Quaternion.Euler(0f, 0f, -20f);
+        PropBuilder.Shape(anchor, "Antenna", PrimitiveType.Cylinder, new Vector3(RadioSize.x / AntennaPartOfWidth, RadioSize.y + AntennaLength / 2f, RadioSize.z / 2f),
+            new Vector3(LegThickness / 2f, AntennaLength / 2f, LegThickness / 2f), PropBuilder.Metal).transform.localRotation = Quaternion.Euler(0f, 0f, AntennaLean);
     }
 
     private static void Fan(Transform anchor)
     {
-        const float baseSize = 0.3f;
-        PropBuilder.Shape(anchor, "Base", PrimitiveType.Cylinder, new Vector3(0f, LegThickness, baseSize), new Vector3(baseSize, LegThickness, baseSize), PropBuilder.Metal);
-        PropBuilder.Shape(anchor, "Pole", PrimitiveType.Cylinder, new Vector3(0f, FanPoleHeight / 2f, baseSize),
+        PropBuilder.Shape(anchor, "Base", PrimitiveType.Cylinder, new Vector3(0f, LegThickness, FanBaseSize), new Vector3(FanBaseSize, LegThickness, FanBaseSize), PropBuilder.Metal);
+        PropBuilder.Shape(anchor, "Pole", PrimitiveType.Cylinder, new Vector3(0f, FanPoleHeight / 2f, FanBaseSize),
             new Vector3(LegThickness, FanPoleHeight / 2f, LegThickness), PropBuilder.Metal);
         // The head is a flat round cage that faces into the room.
-        PropBuilder.Shape(anchor, "Head", PrimitiveType.Cylinder, new Vector3(0f, FanPoleHeight, baseSize),
-            new Vector3(FanHeadSize, LegThickness, FanHeadSize), GameAssets.Plain("Plastic", PlasticColor)).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        PropBuilder.Shape(anchor, "Head", PrimitiveType.Cylinder, new Vector3(0f, FanPoleHeight, FanBaseSize),
+            new Vector3(FanHeadSize, LegThickness, FanHeadSize), GameAssets.Plain("Plastic", PlasticColor)).transform.localRotation = Quaternion.Euler(QuarterTurn, 0f, 0f);
     }
 
     /// <summary>A rifle that leans against the wall.</summary>
@@ -610,8 +650,8 @@ public static class LevelPropBuilder
     {
         for (int i = 0; i < SnackColors.Length; i++)
         {
-            PropBuilder.Shape(anchor, "Snack", PrimitiveType.Cube, new Vector3((i - 1) * SnackSize.x * 1.2f, SnackSize.y / 2f, SnackSize.z / 2f + 0.05f * i),
-                SnackSize, GameAssets.Plain("Snack" + i, SnackColors[i])).transform.localRotation = Quaternion.Euler(0f, i * 25f, 0f);
+            PropBuilder.Shape(anchor, "Snack", PrimitiveType.Cube, new Vector3((i - 1) * SnackSize.x * SnackSpacing, SnackSize.y / 2f, SnackSize.z / 2f + SnackStepFromWall * i),
+                SnackSize, GameAssets.Plain("Snack" + i, SnackColors[i])).transform.localRotation = Quaternion.Euler(0f, i * SnackTurnStep, 0f);
         }
     }
 
@@ -628,9 +668,9 @@ public static class LevelPropBuilder
         Material water = GameAssets.Plain("WaterPack", WaterColor);
         for (int x = 0; x < BottlesInPack; x++)
         {
-            for (int z = 0; z < 2; z++)
+            for (int z = 0; z < BottleRowsInPack; z++)
             {
-                var place = new Vector3((x - 1) * BottleSize.x * 1.1f, BottleSize.y, (z + 0.5f) * BottleSize.z * 1.1f + WallGap);
+                var place = new Vector3((x - 1) * BottleSize.x * BottleSpacing, BottleSize.y, (z + 0.5f) * BottleSize.z * BottleSpacing + WallGap);
                 PropBuilder.Shape(anchor, "Bottle", PrimitiveType.Cylinder, place, BottleSize, water);
             }
         }
@@ -639,6 +679,6 @@ public static class LevelPropBuilder
     private static void FlourSack(Transform anchor)
     {
         PropBuilder.Shape(anchor, "Flour Sack", PrimitiveType.Cube, new Vector3(0f, SackSize.y / 2f, SackSize.z / 2f + WallGap), SackSize, Sack)
-            .transform.localRotation = Quaternion.Euler(0f, 8f, 0f);
+            .transform.localRotation = Quaternion.Euler(0f, SackTurn, 0f);
     }
 }

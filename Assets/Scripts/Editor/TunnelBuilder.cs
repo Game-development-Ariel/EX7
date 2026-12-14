@@ -14,6 +14,7 @@ public static class TunnelBuilder
     // The two materials of every tile's mesh, in this order.
     private const int Floor = 0;
     private const int Concrete = 1;
+    private const int TunnelMaterials = 2;
 
     // One copy of a texture covers this many meters, so the casting lines of the concrete are 0.6 meters apart.
     private const float MetersPerTexture = 2.4f;
@@ -26,6 +27,9 @@ public static class TunnelBuilder
 
     private const float FloorColliderThickness = 0.5f;
 
+    // A direction with more than this much of X in it runs along X, and not along Z.
+    private const float MostlyAlongX = 0.5f;
+
     // The four neighbors of a tile: how the column and the row change, and which way that is in the world.
     // Row 0 is the north side of the map, and north is +Z.
     private static readonly (int Column, int Row, Vector3 Direction)[] Neighbors =
@@ -33,6 +37,7 @@ public static class TunnelBuilder
         (0, -1, Vector3.forward), (1, 0, Vector3.right), (0, 1, Vector3.back), (-1, 0, Vector3.left),
     };
 
+    /// <summary>The shape of the ceiling over a tile: flat in a room, or an arch along the passage.</summary>
     private enum Ceiling
     {
         Flat,
@@ -127,7 +132,7 @@ public static class TunnelBuilder
 
     private static Mesh BuildTile(LevelLayout layout, int column, int row)
     {
-        var parts = new MeshParts(2, MetersPerTexture);
+        var parts = new MeshParts(TunnelMaterials, MetersPerTexture);
         Vector3 center = layout.TileCenter(column, row);
         float half = layout.tileSize / 2f;
 
@@ -185,7 +190,7 @@ public static class TunnelBuilder
     private static bool ArchPointsAt(LevelLayout layout, int column, int row, Vector3 direction)
     {
         Ceiling ceiling = CeilingOf(layout, column, row);
-        bool directionAlongX = Mathf.Abs(direction.x) > 0.5f;
+        bool directionAlongX = Mathf.Abs(direction.x) > MostlyAlongX;
         return (ceiling == Ceiling.ArchAlongX && directionAlongX) || (ceiling == Ceiling.ArchAlongZ && !directionAlongX);
     }
 

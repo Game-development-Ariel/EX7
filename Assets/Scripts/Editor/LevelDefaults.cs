@@ -23,8 +23,9 @@ public static class LevelDefaults
     // The vision: the guard of the electrical room "sits twenty seconds" before he walks.
     private const float SeatedSeconds = 20f;
     // The guard who checks the cell waits in the guards' room this long, so with his walk there and back
-    // his whole round is about sixty seconds, as in the vision.
-    private const float CellCheckWaitSeconds = 27f;
+    // his whole round is about a minute and a half. The vision says sixty seconds, but the bots of the playtest
+    // showed that a careful trip to the dig and back takes about that long, so no time was left to dig.
+    private const float CellCheckWaitSeconds = 55f;
     // He looks at the cell door this long before he goes back.
     private const float AtTheDoorSeconds = 3f;
     // The tutorial's guard stands a moment at every corner of the ring.
@@ -36,13 +37,13 @@ public static class LevelDefaults
     // The cameras of each level. The cone angles are from topic 1.2 of the design (45, 60, 75 degrees).
     // The hardest level's camera turns fastest: the design has a camera that turns every eight seconds.
     private const float EasyCone = 45f;
-    private const float MediumCone = 60f;
-    private const float HardCone = 75f;
+    private const float MediumCone = 45f;
+    private const float HardCone = 60f;
     private const float NormalSweep = 90f;
     private const float WideSweep = 120f;
     private const float EasySweepSeconds = 12f;
-    private const float MediumSweepSeconds = 10f;
-    private const float HardSweepSeconds = 8f;
+    private const float MediumSweepSeconds = 12f;
+    private const float HardSweepSeconds = 10f;
 
     private static readonly string[] TutorialRows =
     {
@@ -236,10 +237,10 @@ public static class LevelDefaults
         level.foodIsOptional = true;
         level.buildTheLamp = true;
         level.hasBreakingPoint = true;
-        level.hopeAtStart = 40;
+        level.hopeAtStart = 50;
         level.hopeCeiling = 75;
         level.hopeLostPerMinute = 3f;
-        level.hopeLostWhenCaught = 10;
+        level.hopeLostWhenCaught = 8;
         level.prayerSeconds = 5f;
         level.secondsBetweenPrayers = 90f;
         level.verses = new[] { LiftMyEyes, WaitForTheLord };
@@ -262,7 +263,7 @@ public static class LevelDefaults
         level.hopeAtStart = 50;
         level.hopeCeiling = 60;
         level.hopeLostPerMinute = 3f;
-        level.hopeLostWhenCaught = 20;
+        level.hopeLostWhenCaught = 15;
         level.prayerSeconds = 6f;
         level.secondsBetweenPrayers = 120f;
         level.verses = new[] { HopeForYourFuture, LiftMyEyes };

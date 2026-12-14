@@ -16,9 +16,9 @@ MonoBehaviour:
   sceneName: LevelMedium
   caption: Day 140.
   layout: {fileID: 11400000, guid: 9f0e61615be0642c4b5067df53ad94d5, type: 2}
-  cameraConeAngle: 60
+  cameraConeAngle: 45
   cameraSweepAngle: 90
-  cameraSweepSeconds: 10
+  cameraSweepSeconds: 12
   cameraRange: 9
   openingThought: 'Day 140. I am weaker. But I have a plan.
 
@@ -34,10 +34,10 @@ MonoBehaviour:
   buildTheLamp: 1
   hasBreakingPoint: 1
   canWriteOnSandbag: 0
-  hopeAtStart: 40
+  hopeAtStart: 50
   hopeCeiling: 75
   hopeLostPerMinute: 3
-  hopeLostWhenCaught: 10
+  hopeLostWhenCaught: 8
   prayerSeconds: 5
   secondsBetweenPrayers: 90
   verses:

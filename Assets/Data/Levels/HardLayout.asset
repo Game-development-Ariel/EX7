@@ -70,7 +70,7 @@ MonoBehaviour:
     speed: 1.4
   - stops:
     - tile: {x: 20, y: 4}
-      seconds: 27
+      seconds: 55
     - tile: {x: 20, y: 5}
       seconds: 0
     - tile: {x: 8, y: 5}

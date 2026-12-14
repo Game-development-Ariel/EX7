@@ -16,9 +16,9 @@ MonoBehaviour:
   sceneName: LevelHard
   caption: Tonight.
   layout: {fileID: 11400000, guid: 5de6adde0946246d8a1285b3434b7832, type: 2}
-  cameraConeAngle: 75
+  cameraConeAngle: 60
   cameraSweepAngle: 120
-  cameraSweepSeconds: 8
+  cameraSweepSeconds: 10
   cameraRange: 9
   openingThought: 'Tonight. Seven meters, and I am out.
 
@@ -37,7 +37,7 @@ MonoBehaviour:
   hopeAtStart: 50
   hopeCeiling: 60
   hopeLostPerMinute: 3
-  hopeLostWhenCaught: 20
+  hopeLostWhenCaught: 15
   prayerSeconds: 6
   secondsBetweenPrayers: 120
   verses:

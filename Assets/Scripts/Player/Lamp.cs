@@ -1,26 +1,41 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// The light the hero builds from two cables and a bulb. Until now light meant being seen. This one is his.
-/// He lights it only while he digs, because digging in the dark takes twice as long.
+/// He turns it on and off himself, with the lamp key. In his tunnel he needs it to see the earth, but a guard who is close
+/// sees it through the cloth, so it is a choice: light to work, dark to hide.
 /// On the last night it has a battery: it burns down only while the lamp is lit, and when it is empty he digs in the dark.
+/// When he is caught the lamp goes out.
 /// </summary>
 public class Lamp : MonoBehaviour
 {
     [Tooltip("The light of the lamp, a child of the hero's head. It is on only while the lamp is lit")]
     [SerializeField] private Light lampLight;
 
+    [Tooltip("The bulb in his hand. It is seen only while the lamp is lit. Can be empty")]
+    [SerializeField] private GameObject bulbInHand;
+
     [Tooltip("True when the hero has the lamp from the start of the level (the last night)")]
     [SerializeField] private bool isBuilt;
 
-    [Tooltip("Seconds the lamp can be lit in this level. 0 means it never runs out. The design: 65 on the last night")]
+    [Tooltip("Seconds the lamp can be lit in this level. 0 means it never runs out. 80 on the last night")]
     [SerializeField] private float batterySeconds;
 
     [Tooltip("Raised when the parts are home. The lamp is built then. Can be empty when he has it from the start")]
     [SerializeField] private GameEvent buildWhenRaised;
 
+    [Tooltip("Raised when he is caught. The lamp goes out")]
+    [SerializeField] private GameEvent playerCaught;
+
+    [Tooltip("Raised every time he turns the lamp on or off. The click sound listens to it")]
+    [SerializeField] private GameEvent lampSwitched;
+
+    [Tooltip("The lamp key. F by default")]
+    [SerializeField] private InputAction switchAction = new InputAction(type: InputActionType.Button);
+
     private float secondsLeft;
-    private bool wantsLight;
+    private bool isOn;
 
     public bool IsBuilt => isBuilt;
 
@@ -30,17 +45,24 @@ public class Lamp : MonoBehaviour
     /// <summary>The part of the battery that is left, from 0 to 1.</summary>
     public float BatteryPart => HasBattery ? secondsLeft / batterySeconds : 1f;
 
-    /// <summary>True while the lamp really gives light: it is built, it is wanted, and the battery is not empty.</summary>
-    public bool IsLit => isBuilt && wantsLight && (!HasBattery || secondsLeft > 0f);
+    /// <summary>True while the lamp really gives light: it is built, it is turned on, and the battery is not empty.</summary>
+    public bool IsLit => isBuilt && isOn && (!HasBattery || secondsLeft > 0f);
 
     private void Awake()
     {
         secondsLeft = batterySeconds;
-        lampLight.enabled = false;
+        if (switchAction.bindings.Count == 0)
+        {
+            switchAction.AddBinding(DefaultKeys.Lamp);
+            switchAction.AddBinding(DefaultKeys.PadLamp);
+        }
+        Show();
     }
 
     private void OnEnable()
     {
+        switchAction.Enable();
+        playerCaught.Subscribe(GoOut);
         if (buildWhenRaised != null)
         {
             buildWhenRaised.Subscribe(Build);
@@ -49,6 +71,8 @@ public class Lamp : MonoBehaviour
 
     private void OnDisable()
     {
+        switchAction.Disable();
+        playerCaught.Unsubscribe(GoOut);
         if (buildWhenRaised != null)
         {
             buildWhenRaised.Unsubscribe(Build);
@@ -60,18 +84,32 @@ public class Lamp : MonoBehaviour
         isBuilt = true;
     }
 
-    /// <summary>The dig site asks for light while the hero digs, and gives it up when he stops.</summary>
-    public void SetWanted(bool wanted)
+    private void GoOut()
     {
-        wantsLight = wanted;
+        isOn = false;
     }
 
     private void Update()
     {
+        // While the game is paused the key does nothing.
+        if (isBuilt && Time.timeScale > 0f && switchAction.WasPressedThisFrame())
+        {
+            isOn = !isOn;
+            lampSwitched.Raise();
+        }
         if (IsLit && HasBattery)
         {
             secondsLeft = Mathf.Max(0f, secondsLeft - Time.deltaTime);
         }
+        Show();
+    }
+
+    private void Show()
+    {
         lampLight.enabled = IsLit;
+        if (bulbInHand != null)
+        {
+            bulbInHand.SetActive(IsLit);
+        }
     }
 }

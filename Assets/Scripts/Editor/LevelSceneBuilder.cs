@@ -16,7 +16,6 @@ public static class LevelSceneBuilder
     private const float AmbienceVolume = 0.45f;
     // A negative angle swings the cell door away from the cell, into the corridor.
     private const float CellDoorOpenAngle = -100f;
-    private const float DiggingVolume = 0.5f;
     // The electrical room's door stands open this wide, as wide as the cell door swings when it opens.
     private const float InnerDoorOpenAngle = 100f;
 
@@ -151,9 +150,11 @@ public static class LevelSceneBuilder
         SetupTools.SetField(settings, "pictureLook", PostFxBuilder.Build(head.GetComponent<Camera>()));
 
         LevelGame built = LevelGameBuilder.Build(level, dressing, digLayers, game, hero, head, mattress, guardWalks);
+        // A guard who hears him dig is a danger too: the screen edges and the heartbeat show it.
+        SetupTools.SetField(danger, "hearing", built.Hearing);
         SetupTools.SetField(hero.GetComponent<PlayerFreeze>(), "dayLost", GameAssets.DayLost);
         StopAtTheEndOfTheDay(game, eyes);
-        BuildSounds(danger, Object.FindAnyObjectByType<DigSite>());
+        BuildSounds(danger, Object.FindAnyObjectByType<DigSite>(), built.Hope);
         HudBuilder.BuildForLevel(game, danger, level, built);
         HeroBuilder.ConnectToScene(hero, head);
 
@@ -263,13 +264,14 @@ public static class LevelSceneBuilder
 
     /// <summary>
     /// When the level is won or the day is lost nobody catches any more: the eyes of the guards and the cameras,
-    /// the check of the cell and the bombings (which would turn the cameras on again) are turned off.
+    /// the guards' ears at the tunnel, the check of the cell and the bombings (which would turn the cameras on again) are turned off.
     /// The rules of the round and the last prayer are turned off too, so a day that was lost can't be won after it,
     /// and a day that was won can't be lost after it.
     /// </summary>
     private static void StopAtTheEndOfTheDay(GameObject game, List<Object> eyes)
     {
         var stopped = new List<Object>(eyes);
+        stopped.AddRange(Object.FindObjectsByType<GuardHearing>(FindObjectsSortMode.None));
         stopped.AddRange(Object.FindObjectsByType<CellCheck>(FindObjectsSortMode.None));
         stopped.AddRange(Object.FindObjectsByType<Bombing>(FindObjectsSortMode.None));
         stopped.AddRange(Object.FindObjectsByType<LevelRound>(FindObjectsSortMode.None));
@@ -303,7 +305,7 @@ public static class LevelSceneBuilder
         }
     }
 
-    private static void BuildSounds(DangerMeter danger, DigSite digSite)
+    private static void BuildSounds(DangerMeter danger, DigSite digSite, Hope hope)
     {
         var sounds = new GameObject("Sounds");
         AudioSource ambience = SceneBuilder.AddSource(sounds.transform, "Ambience", GameAssets.Sound("Ambience"), AmbienceVolume);
@@ -312,11 +314,10 @@ public static class LevelSceneBuilder
         AudioSource heart = SceneBuilder.AddSource(sounds.transform, "Heartbeat", GameAssets.Sound("Heartbeat"), 0f);
         SetupTools.SetField(heart.gameObject.AddComponent<Heartbeat>(), "danger", danger);
 
-        // The scraping of earth, for as long as he digs.
+        // The spoon in the earth, the earth that falls, the stones and his breath.
         if (digSite != null)
         {
-            AudioSource digging = SceneBuilder.AddSource(sounds.transform, "Digging", GameAssets.Sound("Dig"), DiggingVolume);
-            SetupTools.SetField(digging.gameObject.AddComponent<DiggingSound>(), "digSite", digSite);
+            DigBuilder.BuildSounds(sounds.transform, digSite, hope);
         }
 
         GameObject effects = SceneBuilder.AddSource(sounds.transform, "Effects", null, 1f).gameObject;
@@ -327,6 +328,7 @@ public static class LevelSceneBuilder
         SceneBuilder.AddSound(effects, GameAssets.TaskDone, "Memory");
         SceneBuilder.AddSound(effects, GameAssets.Prayed, "Memory");
         SceneBuilder.AddSound(effects, GameAssets.LampBuilt, "Click");
+        SceneBuilder.AddSound(effects, GameAssets.LampSwitched, "Click");
         SceneBuilder.AddSound(effects, GameAssets.PowerOut, "Rumble");
         SceneBuilder.AddSound(effects, GameAssets.LevelWon, "Win");
     }

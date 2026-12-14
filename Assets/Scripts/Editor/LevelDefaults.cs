@@ -199,11 +199,19 @@ public static class LevelDefaults
         return new[] { easy, medium, hard };
     }
 
-    // The verses of the design's table, in English. Each level says its own, in this order.
-    private const string WaitForTheLord = "\"Wait for the Lord. Be strong, and let your heart take courage.\"\nPsalms 27:14";
-    private const string KeeperOfIsrael = "\"Behold, He who keeps Israel will neither slumber nor sleep.\"\nPsalms 121:4";
-    private const string LiftMyEyes = "\"I lift up my eyes to the mountains. From where will my help come?\nMy help comes from the Lord, maker of heaven and earth.\"\nPsalms 121:1-2";
-    private const string HopeForYourFuture = "\"There is hope for your future, says the Lord,\nand your children will come back to their own border.\"\nJeremiah 31:17";
+    // The verses of the design's table, in Hebrew, as they are written in the Bible, without vowel points.
+    // The name of God is written as it is in everyday print. Each level says its own verses, in this order.
+    // The lines are short and broken by hand, because the Text can't wrap Hebrew (see HebrewLine).
+    // Psalms 27:14, without its last words: "Wait for the Lord. Be strong, and let your heart take courage."
+    private const string WaitForTheLord = "\"קוה אל ה' חזק ויאמץ לבך\"\nתהלים כז, יד";
+    // Psalms 121:4: "Behold, He who keeps Israel will neither slumber nor sleep."
+    private const string KeeperOfIsrael = "\"הנה לא ינום ולא יישן שומר ישראל\"\nתהלים קכא, ד";
+    // Psalms 121:1-2, without the title "A song of ascents": "I lift up my eyes to the mountains. From where will
+    // my help come? My help comes from the Lord, maker of heaven and earth."
+    private const string LiftMyEyes = "\"אשא עיני אל ההרים מאין יבא עזרי\nעזרי מעם ה' עשה שמים וארץ\"\nתהלים קכא, א-ב";
+    // Jeremiah 31:16 in the common Hebrew numbering, 31:17 in the English one: "And there is hope for your future,
+    // says the Lord, and the children will come back to their own border."
+    private const string HopeForYourFuture = "\"ויש תקוה לאחריתך נאם ה'\nושבו בנים לגבולם\"\nירמיהו לא, טז";
 
     // Stage 2 of the design, "day 23": learn the guard, find the marks and the soft wall, and bring food. One guard, one camera.
     // The hope numbers are the design's table "the progress between the stages", and the price of a catch is topic 1.2 (5, 10, 20).
@@ -250,7 +258,7 @@ public static class LevelDefaults
     }
 
     // Stage 4, "the night": dig the last seven meters and the root, in a few trips. Three guards, and the third checks the cell
-    // about every minute: whoever is not on the mattress then is caught. The lamp has a battery of 65 seconds.
+    // about every minute: whoever is not on the mattress then is caught. The lamp has a battery of 80 seconds.
     private static void FillHard(LevelSettings level)
     {
         level.openingThought = "Tonight. Seven meters, and I am out.\nHe looks into the cell every minute. I must be on the mattress when he does.";
@@ -269,7 +277,7 @@ public static class LevelDefaults
         level.verses = new[] { HopeForYourFuture, LiftMyEyes };
         level.digSecondsPerMeter = 6f;
         level.startsWithLamp = true;
-        level.lampBatterySeconds = 65f;
+        level.lampBatterySeconds = 80f;
         level.secondsBetweenBombings = 70f;
         level.secondsWithoutPower = 6f;
         // The third guard of the list checks the cell, and the third stop of his route is the cell door.

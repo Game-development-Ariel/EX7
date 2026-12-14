@@ -35,11 +35,13 @@ public static class MenuBuilder
         "W A S D    walk\n" +
         "E          use what is in front of you. Hold it to dig or to pray\n" +
         "SHIFT      stand still and listen for the guards\n" +
+        "F          your lamp, on and off (from day 140)\n" +
         "ENTER      skip the opening, and go on after a day\n" +
         "ESC        pause\n\n" +
         "Do the tasks of the day, and come back to the mattress.\n" +
         "Stay out of the light of the guards and the cameras.\n" +
         "On the mattress you are safe. In a quiet corner you can pray.\n" +
+        "In your tunnel you need the lamp to dig. When steps come close: stop, light out, wait.\n" +
         "Hope keeps you moving. Do not let it run out.";
 
     // The buttons of the first page, from the top down, this far apart. They stand in the middle of the screen's width.

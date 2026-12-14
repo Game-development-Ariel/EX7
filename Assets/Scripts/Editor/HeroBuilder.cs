@@ -16,6 +16,9 @@ public static class HeroBuilder
     private const float NearClip = 0.05f;
     private static readonly Color HeroLightColor = new Color(1f, 0.9f, 0.76f);
 
+    /// <summary>The name of the weak light around the hero, under his head. The dark of the tunnel he digs dims it.</summary>
+    public const string WeakLightName = "Light Around Hero";
+
     /// <summary>Builds the hero standing at a place and facing a direction. The head is the camera, which other parts follow.</summary>
     public static GameObject Build(Vector3 place, Vector3 facing, out Transform head)
     {
@@ -59,7 +62,7 @@ public static class HeroBuilder
         });
 
         // The weak light around the hero. It has no shadows, so it never draws the hero's own shadow on the wall.
-        Light light = SetupTools.Child(head, "Light Around Hero").AddComponent<Light>();
+        Light light = SetupTools.Child(head, WeakLightName).AddComponent<Light>();
         light.type = LightType.Point;
         light.color = HeroLightColor;
         HopeLight hopeLight = hero.AddComponent<HopeLight>();

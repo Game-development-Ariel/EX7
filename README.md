@@ -78,6 +78,7 @@
 * **עכבר:** מבט. הלחיצה הראשונה תופסת את העכבר, ו-Esc משחרר אותו.
 * **WASD או חצים:** הליכה.
 * **E:** להשתמש במה שמולך: לפתוח דלת, לקחת חפץ, לגעת בסימנים. בדברים שלוקחים זמן (לחפור, להזיז שקים, להתפלל) **מחזיקים** את E עד שהפס מתמלא. מה שנעשה עד עכשיו נשמר גם אם עוזבים באמצע.
+* **F:** להדליק ולכבות את המנורה (מיום 140, אחרי שבונים אותה). במנהרה שהגיבור חופר אין אור אחר.
 * **Shift שמאלי (בעמידה):** להקשיב. כל עוד מקשיבים רואים סימן קטן בכיוון של כל שומר קרוב, גם מאחורי קיר.
 * **Esc או P:** חלון עצירה, עם הגדרות מהירות (עוצמת קול, מהירות עכבר, בהירות), Restart ו-Main menu.
 * **Enter או רווח:** דילוג על הפתיחה. Enter גם ממשיך לרמה הבאה אחרי סוף רמה.
@@ -170,9 +171,9 @@
 | מחלקה | מה היא בונה |
 |---|---|
 | [SceneBuilder](Assets/Scripts/Editor/SceneBuilder.cs) | את כל הסצנה של שלב הלימוד: מבקש את החלקים משאר הבונים ומחבר אותם |
-| [LevelSceneBuilder](Assets/Scripts/Editor/LevelSceneBuilder.cs) | את הסצנה של כל רמה מהנכס שלה ([הבנייה](Assets/Scripts/Editor/LevelSceneBuilder.cs#L73)). לפני הבנייה [בודק את המפה](Assets/Scripts/Editor/LevelSceneBuilder.cs#L41) וכותב כל בעיה |
+| [LevelSceneBuilder](Assets/Scripts/Editor/LevelSceneBuilder.cs) | את הסצנה של כל רמה מהנכס שלה ([הבנייה](Assets/Scripts/Editor/LevelSceneBuilder.cs#L72)). לפני הבנייה [בודק את המפה](Assets/Scripts/Editor/LevelSceneBuilder.cs#L40) וכותב כל בעיה |
 | [LevelDefaults](Assets/Scripts/Editor/LevelDefaults.cs) | את הערכים הראשונים של נכסי הרמות: [המפות מהחזון](Assets/Scripts/Editor/LevelDefaults.cs#L59), [המסלולים](Assets/Scripts/Editor/LevelDefaults.cs#L141) מהטקסט שמתחת לכל מפה, ו[התפאורה](Assets/Scripts/Editor/LevelDefaults.cs#L210) מנושא 8. רץ רק כשנכס חסר |
-| [LevelPropBuilder](Assets/Scripts/Editor/LevelPropBuilder.cs) | את החפצים של הרמות: [מסתורים](Assets/Scripts/Editor/LevelPropBuilder.cs#L330), [שקי חול](Assets/Scripts/Editor/LevelPropBuilder.cs#L366), [הריסות](Assets/Scripts/Editor/LevelPropBuilder.cs#L458), [אדמה שעוד לא נחפרה](Assets/Scripts/Editor/LevelPropBuilder.cs#L482), ו[התפאורה של כל אזור](Assets/Scripts/Editor/LevelPropBuilder.cs#L197) |
+| [LevelPropBuilder](Assets/Scripts/Editor/LevelPropBuilder.cs) | את החפצים של הרמות: [מסתורים](Assets/Scripts/Editor/LevelPropBuilder.cs#L323), [שקי חול](Assets/Scripts/Editor/LevelPropBuilder.cs#L359), [הריסות](Assets/Scripts/Editor/LevelPropBuilder.cs#L451), [אדמה שעוד לא נחפרה](Assets/Scripts/Editor/LevelPropBuilder.cs#L475), ו[התפאורה של כל אזור](Assets/Scripts/Editor/LevelPropBuilder.cs#L190) |
 | [CameraBuilder](Assets/Scripts/Editor/CameraBuilder.cs), [HeroBuilder](Assets/Scripts/Editor/HeroBuilder.cs) | את מצלמת האבטחה (גוף, עדשה, חרוט אור וזמזום), ואת הגיבור שמשותף לכל הסצנות |
 | [TunnelBuilder](Assets/Scripts/Editor/TunnelBuilder.cs), [MeshParts](Assets/Scripts/Editor/MeshParts.cs) | את הקירות, הרצפה והתקרה מהמפה. משבצת עם קירות משני הצדדים היא מסדרון ומקבלת תקרה מקושתת |
 | [TextureFactory](Assets/Scripts/Editor/TextureFactory.cs) | את הטקסטורות (בטון, אדמה, מתכת, עץ, בד, שק, דגל פלסטין, דגל חמאס, מפה) ואת מפות הנורמלים שלהן, מרעש שחוזר על עצמו בלי תפר |
@@ -180,7 +181,7 @@
 | [GuardBuilder](Assets/Scripts/Editor/GuardBuilder.cs) | את השומר ואת אלומת הפנס שלו |
 | [PostFxBuilder](Assets/Scripts/Editor/PostFxBuilder.cs) | את מראה התמונה: זוהר (bloom), שוליים כהים, גרעיניות וצבעים דהויים וחמים |
 | [PauseMenuBuilder](Assets/Scripts/Editor/PauseMenuBuilder.cs) | את חלון העצירה ואת שלושת המחוונים שלו |
-| [MenuBuilder](Assets/Scripts/Editor/MenuBuilder.cs) | את התפריט הראשי, עם [כפתור לכל רמה](Assets/Scripts/Editor/MenuBuilder.cs#L65), ואת ה-EventSystem שמעביר לו עכבר ומקלדת |
+| [MenuBuilder](Assets/Scripts/Editor/MenuBuilder.cs) | את התפריט הראשי, עם [כפתור לכל רמה](Assets/Scripts/Editor/MenuBuilder.cs#L67), ואת ה-EventSystem שמעביר לו עכבר ומקלדת |
 | [OpeningBuilder](Assets/Scripts/Editor/OpeningBuilder.cs), [OpeningArtFactory](Assets/Scripts/Editor/OpeningArtFactory.cs) | את שכבות הסרט, ואת הציורים שלו (הרוקדים, היד, הצמיד, האלומות, שובלי הרקטות) |
 | [HudBuilder](Assets/Scripts/Editor/HudBuilder.cs), [GameAssets](Assets/Scripts/Editor/GameAssets.cs), [SetupTools](Assets/Scripts/Editor/SetupTools.cs), [ProjectBuilder](Assets/Scripts/Editor/ProjectBuilder.cs) | את הממשק, את הנכסים והחומרים, ואת הגרסה לדפדפן |
 
@@ -289,27 +290,31 @@ flowchart LR
 
 | | קלה, יום 23 | בינונית, יום 140 | קשה, הלילה |
 |---|---|---|---|
-| **המשימות** | למצוא את סימני הספירה, לגעת בקיר השקים, להביא אוכל ומים למזרן | לקחת שני כבלים ונורה ולבנות מנורה ליד המזרן, להזיז את השקים, לחפור 3 מטרים. אוכל: רשות | לחפור 7 מטרים ואת השורש. אוכל, ולכתוב "חטוף" על שק: רשות |
+| **המשימות** | למצוא את סימני הספירה, לגעת בקיר השקים, להביא אוכל ומים למזרן | לקחת שני כבלים ונורה ולבנות מנורה ליד המזרן, להזיז את השקים, למצוא את הכף, לחפור 3 מטרים. אוכל: רשות | לקחת את הכף מהמנהרה, לחפור 7 מטרים ואת השורש. אוכל, ולכתוב "חטוף" על שק: רשות |
 | **איך נגמר** | חוזרים למזרן | חוזרים למזרן | השורש נשבר, ועוברים לסוף |
 | **תקווה בהתחלה / תקרה** | 50 / 90 | 50 / 75 | 50 / 60 |
 | **מחיר היתפסות** | 5 | 8 | 15 |
 | **חרוט המצלמה / שניות לסיבוב** | 45° / 12 | 45° / 12 | 60° / 10 |
 | **עזרה על המסך** | סמן שמצביע על המשימה הבאה | אין סמן | אין סמן |
-| **מה חדש** | תפילה, הקשבה | מנורה, חפירה, הפצצות, נקודת השבירה | בדיקת התא, סוללה למנורה |
+| **מה חדש** | תפילה, הקשבה | מנורה, חפירה עם כף, צעדים ליד המנהרה, הפצצות, נקודת השבירה | בדיקת התא, סוללה למנורה |
 
 **תקווה.** ארבעה מצבים, כמו במסמך העיצוב: ייאוש (מתחת ל-25), שבור (עד 50), מחזיק מעמד (עד 75) ואמונה. ככל שהתקווה נמוכה ההליכה איטית יותר והחפירה ארוכה יותר ([HopeStates](Assets/Scripts/Player/HopeStates.cs)). ליד הפס מופיעה לרגע הסיבה של כל שינוי, עם המספר.
 
 **תפילה.** במקום שקט (המזרן, וכל פינה שמסומנת באור חם) מחזיקים E. התפילה הראשונה ברמה נותנת את כל התקווה שלה, השנייה חצי, והשלישית כלום: "פסוק שחוזרים עליו נחלש". אי אפשר להתפלל כששומר קרוב, וצריך לחכות בין תפילה לתפילה. לכל רמה הפסוקים שלה.
 
+**הפסוקים בעברית.** הפסוקים (התפילות, "שמע ישראל", הפסוק שאחרי המטר הראשון והפסוק שבסוף) כתובים בעברית, בלשון המקרא ובלי ניקוד, בגופן David Libre. רכיב ה-Text הישן של Unity מצייר אותיות רק משמאל לימין, ולכן [HebrewLine](Assets/Scripts/UI/HebrewLine.cs) הופך כל שורה עברית רגע לפני שהיא מוצגת. בקוד וב-Inspector הפסוק נשאר כתוב כרגיל, והשורות נשברות ביד כי ה-Text לא יודע לשבור שורה עברית.
+
 **חפצים.** לוקחים ב-E, ואפשר להחזיק כמה. כשמגיעים למזרן הם נשמרים במחבוא ([Stash](Assets/Scripts/Items/Stash.cs)) ושם הם בטוחים. מי שנתפס בדרך מאבד את מה שבידיים, והחפצים חוזרים למקום שממנו נלקחו.
 
-**חפירה.** ביום 140 קודם בונים את המנורה, ורק אז אפשר להזיז את השקים: בלי אור אין חפירה. אחרי שמזיזים את השקים, מחזיקים E מול האדמה. כל מטר לוקח 6 שניות, יותר כשהתקווה נמוכה, ופי שניים בחושך (ברמה הקשה, כשהסוללה נגמרת). כל מטר מעלה מעט תקווה ומביא מחשבה חדשה. אפשר לעזוב באמצע מטר ולחזור: מה שנחפר נשאר.
+**חפירה.** ביום 140 קודם בונים את המנורה, ורק אז אפשר להזיז את השקים. מאחורי השקים תלוי בד שק שמסתיר את פתח המנהרה, ומאחוריו חושך מוחלט: בלי המנורה לא רואים שם כלום. את המנורה מדליקים ומכבים במקש F, והשחקן מחליט מתי. על האדמה מונחת כף כפופה שהשאירו מי שחפרו כאן קודם, ובלי הכף אי אפשר לחפור (זו משימה בפני עצמה). מחזיקים E מול האדמה, והגיבור חופר מכה אחרי מכה: היד עם הכף נכנסת לאדמה, פירורים נופלים, פני האדמה נסוגים בצורה לא אחידה, והוא מתקדם אחריהם. מטר לוקח 6 שניות (7 מכות), יותר כשהתקווה נמוכה, ופי שלושה בחושך. בכל מטר שני יש אבן: הכף לא עוברת אותה, ומשחררים אותה ב-4 לחיצות קצרות על E. כל מטר שנחפר משאיר ערימת עפר בצד, מעלה מעט תקווה ומביא מחשבה חדשה. אפשר לעזוב באמצע מטר ולחזור: מה שנחפר נשאר.
+
+**מישהו בא.** הבד מסתיר את הגיבור מהעיניים של השומרים, אבל לא את האור של המנורה ולא את הרעש של הכף. כששומר מתקרב לפתח שומעים את הצעדים שלו מתחזקים, ואז מופיעה מחשבה קצרה. בפעם הראשונה היא מסבירה את כל הכלל, ואחר כך היא רק "Steps. Close.". מי שממשיך לחפור או משאיר את המנורה דולקת כששומר נמצא פחות מ-3 מטרים מהפתח, נתפס אחרי שתי שניות. בשתי השניות האלה המסך מתכהה והלב דופק, כמו מול פנס, ומי שמפסיק בזמן ניצל. מה שצריך לעשות: להפסיק לחפור, לכבות את האור ולחכות בחושך עד שהצעדים מתרחקים ("Gone. Back to work."). כך המנורה היא החלטה: אור כדי לעבוד, חושך כדי להסתתר. הכלל נמצא ב-[GuardHearing](Assets/Scripts/Guard/GuardHearing.cs), והחשבון שלו ב-[HearingRules](Assets/Scripts/Guard/HearingRules.cs).
 
 **נקודת השבירה (יום 140).** רגע קבוע בסיפור: כשהוא לוקח את הנורה בחדר השומרים הוא שומע אותם אומרים ששכחו אותו בבית. התקווה נופלת ל-15, והוא בקושי הולך. כשהוא מגיע למזרן היומן נפתח על דף של מי שהיו כאן לפניו, והתקווה חוזרת ל-40.
 
 **הפצצות (בינונית וקשה).** כל דקה וחצי בערך פיצוץ רחוק מרעיד את המנהרה, והחשמל נופל לכמה שניות: המצלמות עיוורות והנורות כבות. זו הזדמנות לעבור, לא חובה.
 
-**בדיקת התא (קשה).** השומר השלישי יוצא מחדר השומרים בערך כל דקה ומסתכל לתוך התא. כמה שניות לפני כן הגיבור שומע כיסא נגרר, ומופיעה אזהרה במחשבות שלו. מי שלא על המזרן כשהשומר מגיע לדלת נתפס, בכל מקום שהוא נמצא. לכן חופרים בגיחות קצרות. למנורה יש סוללה של 65 שניות, והפס שלה מופיע על המסך. המנורה נדלקת לבד בזמן חפירה, והסוללה מתרוקנת רק אז. כשהיא נגמרת חופרים בחושך, וכל מטר לוקח פי שניים.
+**בדיקת התא (קשה).** השומר השלישי יוצא מחדר השומרים בערך כל דקה ומסתכל לתוך התא. כמה שניות לפני כן הגיבור שומע כיסא נגרר, ומופיעה אזהרה במחשבות שלו. מי שלא על המזרן כשהשומר מגיע לדלת נתפס, בכל מקום שהוא נמצא. לכן חופרים בגיחות קצרות. למנורה יש סוללה של 80 שניות, והפס שלה מופיע על המסך. הסוללה מתרוקנת רק כשהמנורה דולקת, ולכן כדאי לכבות אותה כשלא חופרים. כשהיא נגמרת חופרים בחושך, וכל מטר לוקח פי שלושה.
 
 **היום אבוד.** תקווה אפס בפעם השנייה: העיניים נסגרות, והיום מתחיל מחדש. אין "Game Over": לפי מסמך העיצוב הגיבור לא מת, הוא מנסה שוב.
 
@@ -337,17 +342,25 @@ flowchart LR
 | [Hope](Assets/Scripts/Player/Hope.cs), [HopeStates](Assets/Scripts/Player/HopeStates.cs), [HopeSpeed](Assets/Scripts/Player/HopeSpeed.cs) | התקווה (עם תקרה לכל רמה וסיבה לכל שינוי), ארבעת המצבים שלה, והשפעתה על מהירות ההליכה |
 | [HopeDrain](Assets/Scripts/Game/HopeDrain.cs), [LastPrayer](Assets/Scripts/Game/LastPrayer.cs), [DayEnd](Assets/Scripts/Game/DayEnd.cs) | התקווה שיורדת עם הזמן, "שמע ישראל" באפס הראשון, והיום שמתחיל מחדש באפס השני |
 | [Prayer](Assets/Scripts/Player/Prayer.cs), [PrayerRules](Assets/Scripts/Player/PrayerRules.cs), [QuietPlace](Assets/Scripts/Level/QuietPlace.cs) | התפילה: הכללים (כמה נותנת כל תפילה, כמה מחכים), והמקום השקט שמפעיל אותה |
-| [Lamp](Assets/Scripts/Player/Lamp.cs) | המנורה של הגיבור: נבנית כשהמשימה נעשית, דולקת בזמן חפירה, וברמה הקשה יש לה סוללה |
+| [HebrewLine](Assets/Scripts/UI/HebrewLine.cs) | מחלקה סטטית בלי מצב: הופכת כל שורה עברית לסדר שה-Text הישן צריך, ומשאירה מספרים ומילים באנגלית בסדר שלהן. [ThoughtLine](Assets/Scripts/UI/ThoughtLine.cs) קורא לה ועובר לגופן העברי כשהמחשבה היא פסוק. נבדקת ב-[HebrewLineTests](Assets/Tests/EditMode/HebrewLineTests.cs) |
+| [Lamp](Assets/Scripts/Player/Lamp.cs) | המנורה של הגיבור: נבנית כשהמשימה נעשית, נדלקת ונכבית במקש F, נכבית כשנתפסים, וברמה הקשה יש לה סוללה שמתרוקנת רק כשהיא דולקת |
 | [Listening](Assets/Scripts/Player/Listening.cs) | מקש ההקשבה: עובד רק בעמידה |
-| [DigSite](Assets/Scripts/Digging/DigSite.cs), [SandbagWall](Assets/Scripts/Digging/SandbagWall.cs), [DigThoughts](Assets/Scripts/Digging/DigThoughts.cs) | החפירה: מטר אחרי מטר, לאט יותר בחושך ובתקווה נמוכה. קיר השקים שמזיזים, והמחשבות לפי המטרים |
+| [DigSite](Assets/Scripts/Digging/DigSite.cs), [SandbagWall](Assets/Scripts/Digging/SandbagWall.cs), [DigThoughts](Assets/Scripts/Digging/DigThoughts.cs) | החפירה: מטר אחרי מטר, רק עם הכף, לאט יותר בחושך ובתקווה נמוכה, ועוצרת כשיש אבן בדרך. קיר השקים שמזיזים, והמחשבות לפי המטרים |
+| [EarthBlock](Assets/Scripts/Digging/EarthBlock.cs), [DigStone](Assets/Scripts/Digging/DigStone.cs), [DigTool](Assets/Scripts/Digging/DigTool.cs) | מטר אחד של אדמה (פני האדמה בנויים מחתיכות שנסוגות בצורה לא אחידה, עמוק יותר במקום שהכף פוגעת), האבן שמשחררים בכמה לחיצות, והכף שמוצאים על האדמה |
+| [DigStrokes](Assets/Scripts/Digging/DigStrokes.cs), [StrokeRules](Assets/Scripts/Digging/StrokeRules.cs) | קצב החפירה: מחלק את המטר למכות, מודיע כשמכה פוגעת (`StrokeLanded`), ואומר איפה הכף בתנופה. החשבון נמצא ב-StrokeRules, בלי אובייקטים של Unity |
+| [DigTunnel](Assets/Scripts/Digging/DigTunnel.cs), [TunnelRules](Assets/Scripts/Digging/TunnelRules.cs), [TunnelDarkness](Assets/Scripts/Digging/TunnelDarkness.cs) | המנהרה כמקום: האם הגיבור בתוכה, והחושך שבה (האור הכללי והאור החלש שסביבו כבים בפנים, כך שרק המנורה מאירה) |
+| [GuardHearing](Assets/Scripts/Guard/GuardHearing.cs), [HearingRules](Assets/Scripts/Guard/HearingRules.cs) | האוזניים של השומרים ליד פתח המנהרה: אזהרה כששומר מתקרב, חשד שמתמלא כשיש אור או רעש, והיתפסות כשהוא מלא. החשבון נמצא ב-HearingRules |
+| [DigHints](Assets/Scripts/Digging/DigHints.cs) | המחשבות שמלמדות את החוקים של המנהרה: החושך הראשון, הצעדים, "הוא הלך", למה נתפסתי, והסוללה שנגמרה |
+| [DigHands](Assets/Scripts/Player/DigHands.cs), [DigNod](Assets/Scripts/Player/DigNod.cs), [DigCrawl](Assets/Scripts/Player/DigCrawl.cs) | מה שהשחקן רואה כשהוא חופר: היד עם הכף שנעה עם כל מכה, הראש שנוטה קדימה, וההתקדמות אחרי האדמה שנסוגה |
+| [DigDebris](Assets/Scripts/Effects/DigDebris.cs) | הפירורים שנופלים והאבק שנשאר באור המנורה אחרי כל מכה |
 | [Bombing](Assets/Scripts/Game/Bombing.cs), [PowerCut](Assets/Scripts/Game/PowerCut.cs), [Tremor](Assets/Scripts/Effects/Tremor.cs) | ההפצצה שמפילה את החשמל, מה שנכבה בזמן הזה (מצלמה, נורה), והרעד של הראש |
 | [BreakingPoint](Assets/Scripts/Game/BreakingPoint.cs) | נקודת השבירה של יום 140 |
 | [CellCheck](Assets/Scripts/Guard/CellCheck.cs) | בדיקת התא ברמה הקשה: אזהרה, ואז מי שלא על המזרן נתפס |
 | [TaskList](Assets/Scripts/UI/TaskList.cs), [TaskMarker](Assets/Scripts/UI/TaskMarker.cs), [InteractionPrompt](Assets/Scripts/UI/InteractionPrompt.cs), [HopeReason](Assets/Scripts/UI/HopeReason.cs), [BatteryBar](Assets/Scripts/UI/BatteryBar.cs), [ListenMarkers](Assets/Scripts/UI/ListenMarkers.cs) | המסך: רשימת המשימות, הסמן למשימה הבאה (רק בקלה), הכיתוב "E ..." עם פס ההחזקה, הסיבה לשינוי בתקווה, פס הסוללה, וסימני השומרים בזמן הקשבה |
-| [DiggingSound](Assets/Scripts/Audio/DiggingSound.cs) | צליל הגירוד באדמה, כל עוד חופרים |
+| [DiggingSound](Assets/Scripts/Audio/DiggingSound.cs), [SoundSet](Assets/Scripts/Audio/SoundSet.cs) | הצלילים של החפירה, אחד לכל דבר שקורה: גירוד הכף בכל מכה, עפר שנופל, הכף על השורש, אבן, המכות שמשחררות אותה, מטר שנופל, ונשימה כל כמה מכות. SoundSet בוחר בכל פעם הקלטה אחרת מהקבוצה, ומשנה מעט את הגובה ואת העוצמה |
 | [EndingFilm](Assets/Scripts/Ending/EndingFilm.cs), [DayCounter](Assets/Scripts/Ending/DayCounter.cs), [StarSky](Assets/Scripts/Ending/StarSky.cs), [EndingHands](Assets/Scripts/Ending/EndingHands.cs), [TallyWall](Assets/Scripts/Ending/TallyWall.cs), [EndingLine](Assets/Scripts/Ending/EndingLine.cs), [Sunrise](Assets/Scripts/Ending/Sunrise.cs) | הסוף: לוח הזמנים של הסצנה, המונה עד 738 (מאיץ ואז מאט), הכוכבים, הידיים, קיר הסימנים, שורות הטקסט והזריחה |
 
-בצד העורך: [LevelGameBuilder](Assets/Scripts/Editor/LevelGameBuilder.cs) בונה את המשחק של רמה מעל המפה (חפצים, משימות, חפירה, חוקים) לפי הדגלים ב-LevelSettings, [HudBuilder](Assets/Scripts/Editor/HudBuilder.cs) בונה את המסך, ו-[EndingBuilder](Assets/Scripts/Editor/EndingBuilder.cs) את סצנת הסוף. הערכים של כל רמה נמצאים ב-[LevelDefaults](Assets/Scripts/Editor/LevelDefaults.cs), ואפשר לשנות אותם בנכס של הרמה בלי קוד.
+בצד העורך: [LevelGameBuilder](Assets/Scripts/Editor/LevelGameBuilder.cs) בונה את המשחק של רמה מעל המפה (חפצים, משימות, חפירה, חוקים) לפי הדגלים ב-LevelSettings, [DigBuilder](Assets/Scripts/Editor/DigBuilder.cs) בונה את החפירה עצמה (האדמה, האבנים, הכף, הבד, האוזניים של השומרים, היד והצלילים) מהצורות של [DigPropBuilder](Assets/Scripts/Editor/DigPropBuilder.cs), [HudBuilder](Assets/Scripts/Editor/HudBuilder.cs) בונה את המסך, ו-[EndingBuilder](Assets/Scripts/Editor/EndingBuilder.cs) את סצנת הסוף. הערכים של כל רמה נמצאים ב-[LevelDefaults](Assets/Scripts/Editor/LevelDefaults.cs), ואפשר לשנות אותם בנכס של הרמה בלי קוד.
 
 ### הבדלים מהחזון במספרים
 
@@ -394,6 +407,9 @@ flowchart LR
 | [LevelAssetsTests](Assets/Tests/EditMode/LevelAssetsTests.cs) | הנכסים האמיתיים: כל מפה מלבן של תווים מהמקרא, עם מזרן ודלת אחת. כל שומר יכול ללכת במסלול שלו. כל רמה קשה מהקודמת (יותר שומרים ומצלמות, וחרוט רחב יותר) |
 | [HopeStatesTests](Assets/Tests/EditMode/HopeStatesTests.cs) | הגבולות של ארבעת מצבי התקווה, ושיותר תקווה אף פעם לא מאטה את ההליכה או מאריכה את העבודה. גם בייאוש הוא עדיין הולך ועובד |
 | [PrayerRulesTests](Assets/Tests/EditMode/PrayerRulesTests.cs) | תפילה ראשונה נותנת הכול, שנייה חצי, שלישית כלום, וההמתנה בין תפילות |
+| [StrokeRulesTests](Assets/Tests/EditMode/StrokeRulesTests.cs) | מכות החפירה: כמה מכות במטר, מתי מכה פוגעת, כמה אדמה נעלמה אחרי כל מכה, ואיפה הכף בכל רגע של התנופה |
+| [HearingRulesTests](Assets/Tests/EditMode/HearingRulesTests.cs) | האוזניים של השומרים: חושך ושקט בטוחים, אור או רעש מסגירים, מחוץ למנהרה הכלל לא חל, מתי שומר "מתקרב", והחשד שמתמלא ומתרוקן |
+| [TunnelRulesTests](Assets/Tests/EditMode/TunnelRulesTests.cs) | האם מקום נמצא בתוך המנהרה: אמצע משבצת, קצה, מחוץ לה, והגובה לא נחשב |
 | [DayCounterTests](Assets/Tests/EditMode/DayCounterTests.cs) | המונה של הסוף: מתחיל ביום 1, נגמר בדיוק ב-738, אף פעם לא הולך אחורה ולא מדלג על היום האחרון |
 
 בדיקות המשחק (PlayMode), שבהן בוט משחק בסצנות האמיתיות, נמצאות ב-[Assets/Tests/PlayMode](Assets/Tests/PlayMode) ומפורטות בפרק הבא:
@@ -411,12 +427,12 @@ flowchart LR
 
 | קובץ | מה הוא עושה |
 |---|---|
-| [SimpleBot](Assets/Tests/PlayMode/SimpleBot.cs) | הבוט הפשוט: הולך בדרך הקצרה למשימה הבאה ומתעלם מהשומרים. מודד כמה עולה חוסר זהירות |
-| [SmartBot](Assets/Tests/PlayMode/SmartBot.cs) | הבוט החכם: שחקן זהיר. מחכה מאחורי פינה, חוצה כשהמצלמה מסתכלת הצידה או כשהחשמל נופל, חוזר למזרן לפני בדיקת התא, ומתפלל כשהתקווה נמוכה |
+| [SimpleBot](Assets/Tests/PlayMode/SimpleBot.cs) | הבוט הפשוט: הולך בדרך הקצרה למשימה הבאה ומתעלם מהשומרים. במנהרה הוא חופר עם אור ולא מקשיב לצעדים. מודד כמה עולה חוסר זהירות |
+| [SmartBot](Assets/Tests/PlayMode/SmartBot.cs) | הבוט החכם: שחקן זהיר. מחכה מאחורי פינה, חוצה כשהמצלמה מסתכלת הצידה או כשהחשמל נופל, חוזר למזרן לפני בדיקת התא, ומתפלל כשהתקווה נמוכה. במנהרה הוא מדליק את המנורה כדי לחפור, וכשצעדים מתקרבים הוא מפסיק, מכבה ומחכה |
 | [OneMistakeBot](Assets/Tests/PlayMode/OneMistakeBot.cs) | משחק כמו הבוט הפשוט עד התפיסה הראשונה, ומאז כמו הבוט החכם |
 | [TutorialBot](Assets/Tests/PlayMode/TutorialBot.cs) | משחק בשלב הלימוד: הולך לאן שהחץ של השלב הנוכחי מצביע |
 | [LevelBot](Assets/Tests/PlayMode/LevelBot.cs), [IBot](Assets/Tests/PlayMode/IBot.cs) | הבסיס של הבוטים: העולם שהבוט רואה, המפה, הידיים והמטרות |
-| [BotBody](Assets/Tests/PlayMode/BotBody.cs), [FakeInput](Assets/Tests/PlayMode/FakeInput.cs) | הידיים של הבוט: מקש W, מקש E ותזוזות עכבר, דרך מקלדת ועכבר מדומים. הבוט לא מזיז את הגיבור ישירות |
+| [BotBody](Assets/Tests/PlayMode/BotBody.cs), [FakeInput](Assets/Tests/PlayMode/FakeInput.cs) | הידיים של הבוט: מקש W, מקש E, מקש F של המנורה ותזוזות עכבר, דרך מקלדת ועכבר מדומים. הבוט לא מזיז את הגיבור ישירות |
 | [BotGoals](Assets/Tests/PlayMode/BotGoals.cs) | מה החפץ הבא שצריך להגיע אליו, לפי רשימת המשימות של הרמה |
 | [LevelMap](Assets/Tests/PlayMode/LevelMap.cs), [LevelWorld](Assets/Tests/PlayMode/LevelWorld.cs) | המפה כפי שהבוט זוכר אותה (דלת שנפתחה, אדמה שנחפרה), והרכיבים של הסצנה שהבוט מסתכל עליהם |
 | [CarefulWalker](Assets/Tests/PlayMode/CarefulWalker.cs) | ההליכה הזהירה: מתכנן דרך שנשארת בחושך, הולך לפיה בזמן, ומתכנן מחדש כשהעולם משתנה |
@@ -467,7 +483,7 @@ Unity -batchmode -projectPath <התיקייה> -runTests -testPlatform PlayMode 
 
 ## קרדיטים
 
-צליל החפירה (`Dig.wav`) וצליל הפיצוץ הרחוק (`Rumble.wav`) נוצרו בקוד, מרעש מסונן, בלי הקלטות.
+צלילי החפירה (`DigScrape`, `DigFall`, `DigClink`, `DigKnock`, `DigThud`, `DigBreath`, `DigRoot`, `DigRootCrack`), הצעדים של השומרים (`GuardStep`) וצליל הפיצוץ הרחוק (`Rumble.wav`) נוצרו בקוד, מרעש מסונן, בלי הקלטות. לכל צליל חפירה יש כמה גרסאות, כדי שהעבודה לא תישמע כמו לולאה.
 
 צליל המכות כשנתפסים (`Beating.wav`) נבנה משני צלילים חינמיים של [Mixkit](https://mixkit.co/free-sound-effects/punch/), ברישיון Mixkit (בלי חובת קרדיט): "Strong punches to the body" ו-"Body cutting impact".
 

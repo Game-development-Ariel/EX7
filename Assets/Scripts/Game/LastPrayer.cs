@@ -16,8 +16,10 @@ public class LastPrayer : MonoBehaviour
     [Tooltip("The hope after the verse. 25 in the design")]
     [SerializeField] private int hopeAfterVerse = 25;
 
+    // Deuteronomy 6:4: "Hear, O Israel: the Lord our God, the Lord is one."
+    [Tooltip("The verse, in normal Hebrew order. The thought line turns it for the screen")]
     [TextArea]
-    [SerializeField] private string verse = "\"Hear, O Israel: the Lord our God, the Lord is one.\"";
+    [SerializeField] private string verse = "\"שמע ישראל ה' א-להינו ה' אחד\"";
 
     [Tooltip("The short reason shown next to the hope bar when the hope changes")]
     [SerializeField] private string reason = "Shema Yisrael";

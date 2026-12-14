@@ -97,7 +97,7 @@ public class LevelSettings : ScriptableObject
     [Tooltip("True when the hero already has his lamp when the level starts (the last night)")]
     public bool startsWithLamp;
 
-    [Tooltip("Seconds the lamp can be lit in the level. 0 means it never runs out. The design: 65 on the last night")]
+    [Tooltip("Seconds the lamp can be lit in the level. 0 means it never runs out. 80 on the last night")]
     [Min(0f)] public float lampBatterySeconds;
 
     [Header("Bombings")]

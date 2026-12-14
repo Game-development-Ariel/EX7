@@ -21,7 +21,13 @@ public class Interactable : MonoBehaviour
     [Tooltip("True for a thing that is used one time only, like a door that stays open")]
     [SerializeField] private bool worksOnce = true;
 
-    public string Prompt => prompt;
+    /// <summary>The words next to the key. The dig site changes them: in the dark the earth says so.</summary>
+    public string Prompt
+    {
+        get => prompt;
+        set => prompt = value;
+    }
+
     public float Reach => reach;
 
     /// <summary>Seconds of holding the key. The dig site changes it: digging is slower in the dark.</summary>

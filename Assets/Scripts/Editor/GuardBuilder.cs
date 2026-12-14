@@ -55,7 +55,10 @@ public static class GuardBuilder
     private static readonly Color LensColor = new Color(4f, 3.6f, 2.8f); // Above 1, so it glares.
     private const float LensSize = 0.07f;
 
+    // His boots are heard at full strength up to the first distance, and not at all from the second, in meters.
+    private const float StepsFullDistance = 2.5f;
     private const float StepsMaxDistance = 22f;
+    private const float StepsVolume = 1f;
 
     private const float BodyHeight = 1.8f;
     private const float BodyRadius = 0.28f;
@@ -111,11 +114,15 @@ public static class GuardBuilder
         stepsSource.playOnAwake = false;
         stepsSource.spatialBlend = 1f;
         stepsSource.rolloffMode = AudioRolloffMode.Linear;
+        stepsSource.minDistance = StepsFullDistance;
         stepsSource.maxDistance = StepsMaxDistance;
-        SetupTools.SetArray(guard.AddComponent<WalkingSteps>(), "steps", new Object[]
+        // Boots on concrete: heavier than the hero's own soft steps, so the player knows whose steps he hears.
+        WalkingSteps steps = guard.AddComponent<WalkingSteps>();
+        SetupTools.SetArray(steps, "steps", new Object[]
         {
-            GameAssets.Sound("Step1"), GameAssets.Sound("Step2"), GameAssets.Sound("Step3"), GameAssets.Sound("Step4"),
+            GameAssets.Sound("GuardStep1"), GameAssets.Sound("GuardStep2"), GameAssets.Sound("GuardStep3"), GameAssets.Sound("GuardStep4"),
         });
+        SetupTools.SetNumber(steps, "volume", StepsVolume);
         return vision;
     }
 

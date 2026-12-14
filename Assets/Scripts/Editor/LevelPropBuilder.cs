@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Builds the things of the levels from a few simple shapes each: the things the map marks with a symbol (sandbags, rubble,
-/// hiding places, food, cables, the earth of the tunnel he digs) and the dressing of every area (LevelDressing).
+/// hiding places, food, cables) and the dressing of every area (LevelDressing).
 /// Things that stand against a wall are built on an "anchor": an empty object on the wall's face whose forward (+Z)
 /// points into the room, so every thing is described once, the same way, whatever wall it stands against.
 /// As topic 8 of the design says, the hero walks through most things, and only crates, chairs and sandbags block the way.
@@ -131,14 +131,6 @@ public static class LevelPropBuilder
     private const float CableGlowHeight = 0.4f;
 
     // ---- the tunnel he digs
-    private static readonly Color RootColor = new Color(0.32f, 0.22f, 0.14f);
-    private const int RootParts = 5;
-    private const float RootThickness = 0.07f;
-    private const float RootHalfLength = 0.6f; // In the block's own units, where the whole block is 1 long.
-    // Every root leans and turns more than the one under it.
-    private const float RootFirstLean = 70f;
-    private const float RootLeanStep = 9f;
-    private const float RootTurnStep = 37f;
     private static readonly Color NightAirColor = new Color(0.55f, 0.65f, 0.9f);
     private const float NightAirIntensity = 0.5f;
     private const float NightAirRange = 3f;
@@ -169,7 +161,8 @@ public static class LevelPropBuilder
                 }
 
                 Vector3 corridor = TunnelBuilder.CorridorDirection(layout, column, row);
-                if (corridor != Vector3.zero)
+                // The tunnel he digs with his hands has no pipes: nobody built it.
+                if (corridor != Vector3.zero && !layout.IsDigTile(new Vector2Int(column, row)))
                 {
                     PropBuilder.PipeAndCable(props, layout, place, corridor);
                 }
@@ -521,35 +514,6 @@ public static class LevelPropBuilder
         trigger.size = new Vector3(layout.tileSize, RubbleTriggerHeight, layout.tileSize);
         trigger.center = Vector3.up * (RubbleTriggerHeight / 2f);
         rubble.gameObject.AddComponent<SlowZone>();
-    }
-
-    /// <summary>
-    /// Earth that is not dug yet: a block that fills the tile, in the color of its layer. It stops the hero and the guards' eyes.
-    /// Digging only has to remove the block.
-    /// </summary>
-    public static Transform EarthBlock(Transform parent, LevelLayout layout, Vector2Int tile, LevelDressing dressing, Dictionary<Vector2Int, int> digLayers)
-    {
-        int layer = digLayers.TryGetValue(tile, out int found) ? found : 0;
-        Color color = dressing.earthLayers.Length > 0 ? dressing.earthLayers[layer] : Color.white;
-        GameObject block = Solid(PropBuilder.Shape(parent, "Earth", PrimitiveType.Cube, Vector3.zero,
-            new Vector3(layout.tileSize, layout.wallHeight, layout.tileSize), GameAssets.EarthLayer(layer, color)));
-        block.transform.position = layout.TileCenter(tile) + Vector3.up * (layout.wallHeight / 2f);
-        return block.transform;
-    }
-
-    /// <summary>The roots of a tree across the last block of earth: the last thing between him and the sky.</summary>
-    public static void Root(Transform block, LevelLayout layout)
-    {
-        block.name = "Root";
-        Material wood = GameAssets.Plain("Root", RootColor);
-        for (int i = 0; i < RootParts; i++)
-        {
-            // The block is scaled to the tile, so the roots are placed in its own units (from -0.5 to 0.5), sticking out of its faces.
-            var place = new Vector3(0f, (i - RootParts / 2f) / RootParts, 0f);
-            Vector3 scale = new Vector3(RootThickness / layout.tileSize, RootHalfLength, RootThickness / layout.tileSize);
-            PropBuilder.Shape(block, "Root", PrimitiveType.Cylinder, place, scale, wood)
-                .transform.localRotation = Quaternion.Euler(RootFirstLean + i * RootLeanStep, i * RootTurnStep, 0f);
-        }
     }
 
     // ---------------------------------------------------------------- the dressing of the areas

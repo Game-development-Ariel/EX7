@@ -18,13 +18,18 @@ public class LevelGame
     public Transform Mattress;
     public Transform[] Guards;
 
+    /// <summary>The digging of the level. All three are null in a level with nothing to dig.</summary>
+    public Interactable Spoon;
+    public DigTunnel Tunnel;
+    public GuardHearing Hearing;
+
     /// <summary>The scripts that show the hero's thoughts. The HUD gives each of them its thought line (the field "thoughts").</summary>
     public readonly List<Object> Thinkers = new List<Object>();
 }
 
 /// <summary>
 /// Builds the game of a level on top of its map: the things the hero takes (food, water, cables, the bulb), the sandbags
-/// and the earth he digs, the quiet places, the tasks, and the rules (hope that runs down, the prayer, the lamp,
+/// (the earth he digs is built by DigBuilder), the quiet places, the tasks, and the rules (hope that runs down, the prayer, the lamp,
 /// the bombings, the cell check, the breaking point). Which of them a level has is written in its LevelSettings asset
 /// and in its map. The words of the tasks are here, and after the build they are fields in the scene.
 /// Everything the hero uses is built under "Things" and not under the tunnel, because the tunnel is drawn as one still piece.
@@ -45,17 +50,15 @@ public static class LevelGameBuilder
     private const int HopeFromLamp = 25;
     private const int HopeFromWriting = 30;
 
-    // ---- the hero's lamp: a warm light a little in front of his face
+    // ---- the hero's lamp: a weak warm light. It shines from just behind his left shoulder and not from the bulb in his hand:
+    // a light that close to his hands and to the earth would burn them white.
     private static readonly Color LampColor = new Color(1f, 0.82f, 0.55f);
     private const float LampRange = 7f;
-    private const float LampIntensity = 3.2f;
-    private static readonly Vector3 LampPlace = new Vector3(0.2f, -0.25f, 0.3f);
+    private const float LampIntensity = 2.1f;
+    private static readonly Vector3 LampPlace = new Vector3(-0.3f, 0.05f, -0.15f);
 
     // The things the hero uses stand at this height above the floor, so the marker of a task floats at a good height.
     private const float ThingHeight = 0.5f;
-
-    // He digs a block from the tile before it: the block's middle is one tile away, and a little more for where he stands in his tile.
-    private const float DigReachInTiles = 1.25f;
 
     // He prays standing in the quiet place itself, and not from next to it.
     private const float QuietPlaceReach = 1f;
@@ -99,16 +102,17 @@ public static class LevelGameBuilder
         {
             tasks.Add(MarksTask(layout, things, taskParent));
         }
-        DigSite digSite = BuildDigging(level, dressing, digLayers, things, game, built, out int metersToDig);
+        DigSite digSite = BuildDigging(level, dressing, digLayers, things, game, hero, head, built, out int metersToDig);
         List<Pickup> pickups = BuildPickups(level, layout, things, carrier);
         // The lamp comes before the sandbags, in the list and in the game: without light there is no digging.
         if (level.buildTheLamp)
         {
             tasks.Add(LampTask(taskParent, stash, carrier, pickups));
         }
-        BuildSandbags(level, things, taskParent, digSite, tasks);
+        BuildSandbags(level, things, taskParent, digSite, built.Tunnel, tasks);
         if (digSite != null)
         {
+            tasks.Add(SpoonTask(level, taskParent, built.Spoon));
             tasks.Add(DigTask(level, taskParent, digSite, metersToDig));
         }
         if (level.bringFood)
@@ -169,6 +173,9 @@ public static class LevelGameBuilder
         lampLight.intensity = LampIntensity;
         built.Lamp = hero.AddComponent<Lamp>();
         SetupTools.SetField(built.Lamp, "lampLight", lampLight);
+        SetupTools.SetField(built.Lamp, "bulbInHand", DigPropBuilder.BulbInHand(head));
+        SetupTools.SetField(built.Lamp, "playerCaught", GameAssets.PlayerCaught);
+        SetupTools.SetField(built.Lamp, "lampSwitched", GameAssets.LampSwitched);
         SetupTools.SetFlag(built.Lamp, "isBuilt", level.startsWithLamp);
         SetupTools.SetNumber(built.Lamp, "batterySeconds", level.lampBatterySeconds);
         SetupTools.SetField(built.Lamp, "buildWhenRaised", GameAssets.LampBuilt);
@@ -271,8 +278,9 @@ public static class LevelGameBuilder
     /// <summary>
     /// The sandbags by the turn. On day 23 he only touches them and learns the sand is soft. On day 140 he pulls them aside
     /// and finds the hole behind them. On the last night they are already aside, and he can write on a white bag.
+    /// Where there is a tunnel, a sack cloth hangs over its mouth from the moment the bags are aside.
     /// </summary>
-    private static void BuildSandbags(LevelSettings level, Transform things, Transform taskParent, DigSite digSite, List<Object> tasks)
+    private static void BuildSandbags(LevelSettings level, Transform things, Transform taskParent, DigSite digSite, DigTunnel tunnel, List<Object> tasks)
     {
         LevelLayout layout = level.layout;
         foreach (Vector2Int tile in layout.FindAll(LevelLayout.Sandbags))
@@ -295,6 +303,7 @@ public static class LevelGameBuilder
             {
                 GameObject fullWall = LevelPropBuilder.Sandbags(things, layout, tile, false);
                 GameObject aside = LevelPropBuilder.Sandbags(things, layout, tile, true);
+                DigBuilder.HangCloth(tunnel, aside.transform, layout);
                 Interactable move = SetupTools.MakeUsable(place, "pull the sandbags aside", MoveSandbagsSeconds, true);
                 if (level.buildTheLamp)
                 {
@@ -314,6 +323,10 @@ public static class LevelGameBuilder
             else
             {
                 GameObject aside = LevelPropBuilder.Sandbags(things, layout, tile, true);
+                if (tunnel != null)
+                {
+                    DigBuilder.HangCloth(tunnel, aside.transform, layout);
+                }
                 if (level.canWriteOnSandbag)
                 {
                     GameObject whiteBag = LevelPropBuilder.WhiteSandbag(aside.transform);
@@ -373,6 +386,21 @@ public static class LevelGameBuilder
         return task;
     }
 
+    /// <summary>
+    /// The spoon. On day 140 he finds it in the hole, left by those who dug before him. On the last night it waits where he left it.
+    /// Without it the earth can't be dug.
+    /// </summary>
+    private static LevelTask SpoonTask(LevelSettings level, Transform taskParent, Interactable spoon)
+    {
+        string title = level.isLastLevel ? "Take the spoon from the tunnel" : "Find something to dig with";
+        string thought = level.isLastLevel
+            ? "The spoon, where I left it.\nThe cloth hides me. Not my noise. Not my light."
+            : "A spoon, bent, its edge worn down.\nSomeone dug here with it. Now it is mine.";
+        UseTask task = AddTask<UseTask>(taskParent, title, thought, 0, "", false, spoon.transform);
+        SetupTools.SetField(task, "thing", spoon);
+        return task;
+    }
+
     private static LevelTask DigTask(LevelSettings level, Transform taskParent, DigSite digSite, int meters)
     {
         string title = level.isLastLevel ? "Dig to the root, and through it" : "Dig behind the sandbags";
@@ -413,10 +441,11 @@ public static class LevelGameBuilder
 
     /// <summary>
     /// The tunnel he digs: a block of earth on every tile that is not dug yet, in the order of the way from the sandbags
-    /// (a breadth-first search over the dig tiles). Returns null when the map has nothing to dig.
+    /// (a breadth-first search over the dig tiles). DigBuilder builds the blocks and all that belongs to the digging.
+    /// Returns null when the map has nothing to dig.
     /// </summary>
     private static DigSite BuildDigging(LevelSettings level, LevelDressing dressing, Dictionary<Vector2Int, int> digLayers,
-        Transform things, GameObject game, LevelGame built, out int metersToDig)
+        Transform things, GameObject game, GameObject hero, Transform head, LevelGame built, out int metersToDig)
     {
         metersToDig = 0;
         LevelLayout layout = level.layout;
@@ -443,41 +472,20 @@ public static class LevelGameBuilder
         toDig.Sort((first, second) => steps[first].CompareTo(steps[second]));
         metersToDig = toDig.Count;
 
-        var blocks = new List<Object>();
-        foreach (Vector2Int tile in toDig)
-        {
-            Transform block = LevelPropBuilder.EarthBlock(things, layout, tile, dressing, digLayers);
-            bool isRoot = layout.SymbolAt(tile) == LevelLayout.Root;
-            if (isRoot)
-            {
-                LevelPropBuilder.Root(block, layout);
-            }
-            Interactable dig = SetupTools.MakeUsable(block.gameObject, isRoot ? "dig through the root" : "dig", level.digSecondsPerMeter, true);
-            // The block fills its tile, so its middle is far from where he stands: he reaches it from the tile before.
-            SetupTools.SetNumber(dig, "reach", layout.tileSize * DigReachInTiles);
-            blocks.Add(dig);
-        }
-
-        var site = new GameObject("Dig Site");
-        site.transform.position = layout.TileCenter(toDig[0]) + Vector3.up * ThingHeight;
-        DigSite digSite = site.AddComponent<DigSite>();
-        SetupTools.SetArray(digSite, "blocks", blocks.ToArray());
-        SetupTools.SetField(digSite, "hope", built.Hope);
-        SetupTools.SetField(digSite, "lamp", built.Lamp);
-        SetupTools.SetNumber(digSite, "secondsPerMeter", level.digSecondsPerMeter);
+        DigSite digSite = DigBuilder.Build(level, dressing, digLayers, steps, toDig, things, hero, head, built);
         SetupTools.SetFlag(digSite, "isOpen", IsNextTo(layout, sandbags[0], LevelLayout.Dug));
-        SetupTools.SetField(digSite, "meterDug", GameAssets.MeterDug);
 
         DigThoughts thoughts = game.AddComponent<DigThoughts>();
         SetupTools.SetField(thoughts, "digSite", digSite);
         SetupTools.SetField(thoughts, "meterDug", GameAssets.MeterDug);
+        // The verse after the first meter is Psalms 126:5, in Hebrew: "Those who sow in tears will reap with songs of joy."
         SetDigThoughts(thoughts, level.isLastLevel
             ? new[]
             {
                 (MetersBeforeThePage, "A page, pressed into the earth by those before me:\n\"If you are reading this, keep digging from where I stopped.\""),
                 (toDig.Count - MetersLeftAtTheRoot, "A root. The root of a tree.\nThere is a tree above me."),
             }
-            : new[] { (MetersBeforeTheFirstThought, "The first meter.\n\"Those who sow in tears will reap with songs of joy.\"") });
+            : new[] { (MetersBeforeTheFirstThought, "The first meter.\n\"הזרעים בדמעה ברנה יקצרו\"") });
         built.Thinkers.Add(thoughts);
         return digSite;
     }

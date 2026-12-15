@@ -6,6 +6,7 @@
 
 המאגר ממשיך את [מטלה 6](https://github.com/Game-development-Ariel/ex6), שבה נבנו תהליך הפתיחה, שלב הלימוד והמפות של שלוש הרמות. במטלה הזאת נבנה המשחק עצמו בתוך הרמות (משימות, תקווה, חפירה, הפצצות, בדיקת התא והסוף), ותוקנו התקלות שהתגלו.
 
+* **לשחק בדפדפן:** https://game-dev-ariel.itch.io/ex7-light-in-the-tunnel
 * מסמך העיצוב של המשחק: [dramatic-elements.md](https://github.com/Game-development-Ariel/ex5/blob/main/dramatic-elements.md)
 * הרכיבים הרשמיים (מטלה 4), עם חוויית השחקן והגבולות: [docs/formal-elements.md](docs/formal-elements.md)
 * שאלות ה-playtest, המדידות של הבוטים והתשובות (חלקים ב ו-ג): [docs/playtest-questions.md](docs/playtest-questions.md)

@@ -100,10 +100,18 @@ public class BotGoals
         }
         if (place != null && place.TryGetComponent(out Interactable thingOfTask))
         {
+            if (IsUsable(thingOfTask))
+            {
+                return thingOfTask;
+            }
             // A task of using one thing. It may be turned off until something else is done.
-            return IsUsable(thingOfTask) ? thingOfTask : null;
+            // Earth that can't be dug is different: a stone is in the way, and the stone is what he has to use.
+            if (!place.TryGetComponent(out EarthBlock _))
+            {
+                return null;
+            }
         }
-        // A task with no thing of its own (digging): the closest thing that is not a part of another job.
+        // A stone in the earth, or a task with no thing of its own: the closest thing that is not a part of another job.
         HashSet<Transform> otherPlaces = PlacesOfTasks();
         return Closest(thing => thing.GetComponent<Pickup>() == null && thing.GetComponent<QuietPlace>() == null
             && thing.GetComponent<Door>() == null && !otherPlaces.Contains(thing.transform));

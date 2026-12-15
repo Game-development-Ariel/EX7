@@ -5,6 +5,7 @@
         "LightInTheTunnel",
         "LightInTheTunnel.Testing",
         "Unity.InputSystem",
+        "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -10,6 +10,16 @@ public class DigTask : LevelTask
 
     public override bool IsDone => digSite.MetersDug >= meters;
 
+    /// <summary>The meter that is dug now, so the marker leads to the end of his tunnel and not back to its beginning.</summary>
+    public override Transform Place
+    {
+        get
+        {
+            EarthBlock block = digSite.CurrentBlock;
+            return block != null ? block.transform : base.Place;
+        }
+    }
+
     [Tooltip("Written between the two numbers of the progress, like the word in \"1 of 3\"")]
     [SerializeField] private string wordBetweenNumbers = " of ";
 

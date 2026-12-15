@@ -119,7 +119,6 @@ public static class LevelPropBuilder
     private static readonly Vector3 BreadSize = new Vector3(0.14f, 0.1f, 0.14f);
     private const int BreadLoaves = 3;
     private const float BreadSpacing = 1.3f; // In widths of a loaf, from middle to middle.
-    private static readonly Color WhiteSackColor = new Color(0.92f, 0.9f, 0.84f);
     private static readonly Color LooseBulbColor = new Color(0.9f, 0.88f, 0.75f);
     private const float LooseBulbSize = 0.09f;
 
@@ -429,11 +428,11 @@ public static class LevelPropBuilder
         return bags.ToArray();
     }
 
-    /// <summary>The white sandbag the hero writes on, on top of a pile: the top bag of the pile, in white.</summary>
+    /// <summary>The white sandbag the hero writes on, on top of a pile (see WhiteSandbagBuilder).</summary>
     public static GameObject WhiteSandbag(Transform pile)
     {
         var place = new Vector3(0f, SandbagSize.y * (SandbagRows + Proportions.Half), SandbagSize.z * Proportions.Half);
-        return PropBuilder.Shape(pile, "White Sandbag", PrimitiveType.Cube, place, SandbagSize, GameAssets.Plain("WhiteSack", WhiteSackColor));
+        return WhiteSandbagBuilder.Build(pile, place, SandbagSize);
     }
 
     /// <summary>Food on a crate in the storeroom: loaves of bread. Returns the bread, which is hidden when the hero takes it.</summary>

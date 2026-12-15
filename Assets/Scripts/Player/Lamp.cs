@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 /// The light the hero builds from two cables and a bulb. Until now light meant being seen. This one is his.
 /// He turns it on and off himself, with the lamp key. In his tunnel he needs it to see the earth, but a guard who is close
 /// sees it through the cloth, so it is a choice: light to work, dark to hide.
-/// On the last night it has a battery: it burns down only while the lamp is lit, and when it is empty he digs in the dark.
+/// It has a battery (from day 140 on): it burns down only while the lamp is lit, and when it is empty he digs in the dark.
 /// When he is caught the lamp goes out.
 /// </summary>
 public class Lamp : MonoBehaviour

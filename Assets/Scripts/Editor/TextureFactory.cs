@@ -22,7 +22,7 @@ public static class TextureFactory
     private const float NormalToColorOffset = 0.5f;
 
     // Bump this number after changing how a texture is painted, so the scene builder paints them again.
-    private const int Version = 6;
+    private const int Version = 7;
     private const string VersionFile = Folder + "version.txt";
 
     // The height of a flat surface: halfway between the lowest (0) and the highest (1).
@@ -176,6 +176,7 @@ public static class TextureFactory
     private const float SackWeaveHeight = 0.35f;
     private const float SackDirtHeight = 0.2f;
     private static readonly Color SackColor = new Color(0.55f, 0.48f, 0.36f);
+    private static readonly Color WhiteSackColor = new Color(0.74f, 0.72f, 0.66f);
     private const float SackBaseShade = 0.65f;
     private const float SackDirtShade = 0.5f;
     private const float SackWeaveShade = 0.15f;
@@ -282,13 +283,14 @@ public static class TextureFactory
         Paint("Wood", PaintWood);
         Paint("Cloth", PaintCloth);
         Paint("Sack", PaintSack);
+        Paint("WhiteSack", PaintWhiteSack);
         Paint("PalestinianFlag", PaintPalestinianFlag);
         Paint("HamasFlag", PaintHamasFlag);
         Paint("WallMap", PaintWallMap);
         PaintTallyMarks();
         File.WriteAllText(VersionFile, Version.ToString());
         AssetDatabase.Refresh();
-        foreach (string name in new[] { "Concrete", "Earth", "Metal", "Wood", "Cloth", "Sack", "PalestinianFlag", "HamasFlag", "WallMap" })
+        foreach (string name in new[] { "Concrete", "Earth", "Metal", "Wood", "Cloth", "Sack", "WhiteSack", "PalestinianFlag", "HamasFlag", "WallMap" })
         {
             ImportAsNormalMap(Folder + name + "_Normal.png");
         }
@@ -433,11 +435,22 @@ public static class TextureFactory
     /// <summary>A sandbag: rough woven sack.</summary>
     private static void PaintSack(float u, float v, out Color color, out float height)
     {
+        PaintSackcloth(SackColor, u, v, out color, out height);
+    }
+
+    /// <summary>The white sandbag he writes on: the same rough cloth, pale.</summary>
+    private static void PaintWhiteSack(float u, float v, out Color color, out float height)
+    {
+        PaintSackcloth(WhiteSackColor, u, v, out color, out height);
+    }
+
+    private static void PaintSackcloth(Color cloth, float u, float v, out Color color, out float height)
+    {
         float weave = SackWeaveBase + SackWeaveStrength * Mathf.Sin(u * Size * SackWeaveFrequency) + SackWeaveStrength * Mathf.Sin(v * Size * SackWeaveFrequency);
         float dirt = Fbm(u, v, SackDirtCells, SackDirtLayers, SackDirtSeed);
 
         height = MiddleHeight + SackWeaveHeight * (weave - Proportions.Half) + SackDirtHeight * (dirt - Proportions.Half);
-        color = Tint(SackColor, SackBaseShade + SackDirtShade * dirt + SackWeaveShade * (weave - Proportions.Half));
+        color = Tint(cloth, SackBaseShade + SackDirtShade * dirt + SackWeaveShade * (weave - Proportions.Half));
     }
 
     /// <summary>

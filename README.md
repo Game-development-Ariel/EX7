@@ -175,10 +175,11 @@
 | [SceneBuilder](Assets/Scripts/Editor/SceneBuilder.cs) | את כל הסצנה של שלב הלימוד: מבקש את החלקים משאר הבונים ומחבר אותם |
 | [LevelSceneBuilder](Assets/Scripts/Editor/LevelSceneBuilder.cs) | את הסצנה של כל רמה מהנכס שלה ([הבנייה](Assets/Scripts/Editor/LevelSceneBuilder.cs#L72)). לפני הבנייה [בודק את המפה](Assets/Scripts/Editor/LevelSceneBuilder.cs#L40) וכותב כל בעיה |
 | [LevelDefaults](Assets/Scripts/Editor/LevelDefaults.cs) | את הערכים הראשונים של נכסי הרמות: [המפות מהחזון](Assets/Scripts/Editor/LevelDefaults.cs#L59), [המסלולים](Assets/Scripts/Editor/LevelDefaults.cs#L141) מהטקסט שמתחת לכל מפה, ו[התפאורה](Assets/Scripts/Editor/LevelDefaults.cs#L210) מנושא 8. רץ רק כשנכס חסר |
-| [LevelPropBuilder](Assets/Scripts/Editor/LevelPropBuilder.cs) | את החפצים של הרמות: [מסתורים](Assets/Scripts/Editor/LevelPropBuilder.cs#L323), [שקי חול](Assets/Scripts/Editor/LevelPropBuilder.cs#L359), [הריסות](Assets/Scripts/Editor/LevelPropBuilder.cs#L451), [אדמה שעוד לא נחפרה](Assets/Scripts/Editor/LevelPropBuilder.cs#L475), ו[התפאורה של כל אזור](Assets/Scripts/Editor/LevelPropBuilder.cs#L190) |
+| [LevelPropBuilder](Assets/Scripts/Editor/LevelPropBuilder.cs) | את החפצים של הרמות: [מסתורים](Assets/Scripts/Editor/LevelPropBuilder.cs#L353), [שקי חול](Assets/Scripts/Editor/LevelPropBuilder.cs#L389), [הריסות](Assets/Scripts/Editor/LevelPropBuilder.cs#L513), [אדמה שעוד לא נחפרה](Assets/Scripts/Editor/DigPropBuilder.cs#L149), ו[התפאורה של כל אזור](Assets/Scripts/Editor/LevelPropBuilder.cs#L220) |
 | [CameraBuilder](Assets/Scripts/Editor/CameraBuilder.cs), [HeroBuilder](Assets/Scripts/Editor/HeroBuilder.cs) | את מצלמת האבטחה (גוף, עדשה, חרוט אור וזמזום), ואת הגיבור שמשותף לכל הסצנות |
 | [TunnelBuilder](Assets/Scripts/Editor/TunnelBuilder.cs), [MeshParts](Assets/Scripts/Editor/MeshParts.cs) | את הקירות, הרצפה והתקרה מהמפה. משבצת עם קירות משני הצדדים היא מסדרון ומקבלת תקרה מקושתת |
 | [TextureFactory](Assets/Scripts/Editor/TextureFactory.cs) | את הטקסטורות (בטון, אדמה, מתכת, עץ, בד, שק, דגל פלסטין, דגל חמאס, מפה) ואת מפות הנורמלים שלהן, מרעש שחוזר על עצמו בלי תפר |
+| [WhiteSandbagBuilder](Assets/Scripts/Editor/WhiteSandbagBuilder.cs) | את השק הלבן של הלילה האחרון, עם המילה "חטוף" שהגיבור כותב עליו |
 | [PropBuilder](Assets/Scripts/Editor/PropBuilder.cs) | את החפצים: נורות, מזרן, דלי, יומן, קיר הספירה, דלת, ארגזים, שלולית, צינורות וכבלים |
 | [GuardBuilder](Assets/Scripts/Editor/GuardBuilder.cs) | את השומר ואת אלומת הפנס שלו |
 | [PostFxBuilder](Assets/Scripts/Editor/PostFxBuilder.cs) | את מראה התמונה: זוהר (bloom), שוליים כהים, גרעיניות וצבעים דהויים וחמים |
@@ -298,7 +299,7 @@ flowchart LR
 | **מחיר היתפסות** | 5 | 8 | 15 |
 | **חרוט המצלמה / שניות לסיבוב** | 30° / 12 | 30° / 12 | 30° / 10 |
 | **עזרה על המסך** | סמן, ושורת הסבר מתחת למשימה הבאה | כמו בקלה, וכיתוב על השקים כל עוד אין מנורה | כמו בקלה |
-| **מה חדש** | תפילה, הקשבה | מנורה, חפירה עם כף, צעדים ליד המנהרה, הפצצות, נקודת השבירה | בדיקת התא, סוללה למנורה |
+| **מה חדש** | תפילה, הקשבה | מנורה עם סוללה, חפירה עם כף, צעדים ליד המנהרה, הפצצות, נקודת השבירה | בדיקת התא |
 
 **תקווה.** ארבעה מצבים, כמו במסמך העיצוב: ייאוש (מתחת ל-25), שבור (עד 50), מחזיק מעמד (עד 75) ואמונה. ככל שהתקווה נמוכה ההליכה איטית יותר והחפירה ארוכה יותר ([HopeStates](Assets/Scripts/Player/HopeStates.cs)). ליד הפס מופיעה לרגע הסיבה של כל שינוי, עם המספר.
 
@@ -316,7 +317,9 @@ flowchart LR
 
 **הפצצות (בינונית וקשה).** כל דקה וחצי בערך פיצוץ רחוק מרעיד את המנהרה, והחשמל נופל לכמה שניות: המצלמות עיוורות והנורות כבות. זו הזדמנות לעבור, לא חובה.
 
-**בדיקת התא (קשה).** השומר השלישי יוצא מחדר השומרים בערך כל שתי דקות ומסתכל לתוך התא. כמה שניות לפני כן הגיבור שומע כיסא נגרר, ומופיעה אזהרה במחשבות שלו. מי שלא על המזרן כשהשומר מגיע לדלת נתפס, בכל מקום שהוא נמצא. לכן חופרים בגיחות קצרות. למנורה יש סוללה של 80 שניות, והמצב שלה מופיע על המסך מהרגע שיש מנורה, גם ברמה הבינונית. הסוללה מתרוקנת רק כשהמנורה דולקת, ולכן כדאי לכבות אותה כשלא חופרים. כשהיא נגמרת חופרים בחושך, וכל מטר לוקח פי שלושה.
+**בדיקת התא (קשה).** השומר השלישי יוצא מחדר השומרים בערך כל שתי דקות ומסתכל לתוך התא. כמה שניות לפני כן הגיבור שומע כיסא נגרר, ומופיעה אזהרה במחשבות שלו. מי שלא על המזרן כשהשומר מגיע לדלת נתפס, בכל מקום שהוא נמצא. לכן חופרים בגיחות קצרות. 
+
+**הסוללה של המנורה (בינונית וקשה).** 60 שניות ביום 140 ו-80 בלילה. המצב שלה מופיע על המסך מהרגע שיש מנורה. הסוללה מתרוקנת רק כשהמנורה דולקת, ולכן כדאי לכבות אותה כשלא חופרים. כשהיא נגמרת חופרים בחושך, וכל מטר לוקח פי שלושה.
 
 **היום אבוד.** תקווה אפס בפעם השנייה: העיניים נסגרות, והיום מתחיל מחדש. אין "Game Over": לפי מסמך העיצוב הגיבור לא מת, הוא מנסה שוב.
 
@@ -345,7 +348,7 @@ flowchart LR
 | [HopeDrain](Assets/Scripts/Game/HopeDrain.cs), [LastPrayer](Assets/Scripts/Game/LastPrayer.cs), [DayEnd](Assets/Scripts/Game/DayEnd.cs) | התקווה שיורדת עם הזמן, "שמע ישראל" באפס הראשון, והיום שמתחיל מחדש באפס השני |
 | [Prayer](Assets/Scripts/Player/Prayer.cs), [PrayerRules](Assets/Scripts/Player/PrayerRules.cs), [QuietPlace](Assets/Scripts/Level/QuietPlace.cs) | התפילה: הכללים (כמה נותנת כל תפילה, כמה מחכים), והמקום השקט שמפעיל אותה |
 | [HebrewLine](Assets/Scripts/UI/HebrewLine.cs) | מחלקה סטטית בלי מצב: הופכת כל שורה עברית לסדר שה-Text הישן צריך, ומשאירה מספרים ומילים באנגלית בסדר שלהן. [ThoughtLine](Assets/Scripts/UI/ThoughtLine.cs) קורא לה ועובר לגופן העברי כשהמחשבה היא פסוק. נבדקת ב-[HebrewLineTests](Assets/Tests/EditMode/HebrewLineTests.cs) |
-| [Lamp](Assets/Scripts/Player/Lamp.cs) | המנורה של הגיבור: נבנית כשהמשימה נעשית, נדלקת ונכבית במקש F, נכבית כשנתפסים, וברמה הקשה יש לה סוללה שמתרוקנת רק כשהיא דולקת |
+| [Lamp](Assets/Scripts/Player/Lamp.cs) | המנורה של הגיבור: נבנית כשהמשימה נעשית, נדלקת ונכבית במקש F, נכבית כשנתפסים, ויש לה סוללה שמתרוקנת רק כשהיא דולקת |
 | [Listening](Assets/Scripts/Player/Listening.cs) | מקש ההקשבה: עובד רק בעמידה |
 | [DigSite](Assets/Scripts/Digging/DigSite.cs), [SandbagWall](Assets/Scripts/Digging/SandbagWall.cs), [DigThoughts](Assets/Scripts/Digging/DigThoughts.cs) | החפירה: מטר אחרי מטר, רק עם הכף, לאט יותר בחושך ובתקווה נמוכה, ועוצרת כשיש אבן בדרך. קיר השקים שמזיזים, והמחשבות לפי המטרים |
 | [EarthBlock](Assets/Scripts/Digging/EarthBlock.cs), [DigStone](Assets/Scripts/Digging/DigStone.cs), [DigTool](Assets/Scripts/Digging/DigTool.cs) | מטר אחד של אדמה (פני האדמה בנויים מחתיכות שנסוגות בצורה לא אחידה, עמוק יותר במקום שהכף פוגעת), האבן שמשחררים בכמה לחיצות, והכף שמוצאים על האדמה |
@@ -389,6 +392,8 @@ flowchart LR
 | בזמן עצירה (Esc) המקשים E ו-Enter המשיכו לעבוד | הידיים והמעבר לרמה הבאה לא פועלים כשהמשחק עצור |
 | בסרט הפתיחה הבונה חיפש שתי הקלטות אזעקה שלא קיימות בפרויקט, ורשם שגיאה בכל בנייה | הבונה מדלג עליהן עד שיהיו הקלטות |
 | ברמה הבינונית והקשה שחקן לא ידע מה לעשות ולאן ללכת | הסמן מופיע בכל הרמות ומצביע על החפץ הבא שעוד לא נלקח. מתחת למשימה הבאה כתוב איך עושים אותה |
+| בזמן החפירה הסמן הצביע אחורה, על תחילת המנהרה | [DigTask](Assets/Scripts/Tasks/DigTask.cs) מצביע על המטר שחופרים עכשיו |
+| על השק הלבן לא הייתה כתובת, והוא נראה כמו לבנה | שק מבד רך, והמילה "חטוף" כתובה עליו |
 | השקים של יום 140 לא הגיבו עד שהמנורה נבנתה, וזה נראה כמו תקלה | כל עוד אין מנורה כתוב עליהם מה חסר |
 | ברמה הבינונית לא היה מספיק זמן לעבור את הצומת: הבוט הזהיר לא השלים אף משימה ב-10 דקות | חרוט המצלמה 30 מעלות, ויותר זמן בין בדיקות התא ברמה הקשה. הבוט מסיים את שתי הרמות |
 

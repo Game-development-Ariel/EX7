@@ -148,6 +148,9 @@ public static class LevelDefaults
     private const float MediumSecondsBetweenPrayers = 90f;
     // Seconds to dig a meter with light and good hope.
     private const float MediumDigSecondsPerMeter = 6f;
+    // Seconds the battery of the lamp lasts. Three meters take 18 seconds with good hope and 36 in despair,
+    // so there is light for the whole day also for a slow digger, as long as he puts it out when he does not dig.
+    private const float MediumLampBatterySeconds = 60f;
     // Seconds from one bombing to the next.
     private const float MediumSecondsBetweenBombings = 90f;
     // Seconds the power stays out after a bombing.
@@ -318,6 +321,7 @@ public static class LevelDefaults
         level.secondsBetweenPrayers = MediumSecondsBetweenPrayers;
         level.verses = new[] { LiftMyEyes, WaitForTheLord };
         level.digSecondsPerMeter = MediumDigSecondsPerMeter;
+        level.lampBatterySeconds = MediumLampBatterySeconds;
         level.secondsBetweenBombings = MediumSecondsBetweenBombings;
         level.secondsWithoutPower = MediumSecondsWithoutPower;
     }

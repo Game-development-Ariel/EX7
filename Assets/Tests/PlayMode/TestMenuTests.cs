@@ -4,8 +4,12 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
-/// <summary>Tests of the test menu's actions: with them alone a level can be finished, and the hero can be put next to everything in it.</summary>
+/// <summary>
+/// Tests of the test menu's actions: with them alone a level can be finished, and the hero can be put next to everything in it.
+/// Two tests use the menu to check the levels themselves: where the marker leads while he digs, and the word on the white sandbag.
+/// </summary>
 public class TestMenuTests
 {
     private const int FramesToLoad = 2;
@@ -78,6 +82,39 @@ public class TestMenuTests
         new TestActions().FillBattery();
 
         Assert.AreEqual(full, lamp.SecondsLeft);
+    }
+
+    [UnityTest]
+    public IEnumerator TheMarkerLeadsToTheMeterThatIsDugNow()
+    {
+        yield return Open(GameFiles.Hard);
+        var actions = new TestActions();
+        DigSite digSite = Object.FindAnyObjectByType<DigSite>();
+        DigTask task = Object.FindAnyObjectByType<DigTask>();
+        while (digSite.CurrentBlock != null)
+        {
+            Assert.AreEqual(digSite.CurrentBlock.transform, task.Place, "After " + digSite.MetersDug + " meters.");
+            int dugBefore = digSite.MetersDug;
+            actions.DigOneMeter();
+            yield return null;
+            Assert.Greater(digSite.MetersDug, dugBefore, "The menu should dig a meter.");
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator TheWordIsOnTheWhiteSandbagAfterHeWroteIt()
+    {
+        yield return Open(GameFiles.Hard);
+        GameObject sandbags = GameObject.Find("Sandbags to Use");
+        Text word = System.Array.Find(Object.FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None),
+            text => text.text == HebrewLine.ForScreen("חטוף"));
+        Assert.IsNotNull(word);
+        Assert.IsFalse(word.gameObject.activeInHierarchy, "Before he writes there is no word.");
+
+        new TestActions().Use(sandbags.GetComponent<Interactable>());
+        yield return null;
+
+        Assert.IsTrue(word.gameObject.activeInHierarchy);
     }
 
     private IEnumerator Open(string level)

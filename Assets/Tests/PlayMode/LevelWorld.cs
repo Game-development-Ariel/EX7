@@ -18,6 +18,7 @@ public class LevelWorld
     public LevelTasks Tasks { get; }
     public Mattress Mattress { get; }
     public DigSite DigSite { get; }
+    public GuardHearing Hearing { get; }
     public GuardWalk[] Guards { get; }
     public GuardVision[] Eyes { get; }
 
@@ -33,6 +34,7 @@ public class LevelWorld
         Tasks = Object.FindAnyObjectByType<LevelTasks>();
         Mattress = Object.FindAnyObjectByType<Mattress>();
         DigSite = Object.FindAnyObjectByType<DigSite>();
+        Hearing = Object.FindAnyObjectByType<GuardHearing>();
         Guards = Object.FindObjectsByType<GuardWalk>(FindObjectsSortMode.None);
         Eyes = Object.FindObjectsByType<GuardVision>(FindObjectsSortMode.None);
     }

@@ -27,8 +27,15 @@ public class Interactable : MonoBehaviour
     [Tooltip("True while the thing can't be used yet. The hero still sees the words that say what is missing")]
     [SerializeField] private bool isLocked;
 
-    /// <summary>The words on the screen: what the key does, or what is missing while the thing is locked.</summary>
-    public string Prompt => isLocked ? promptWhileLocked : prompt;
+    /// <summary>
+    /// The words on the screen: what the key does, or what is missing while the thing is locked.
+    /// The dig site changes what the key does: in the dark the earth says so.
+    /// </summary>
+    public string Prompt
+    {
+        get => isLocked ? promptWhileLocked : prompt;
+        set => prompt = value;
+    }
 
     /// <summary>True while the thing can't be used yet.</summary>
     public bool IsLocked => isLocked;

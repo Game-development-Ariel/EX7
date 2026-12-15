@@ -25,8 +25,11 @@ public static class EndingBuilder
 
     // ---------------------------------------------------------------- the words
 
-    private const string Verse = "From the narrow place I called to God.\nHe answered me in the open.";
-    private const string VerseSource = "Psalms 118:5";
+    // Psalms 118:5, in Hebrew: "From the narrow place I called to God. He answered me in the open."
+    private const string Verse = "מן המצר קראתי י-ה\nענני במרחב י-ה";
+    private const string VerseSource = "תהלים קיח, ה";
+    // The font of the verse. The other fonts have no Hebrew letters.
+    private const string VerseFontPath = "Fonts/DavidLibre";
     private const string CatchLine = "He saw the stars. Then they pulled him back.";
     private const string Message = "After 738 days in captivity,\nhe was released in a hostage deal.";
     private const string MenuHint = "Enter   main menu";
@@ -399,11 +402,12 @@ public static class EndingBuilder
     private static void BuildWords(GameObject screen, EndingFilm film, Font titleFont, Font smallFont)
     {
         Transform parent = screen.transform;
-        Text verse = MenuBuilder.AddText(parent, "Verse", titleFont, VerseFontSize, TextColor, VersePosition, VerseSize);
-        verse.text = Verse;
+        Font verseFont = Resources.Load<Font>(VerseFontPath);
+        Text verse = MenuBuilder.AddText(parent, "Verse", verseFont, VerseFontSize, TextColor, VersePosition, VerseSize);
+        verse.text = HebrewLine.ForScreen(Verse);
         AddLine(verse, film, EndingPart.Stars, VerseAt, VerseUntil);
-        Text source = MenuBuilder.AddText(parent, "Verse Source", smallFont, VerseSourceFontSize, QuietTextColor, VerseSourcePosition, VerseSourceSize);
-        source.text = VerseSource;
+        Text source = MenuBuilder.AddText(parent, "Verse Source", verseFont, VerseSourceFontSize, QuietTextColor, VerseSourcePosition, VerseSourceSize);
+        source.text = HebrewLine.ForScreen(VerseSource);
         AddLine(source, film, EndingPart.Stars, VerseAt, VerseUntil);
 
         Text catchLine = MenuBuilder.AddText(parent, "Catch Line", titleFont, CatchLineFontSize, TextColor, Vector2.zero, CatchLineSize);

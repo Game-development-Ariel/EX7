@@ -3,6 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// What every bot that plays a level has: the world it sees, its map, its hands on the keys, and its goals.
+/// At the earth of the tunnel a bot lights its lamp with the lamp key, and puts it out when it leaves.
 /// Each frame the test calls Tick. When the hero cannot move (asleep, caught, the day is over) the bot holds no key.
 /// A bot that inherits from this writes Think: what to do in a frame in which the hero can move.
 /// </summary>
@@ -14,8 +15,13 @@ public abstract class LevelBot : IBot
     // Seconds the bot waits after it opened a door, until the door has swung out of the way.
     private const float DoorSwingSeconds = 2f;
 
+    // After a tap on the lamp key the bot waits this long before it taps again, in seconds: the lamp needs a frame to answer.
+    private const float SecondsBetweenLampTaps = 0.3f;
+
     private readonly HashSet<Interactable> watched = new HashSet<Interactable>();
     private float restUntil;
+    private bool wantsLight;
+    private float nextLampTap;
 
     protected LevelBot(LevelWorld world, FakeInput input)
     {
@@ -51,6 +57,7 @@ public abstract class LevelBot : IBot
     /// <summary>One frame of the bot.</summary>
     public void Tick()
     {
+        wantsLight = false;
         if (!World.HeroCanMove || Time.time < restUntil)
         {
             Body.Stand();
@@ -59,6 +66,7 @@ public abstract class LevelBot : IBot
         else
         {
             Think();
+            KeepLamp();
         }
         Body.Send();
     }
@@ -74,6 +82,42 @@ public abstract class LevelBot : IBot
     /// <summary>Called in a frame in which the hero cannot move. A bot can forget its plans here.</summary>
     protected virtual void Rest()
     {
+    }
+
+    /// <summary>True when a thing is the earth of the tunnel, or a stone in it.</summary>
+    protected static bool IsEarth(Interactable thing)
+    {
+        return thing.GetComponent<EarthBlock>() != null || thing.GetComponent<DigStone>() != null;
+    }
+
+    /// <summary>
+    /// True when the thing is the earth (or its stone) and the hero's hands are on it already.
+    /// While he digs he shuffles forward after the earth, off the tile the bot walked to, and that is fine: the bot just keeps digging.
+    /// </summary>
+    protected bool IsAtEarth(Interactable thing)
+    {
+        return IsEarth(thing) && World.Hands.Current == thing;
+    }
+
+    /// <summary>In this frame the bot wants its lamp lit. In a frame without this call the bot wants it dark.</summary>
+    protected void WantLight()
+    {
+        wantsLight = true;
+    }
+
+    /// <summary>Taps the lamp key when the lamp is not the way the bot wants it. A lamp that is not built or is empty is left alone.</summary>
+    private void KeepLamp()
+    {
+        Lamp lamp = World.Lamp;
+        if (lamp == null || !lamp.IsBuilt || lamp.BatteryPart <= 0f)
+        {
+            return;
+        }
+        if (lamp.IsLit != wantsLight && Time.time >= nextLampTap)
+        {
+            Body.TapLamp();
+            nextLampTap = Time.time + SecondsBetweenLampTaps;
+        }
     }
 
     /// <summary>

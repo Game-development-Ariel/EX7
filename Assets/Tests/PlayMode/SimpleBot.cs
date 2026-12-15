@@ -43,15 +43,21 @@ public class SimpleBot : LevelBot
         }
         Interactable thing = Goals.NextThing();
         Vector2Int? stand = thing == null ? null : Map.StandTile(thing, HeroTile);
-        if (stand == null)
+        bool isDigging = thing != null && IsAtEarth(thing);
+        if (stand == null && !isDigging)
         {
             // Nothing to use, or no way to it: home. Things in the hands are saved on the mattress.
             WalkStraightTo(MattressTile);
             return;
         }
         Watch(thing);
-        if (WalkStraightTo(stand.Value))
+        if (isDigging || WalkStraightTo(stand.Value))
         {
+            if (IsEarth(thing))
+            {
+                // It digs with light, and it does not listen for steps: a guard who passes will hear it.
+                WantLight();
+            }
             Body.UseToward(thing.transform.position);
         }
     }

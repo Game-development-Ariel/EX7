@@ -4,6 +4,7 @@ using UnityEngine.UI;
 /// <summary>
 /// The line of text at the bottom of the screen: the hero's thoughts. It shows a text for a few seconds and fades out.
 /// A new thought replaces the one that is showing.
+/// A thought with Hebrew letters (a verse) is shown in the Hebrew font, and turned for the screen by HebrewLine.
 /// </summary>
 public class ThoughtLine : MonoBehaviour
 {
@@ -12,7 +13,13 @@ public class ThoughtLine : MonoBehaviour
     [Tooltip("Seconds the text takes to fade out at the end")]
     [SerializeField] private float fadeSeconds = 0.8f;
 
+    [Tooltip("The font of a thought with Hebrew letters (a verse). Empty: every thought keeps the font of the Text")]
+    [SerializeField] private Font hebrewFont;
+
     private float secondsLeft;
+
+    // The font the builder gave the Text. English thoughts go back to it after a verse.
+    private Font normalFont;
 
     private void Awake()
     {
@@ -21,7 +28,14 @@ public class ThoughtLine : MonoBehaviour
 
     public void Show(string thought, float seconds)
     {
-        text.text = thought;
+        if (normalFont == null)
+        {
+            normalFont = text.font;
+        }
+        bool isHebrew = hebrewFont != null && HebrewLine.HasHebrew(thought);
+        text.font = isHebrew ? hebrewFont : normalFont;
+        // The old Text draws letters from left to right, so a Hebrew line is given to it backwards.
+        text.text = HebrewLine.ForScreen(thought);
         secondsLeft = seconds;
     }
 

@@ -39,6 +39,11 @@ public static class HudBuilder
     // The fonts and the pictures of the HUD, in the Resources folder.
     private const string ThoughtFontPath = "Fonts/CourierPrime";
     private const string TitleFontPath = "Fonts/CrimsonText";
+    // The font of the verses. The other fonts have no Hebrew letters.
+    private const string HebrewFontPath = "Fonts/DavidLibre";
+    // The line of keys at the bottom of a level's screen.
+    private const string KeysWithoutLamp = "SHIFT  stand and listen      E  use      ESC  pause";
+    private const string KeysWithLamp = "SHIFT  stand and listen      E  use      F  lamp      ESC  pause";
     private const string BarBackPath = "UI/BarBack";
     private const string BarFillPath = "UI/BarFill";
     private const string ChevronPath = "UI/Chevron";
@@ -247,6 +252,7 @@ public static class HudBuilder
         shadow.effectDistance = ThoughtShadowDistance;
         ThoughtLine thoughts = thoughtText.gameObject.AddComponent<ThoughtLine>();
         SetupTools.SetField(thoughts, "text", thoughtText);
+        SetupTools.SetField(thoughts, "hebrewFont", Resources.Load<Font>(HebrewFontPath));
         return thoughts;
     }
 
@@ -324,7 +330,9 @@ public static class HudBuilder
         listeningLabel.text = ". . .  listening  . . .";
         listeningLabel.color = GuardMarkerColor;
         Text keys = AddText(hud.transform, "Keys", BottomLeft, KeysLinePosition, KeysLineSize, font, KeysLineFontSize, TextAnchor.MiddleLeft);
-        keys.text = "SHIFT  stand and listen      E  use      ESC  pause";
+        // The lamp key is shown in a level that has a lamp, or gets one.
+        bool hasLamp = level.buildTheLamp || level.startsWithLamp;
+        keys.text = hasLamp ? KeysWithLamp : KeysWithoutLamp;
         keys.color = QuietTextColor;
 
         ListenMarkers markers = hud.AddComponent<ListenMarkers>();

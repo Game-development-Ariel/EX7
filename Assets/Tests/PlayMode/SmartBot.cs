@@ -4,7 +4,8 @@ using UnityEngine;
 /// <summary>
 /// The smart bot: a careful player. It has the same goals as the simple bot, but it gets to them the careful way
 /// (see CarefulWalker): it waits behind corners, crosses a camera's corridor when the camera looks away or the power is out,
-/// and hides when a guard comes. On the last night it goes home when it hears the cell check coming.
+/// and hides when a guard comes. In the tunnel it digs with its lamp lit, and when steps come close it stops and waits in the dark.
+/// On the last night it goes home when it hears the cell check coming.
 /// It also looks after the hope: it prays on the mattress when the hope is low, goes home when the hope is very low,
 /// and keeps a thing that only gives hope (writing on the sandbag) for a low hour.
 /// </summary>
@@ -83,17 +84,39 @@ public class SmartBot : LevelBot
         walker.Watch();
         Interactable thing = MustGoHome() ? null : ThingToUse();
         Vector2Int? stand = thing == null ? null : Map.StandTile(thing, HeroTile);
-        if (stand == null)
+        bool isDigging = thing != null && IsAtEarth(thing);
+        if (stand == null && !isDigging)
         {
             StayHome();
             return;
         }
         Know(thing);
         float useSeconds = thing.HoldSeconds * (1f - thing.Progress) + UseMarginSeconds;
-        if (walker.GoTo(stand.Value, useSeconds))
+        if (!isDigging && !walker.GoTo(stand.Value, useSeconds))
         {
-            Body.UseToward(thing.transform.position);
+            return;
         }
+        if (IsEarth(thing) && !DigCarefully(thing))
+        {
+            return;
+        }
+        Body.UseToward(thing.transform.position);
+    }
+
+    /// <summary>
+    /// At the earth: when steps come close the bot stops, stays dark and waits, and it answers false.
+    /// When no guard is near it lights the lamp and answers true: dig.
+    /// </summary>
+    private bool DigCarefully(Interactable earth)
+    {
+        GuardHearing ears = World.Hearing;
+        if (ears != null && (ears.StepsAreComing || ears.GuardIsClose))
+        {
+            Body.LookToward(earth.transform.position);
+            return false;
+        }
+        WantLight();
+        return true;
     }
 
     /// <summary>True when the mattress is the place to be: the cell check is coming, or the hope is low and a prayer can lift it.</summary>

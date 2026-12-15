@@ -150,6 +150,7 @@ public static class GameAssets
     public static GameEvent PowerOut => Event("PowerOut");
     public static GameEvent PowerBack => Event("PowerBack");
     public static GameEvent CellCheckComing => Event("CellCheckComing");
+    public static GameEvent LampSwitched => Event("LampSwitched");
 
     // The blows heard in the dark when the hero is caught. The eyes stay shut for as long as it plays.
     public const string BeatingSound = "Beating";

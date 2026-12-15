@@ -27,6 +27,10 @@ public static class DefaultKeys
     public const string Listen = "<Keyboard>/leftShift";
     public const string PadListen = "<Gamepad>/leftShoulder";
 
+    // The hero's own lamp, on and off.
+    public const string Lamp = "<Keyboard>/f";
+    public const string PadLamp = "<Gamepad>/buttonNorth";
+
     // Going on: skipping a film, and moving to the next scene.
     public const string Enter = "<Keyboard>/enter";
     public const string Space = "<Keyboard>/space";

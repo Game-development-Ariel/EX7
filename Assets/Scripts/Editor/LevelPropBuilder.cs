@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Builds the things of the levels from a few simple shapes each: the things the map marks with a symbol (sandbags, rubble,
-/// hiding places, food, cables, the earth of the tunnel he digs) and the dressing of every area (LevelDressing).
+/// hiding places, food, cables) and the dressing of every area (LevelDressing).
 /// Things that stand against a wall are built on an "anchor": an empty object on the wall's face whose forward (+Z)
 /// points into the room, so every thing is described once, the same way, whatever wall it stands against.
 /// As topic 8 of the design says, the hero walks through most things, and only crates, chairs and sandbags block the way.
@@ -25,8 +25,9 @@ public static class LevelPropBuilder
     // ---- hiding places and sandbags
     private static readonly Vector3 HidingCrateSize = new Vector3(0.62f, 0.85f, 0.55f);
     private const int HidingCrateStack = 2; // Two crates on each other are taller than the hero's eyes.
-    private static readonly Vector3 SandbagSize = new Vector3(0.6f, 0.22f, 0.36f);
+    public static readonly Vector3 SandbagSize = new Vector3(0.6f, 0.22f, 0.36f);
     private const int SandbagRows = 5;
+    private const string SandbagName = "Sandbag";
     private const int SandbagsInRow = 2;
     // When the hero has already dug behind the sandbags, he pulled them to one side, and the pile is this deep.
     private const float PulledAsidePileDepth = 0.45f;
@@ -118,7 +119,6 @@ public static class LevelPropBuilder
     private static readonly Vector3 BreadSize = new Vector3(0.14f, 0.1f, 0.14f);
     private const int BreadLoaves = 3;
     private const float BreadSpacing = 1.3f; // In widths of a loaf, from middle to middle.
-    private static readonly Color WhiteSackColor = new Color(0.92f, 0.9f, 0.84f);
     private static readonly Color LooseBulbColor = new Color(0.9f, 0.88f, 0.75f);
     private const float LooseBulbSize = 0.09f;
 
@@ -131,14 +131,6 @@ public static class LevelPropBuilder
     private const float CableGlowHeight = 0.4f;
 
     // ---- the tunnel he digs
-    private static readonly Color RootColor = new Color(0.32f, 0.22f, 0.14f);
-    private const int RootParts = 5;
-    private const float RootThickness = 0.07f;
-    private const float RootHalfLength = 0.6f; // In the block's own units, where the whole block is 1 long.
-    // Every root leans and turns more than the one under it.
-    private const float RootFirstLean = 70f;
-    private const float RootLeanStep = 9f;
-    private const float RootTurnStep = 37f;
     private static readonly Color NightAirColor = new Color(0.55f, 0.65f, 0.9f);
     private const float NightAirIntensity = 0.5f;
     private const float NightAirRange = 3f;
@@ -169,7 +161,8 @@ public static class LevelPropBuilder
                 }
 
                 Vector3 corridor = TunnelBuilder.CorridorDirection(layout, column, row);
-                if (corridor != Vector3.zero)
+                // The tunnel he digs with his hands has no pipes: nobody built it.
+                if (corridor != Vector3.zero && !layout.IsDigTile(new Vector2Int(column, row)))
                 {
                     PropBuilder.PipeAndCable(props, layout, place, corridor);
                 }
@@ -408,7 +401,7 @@ public static class LevelPropBuilder
                     float shift = row % Proportions.EvenAndOdd == 0 ? 0f : SandbagSize.x * Proportions.Half;
                     float x = (along - (SandbagsInRow - 1) * Proportions.Half) * SandbagSize.x + shift - SandbagSize.x / PartOfBagThePileMovesBack;
                     var place = new Vector3(x, SandbagSize.y * (row + Proportions.Half), SandbagSize.z * (deep + Proportions.Half));
-                    PropBuilder.Shape(anchor, "Sandbag", PrimitiveType.Cube, place, SandbagSize, Sack);
+                    PropBuilder.Shape(anchor, SandbagName, PrimitiveType.Cube, place, SandbagSize, Sack);
                 }
             }
         }
@@ -421,11 +414,25 @@ public static class LevelPropBuilder
         return anchor.gameObject;
     }
 
-    /// <summary>The white sandbag the hero writes on, on top of a pile: the top bag of the pile, in white.</summary>
+    /// <summary>All the bags of a wall of sandbags, without the box that blocks the way.</summary>
+    public static Object[] BagsOf(Transform wall)
+    {
+        var bags = new List<Object>();
+        foreach (Transform part in wall)
+        {
+            if (part.name == SandbagName)
+            {
+                bags.Add(part);
+            }
+        }
+        return bags.ToArray();
+    }
+
+    /// <summary>The white sandbag the hero writes on, on top of a pile (see WhiteSandbagBuilder).</summary>
     public static GameObject WhiteSandbag(Transform pile)
     {
         var place = new Vector3(0f, SandbagSize.y * (SandbagRows + Proportions.Half), SandbagSize.z * Proportions.Half);
-        return PropBuilder.Shape(pile, "White Sandbag", PrimitiveType.Cube, place, SandbagSize, GameAssets.Plain("WhiteSack", WhiteSackColor));
+        return WhiteSandbagBuilder.Build(pile, place, SandbagSize);
     }
 
     /// <summary>Food on a crate in the storeroom: loaves of bread. Returns the bread, which is hidden when the hero takes it.</summary>
@@ -520,35 +527,6 @@ public static class LevelPropBuilder
         trigger.size = new Vector3(layout.tileSize, RubbleTriggerHeight, layout.tileSize);
         trigger.center = Vector3.up * (RubbleTriggerHeight * Proportions.Half);
         rubble.gameObject.AddComponent<SlowZone>();
-    }
-
-    /// <summary>
-    /// Earth that is not dug yet: a block that fills the tile, in the color of its layer. It stops the hero and the guards' eyes.
-    /// Digging only has to remove the block.
-    /// </summary>
-    public static Transform EarthBlock(Transform parent, LevelLayout layout, Vector2Int tile, LevelDressing dressing, Dictionary<Vector2Int, int> digLayers)
-    {
-        int layer = digLayers.TryGetValue(tile, out int found) ? found : 0;
-        Color color = dressing.earthLayers.Length > 0 ? dressing.earthLayers[layer] : Color.white;
-        GameObject block = Solid(PropBuilder.Shape(parent, "Earth", PrimitiveType.Cube, Vector3.zero,
-            new Vector3(layout.tileSize, layout.wallHeight, layout.tileSize), GameAssets.EarthLayer(layer, color)));
-        block.transform.position = layout.TileCenter(tile) + Vector3.up * (layout.wallHeight * Proportions.Half);
-        return block.transform;
-    }
-
-    /// <summary>The roots of a tree across the last block of earth: the last thing between him and the sky.</summary>
-    public static void Root(Transform block, LevelLayout layout)
-    {
-        block.name = "Root";
-        Material wood = GameAssets.Plain("Root", RootColor);
-        for (int i = 0; i < RootParts; i++)
-        {
-            // The block is scaled to the tile, so the roots are placed in its own units (from -0.5 to 0.5), sticking out of its faces.
-            var place = new Vector3(0f, (i - RootParts * Proportions.Half) / RootParts, 0f);
-            Vector3 scale = new Vector3(RootThickness / layout.tileSize, RootHalfLength, RootThickness / layout.tileSize);
-            PropBuilder.Shape(block, "Root", PrimitiveType.Cylinder, place, scale, wood)
-                .transform.localRotation = Quaternion.Euler(RootFirstLean + i * RootLeanStep, i * RootTurnStep, 0f);
-        }
     }
 
     // ---------------------------------------------------------------- the dressing of the areas

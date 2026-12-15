@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The state of the hero's lamp, under the hope bar: a small bar with the battery that is left, and words that say if it is lit.
-/// It is shown from the moment he has a lamp. The lamp lights by itself while he digs, and the player can't know that without the words.
+/// It is shown from the moment he has a lamp. While it is off the words say which key lights it.
 /// </summary>
 public class BatteryBar : MonoBehaviour
 {
@@ -19,7 +19,7 @@ public class BatteryBar : MonoBehaviour
     [SerializeField] private Text label;
 
     [SerializeField] private string wordsWhenLit = "lamp: on";
-    [SerializeField] private string wordsWhenReady = "lamp: off, lights when I dig";
+    [SerializeField] private string wordsWhenReady = "lamp: off   ( F )";
     [SerializeField] private string wordsWhenEmpty = "lamp: empty, I dig in the dark";
 
     [Tooltip("Written before and after the seconds that are left, when the lamp has a battery")]

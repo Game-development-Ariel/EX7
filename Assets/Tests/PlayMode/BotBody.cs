@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
 /// The hands of a bot on the keyboard and the mouse. A bot says what it wants in this frame:
-/// walk toward a place, use a thing at a place, or stand. Then Send presses the keys and moves the mouse.
+/// walk toward a place, use a thing at a place, or stand, and sometimes a tap on the lamp key. Then Send presses the keys and moves the mouse.
 /// The bot turns the hero only by moving the mouse, and walks only with the W key, like a player.
 /// </summary>
 public class BotBody
@@ -33,9 +34,10 @@ public class BotBody
     // Slower than this, in meters per second, while the walk key is held means something is in the way.
     private const float BlockedSpeed = 0.2f;
 
-    // The keys of the game: W walks forward, E uses the thing in front of the hero.
+    // The keys of the game: W walks forward, E uses the thing in front of the hero, F turns the lamp on and off.
     private const Key WalkKey = Key.W;
     private const Key UseKey = Key.E;
+    private const Key LampKey = Key.F;
 
     /// <summary>What the bot wants to do in this frame.</summary>
     private enum Wish
@@ -54,6 +56,8 @@ public class BotBody
     private Vector3 place;
     private Key heldKey = Key.None;
     private int letGoUntilFrame;
+    private bool lampTapWanted;
+    private bool lampKeyIsDown;
 
     public BotBody(FakeInput input, Transform hero)
     {
@@ -98,6 +102,12 @@ public class BotBody
         letGoUntilFrame = Time.frameCount + FramesToLetGo;
     }
 
+    /// <summary>Presses the lamp key for one frame: the lamp turns on, or off.</summary>
+    public void TapLamp()
+    {
+        lampTapWanted = true;
+    }
+
     /// <summary>Sends this frame's wish to the keyboard and the mouse. Called once at the end of the bot's frame.</summary>
     public void Send()
     {
@@ -115,7 +125,10 @@ public class BotBody
         {
             key = UseKey;
         }
-        Press(key);
+        // A tap is one frame down and then up again, so the game sees a new press every time.
+        bool lampDown = lampTapWanted && !lampKeyIsDown;
+        lampTapWanted = false;
+        Press(key, lampDown);
         if (heldKey == WalkKey && movement.enabled && movement.Speed < BlockedSpeed)
         {
             SecondsBlocked += Time.deltaTime;
@@ -134,20 +147,23 @@ public class BotBody
         return Vector3.SignedAngle(hero.forward, toPoint, Vector3.up);
     }
 
-    private void Press(Key key)
+    private void Press(Key key, bool lampDown)
     {
-        if (key == heldKey)
+        if (key == heldKey && lampDown == lampKeyIsDown)
         {
             return;
         }
         heldKey = key;
-        if (key == Key.None)
+        lampKeyIsDown = lampDown;
+        var keys = new List<Key>();
+        if (key != Key.None)
         {
-            input.Hold();
+            keys.Add(key);
         }
-        else
+        if (lampDown)
         {
-            input.Hold(key);
+            keys.Add(LampKey);
         }
+        input.Hold(keys.ToArray());
     }
 }

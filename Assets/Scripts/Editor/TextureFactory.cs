@@ -371,9 +371,9 @@ public static class TextureFactory
         // A few small air holes, as real poured concrete has.
         float hole = Ramp(ConcreteHoleLow, ConcreteHoleHigh, Fbm(u, v, ConcreteHoleCells, ConcreteHoleLayers, ConcreteHoleSeed));
 
-        height = MiddleHeight + ConcreteCloudHeight * (clouds - 0.5f) + ConcreteMottleHeight * (mottle - 0.5f) + ConcreteGrainHeight * (grain - 0.5f)
+        height = MiddleHeight + ConcreteCloudHeight * (clouds - Proportions.Half) + ConcreteMottleHeight * (mottle - Proportions.Half) + ConcreteGrainHeight * (grain - Proportions.Half)
             - ConcreteGrooveDepth * groove - ConcreteJointDepth * joint - ConcreteHoleDepth * hole;
-        float shade = ConcreteBaseShade + ConcreteCloudShade * (clouds - 0.5f) + ConcreteMottleShade * (mottle - 0.5f) + ConcreteGrainShade * (grain - 0.5f)
+        float shade = ConcreteBaseShade + ConcreteCloudShade * (clouds - Proportions.Half) + ConcreteMottleShade * (mottle - Proportions.Half) + ConcreteGrainShade * (grain - Proportions.Half)
             - ConcreteGrooveShade * groove - ConcreteJointShade * joint - ConcreteHoleShade * hole - ConcreteDampShade * damp;
         color = Tint(ConcreteColor, shade);
     }
@@ -385,8 +385,8 @@ public static class TextureFactory
         float grit = Fbm(u, v, EarthGritCells, EarthGritLayers, EarthGritSeed);
         float stone = Ramp(EarthStoneLow, EarthStoneHigh, Fbm(u, v, EarthStoneCells, EarthStoneLayers, EarthStoneSeed));
 
-        height = EarthBaseHeight + EarthLumpHeight * (lumps - 0.5f) + EarthGritHeight * (grit - 0.5f) + EarthStoneHeight * stone;
-        float shade = EarthBaseShade + EarthLumpShade * lumps + EarthGritShade * (grit - 0.5f);
+        height = EarthBaseHeight + EarthLumpHeight * (lumps - Proportions.Half) + EarthGritHeight * (grit - Proportions.Half) + EarthStoneHeight * stone;
+        float shade = EarthBaseShade + EarthLumpShade * lumps + EarthGritShade * (grit - Proportions.Half);
         color = Color.Lerp(Tint(EarthColor, shade), EarthStoneColor, stone * EarthStoneCover);
     }
 
@@ -398,7 +398,7 @@ public static class TextureFactory
         float rust = Ramp(MetalRustLow, MetalRustHigh, Fbm(u, v, MetalRustCells, MetalRustLayers, MetalRustSeed));
         float rivet = Rivets(u, v);
 
-        height = MiddleHeight + MetalWearHeight * (wear - 0.5f) - MetalScratchDepth * scratch + MetalRivetHeight * rivet - MetalRustDepth * rust;
+        height = MiddleHeight + MetalWearHeight * (wear - Proportions.Half) - MetalScratchDepth * scratch + MetalRivetHeight * rivet - MetalRustDepth * rust;
         Color paint = Tint(MetalPaintColor, MetalPaintBaseShade + MetalPaintWearShade * wear + MetalScratchShine * scratch);
         color = Color.Lerp(paint, Tint(MetalRustColor, MetalRustBaseShade + MetalRustWearShade * wear), rust * MetalRustCover);
     }
@@ -412,7 +412,7 @@ public static class TextureFactory
         float gap = Line(v * WoodPlanks, WoodGapWidth);
         float plankShade = WoodPlankBaseShade + WoodPlankShadeRange * Hash((int)plank, WoodPlankShadeRow, WoodPlankShadeSeed);
 
-        height = MiddleHeight + WoodGrainHeight * (grain - 0.5f) - WoodGapDepth * gap;
+        height = MiddleHeight + WoodGrainHeight * (grain - Proportions.Half) - WoodGapDepth * gap;
         color = Tint(WoodColor, plankShade * (WoodGrainBaseShade + WoodGrainShade * grain) * (1f - WoodGapShade * gap));
     }
 
@@ -423,11 +423,11 @@ public static class TextureFactory
         float stain = Fbm(u, v, ClothStainCells, ClothStainLayers, ClothStainSeed);
         float crease = Fbm(u, v, ClothCreaseCells, ClothCreaseLayers, ClothCreaseSeed);
         // Thin pale-blue stripes along the cloth. The edge of a stripe is soft, like a printed pattern.
-        float stripe = Ramp(ClothStripeEdgeLow, ClothStripeEdgeHigh, Mathf.Abs(Mathf.Repeat(u * ClothStripes, 1f) - 0.5f));
+        float stripe = Ramp(ClothStripeEdgeLow, ClothStripeEdgeHigh, Mathf.Abs(Mathf.Repeat(u * ClothStripes, 1f) - Proportions.Half));
 
-        height = MiddleHeight + ClothWeaveHeight * (weave - 0.5f) + ClothCreaseHeight * (crease - 0.5f);
+        height = MiddleHeight + ClothWeaveHeight * (weave - Proportions.Half) + ClothCreaseHeight * (crease - Proportions.Half);
         Color cloth = Color.Lerp(ClothColor, ClothStripeColor, stripe);
-        color = Tint(cloth, ClothBaseShade + ClothStainShade * stain + ClothCreaseShade * (crease - 0.5f));
+        color = Tint(cloth, ClothBaseShade + ClothStainShade * stain + ClothCreaseShade * (crease - Proportions.Half));
     }
 
     /// <summary>A sandbag: rough woven sack.</summary>
@@ -436,8 +436,8 @@ public static class TextureFactory
         float weave = SackWeaveBase + SackWeaveStrength * Mathf.Sin(u * Size * SackWeaveFrequency) + SackWeaveStrength * Mathf.Sin(v * Size * SackWeaveFrequency);
         float dirt = Fbm(u, v, SackDirtCells, SackDirtLayers, SackDirtSeed);
 
-        height = MiddleHeight + SackWeaveHeight * (weave - 0.5f) + SackDirtHeight * (dirt - 0.5f);
-        color = Tint(SackColor, SackBaseShade + SackDirtShade * dirt + SackWeaveShade * (weave - 0.5f));
+        height = MiddleHeight + SackWeaveHeight * (weave - Proportions.Half) + SackDirtHeight * (dirt - Proportions.Half);
+        color = Tint(SackColor, SackBaseShade + SackDirtShade * dirt + SackWeaveShade * (weave - Proportions.Half));
     }
 
     /// <summary>
@@ -448,9 +448,9 @@ public static class TextureFactory
     private static void PaintPalestinianFlag(float u, float v, out Color color, out float height)
     {
         float cloth = Fbm(u, v, FlagClothCells, FlagClothLayers, PalestinianFlagSeed);
-        height = MiddleHeight + FlagClothHeight * (cloth - 0.5f);
+        height = MiddleHeight + FlagClothHeight * (cloth - Proportions.Half);
         Color stripe;
-        if (u < FlagTrianglePoint * (1f - Mathf.Abs(v - 0.5f) * 2f))
+        if (u < FlagTrianglePoint * (1f - Mathf.Abs(v - Proportions.Half) / Proportions.Half))
         {
             stripe = FlagRed;
         }
@@ -479,7 +479,7 @@ public static class TextureFactory
         // Thin wavy strokes inside the band, like a line of handwriting.
         float strokes = StretchedNoise(u, v, HamasStrokeCells, HamasStrokeLayers, HamasStrokeSeed);
         bool writing = v > HamasBandBottom && v < HamasBandTop && strokes > HamasStrokeLevel;
-        height = MiddleHeight + FlagClothHeight * (cloth - 0.5f);
+        height = MiddleHeight + FlagClothHeight * (cloth - Proportions.Half);
         color = Tint(writing ? HamasWritingColor : HamasGreen, FlagBaseShade + FlagClothShade * cloth);
     }
 
@@ -489,7 +489,7 @@ public static class TextureFactory
         float paper = Fbm(u, v, MapPaperCells, MapPaperLayers, MapPaperSeed);
         float grid = Mathf.Max(Line(u * MapGridLines, MapGridWidth), Line(v * MapGridLines, MapGridWidth));
         // The roads and borders: where a smooth noise crosses a level.
-        float roads = 1f - Ramp(0f, MapRoadWidth, Mathf.Abs(Noise(u, v, MapRoadCells, MapRoadSeed) - 0.5f));
+        float roads = 1f - Ramp(0f, MapRoadWidth, Mathf.Abs(Noise(u, v, MapRoadCells, MapRoadSeed) - Proportions.Half));
         height = MiddleHeight;
         Color baseColor = Tint(MapPaperColor, MapPaperBaseShade + MapPaperShade * paper);
         color = Color.Lerp(baseColor, MapInkColor, Mathf.Max(grid * MapGridInk, roads * MapRoadInk));
@@ -512,7 +512,7 @@ public static class TextureFactory
             for (int line = 0; line < TallyLinesPerGroup; line++)
             {
                 float x = left + line * TallyLineSpacing;
-                float lean = ((float)random.NextDouble() - 0.5f) * TallyLean;
+                float lean = ((float)random.NextDouble() - Proportions.Half) * TallyLean;
                 DrawScratch(
                     pixels,
                     new Vector2(x, bottom),
@@ -576,15 +576,15 @@ public static class TextureFactory
     /// <summary>1 exactly on a whole number of "position", falling to 0 at "width" away from it. Used for grooves and gaps.</summary>
     private static float Line(float position, float width)
     {
-        float distance = Mathf.Abs(Mathf.Repeat(position + 0.5f, 1f) - 0.5f);
+        float distance = Mathf.Abs(Mathf.Repeat(position + Proportions.Half, 1f) - Proportions.Half);
         return 1f - Ramp(0f, width, distance);
     }
 
     /// <summary>A bump in the middle of every cell of a grid, kept only near the edges of the texture: the rivets of the door.</summary>
     private static float Rivets(float u, float v)
     {
-        float x = Mathf.Repeat(u * RivetGrid, 1f) - 0.5f;
-        float y = Mathf.Repeat(v * RivetGrid, 1f) - 0.5f;
+        float x = Mathf.Repeat(u * RivetGrid, 1f) - Proportions.Half;
+        float y = Mathf.Repeat(v * RivetGrid, 1f) - Proportions.Half;
         bool nearEdge = u < RivetEdgeLow || u > RivetEdgeHigh || v < RivetEdgeLow || v > RivetEdgeHigh;
         float distance = new Vector2(x, y).magnitude;
         return nearEdge ? 1f - Ramp(RivetInnerRadius, RivetOuterRadius, distance) : 0f;

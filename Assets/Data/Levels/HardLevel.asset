@@ -16,18 +16,18 @@ MonoBehaviour:
   sceneName: LevelHard
   caption: Tonight.
   layout: {fileID: 11400000, guid: 5de6adde0946246d8a1285b3434b7832, type: 2}
-  cameraConeAngle: 60
+  cameraConeAngle: 30
   cameraSweepAngle: 120
   cameraSweepSeconds: 10
   cameraRange: 9
   openingThought: 'Tonight. Seven meters, and I am out.
 
     He looks into the cell
-    every minute. I must be on the mattress when he does.'
+    every two minutes. I must be on the mattress when he does.'
   endThought: The earth opens. Cold air.
   nextScene: Ending
   isLastLevel: 1
-  showsTaskMarker: 0
+  showsTaskMarker: 1
   findTheMarks: 0
   bringFood: 1
   foodIsOptional: 1

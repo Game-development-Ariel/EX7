@@ -11,6 +11,9 @@ public abstract class LevelTask : MonoBehaviour
     [Tooltip("The heading in the journal, shown in the list of tasks")]
     [SerializeField] private string title;
 
+    [Tooltip("How to do the task, shown under it in the list while it is the next one. Can be empty")]
+    [SerializeField] private string hint;
+
     [Tooltip("The hero's thought when the task is done")]
     [TextArea]
     [SerializeField] private string thoughtWhenDone;
@@ -24,19 +27,22 @@ public abstract class LevelTask : MonoBehaviour
     [Tooltip("A task that is not needed to finish the level. It only gives hope")]
     [SerializeField] private bool isOptional;
 
-    [Tooltip("Where the task is in the tunnel. The marker of the easy level points at it. Empty for no marker")]
+    [Tooltip("Where the task is in the tunnel. The marker on the screen points at it. Empty for no marker")]
     [SerializeField] private Transform place;
 
     [Tooltip("Raised once when the task is done, for whoever waits for it (the lamp is built when its parts are home). Can be empty")]
     [SerializeField] private GameEvent raisedWhenDone;
 
     public string Title => title;
+    public string Hint => hint;
     public string ThoughtWhenDone => thoughtWhenDone;
     public int HopeWhenDone => hopeWhenDone;
     public string HopeReason => hopeReason;
     public bool IsOptional => isOptional;
-    public Transform Place => place;
     public GameEvent RaisedWhenDone => raisedWhenDone;
+
+    /// <summary>Where the hero should go for this task now.</summary>
+    public virtual Transform Place => place;
 
     /// <summary>True from the moment the player did what the task asks. A task that is done stays done.</summary>
     public abstract bool IsDone { get; }

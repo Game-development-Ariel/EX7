@@ -144,8 +144,8 @@ public static class PropBuilder
         bulb.transform.position = floorPlace + Vector3.up * (ceilingHeight - BulbDrop);
 
         // A cylinder primitive is 2 units tall, so its Y scale is half the length of the wire.
-        Shape(bulb.transform, "Wire", PrimitiveType.Cylinder, Vector3.up * (BulbDrop / 2f),
-            new Vector3(WireThickness, BulbDrop / 2f, WireThickness), GameAssets.Plain("Cable", CableColor));
+        Shape(bulb.transform, "Wire", PrimitiveType.Cylinder, Vector3.up * (BulbDrop * Proportions.Half),
+            new Vector3(WireThickness, BulbDrop * Proportions.Half, WireThickness), GameAssets.Plain("Cable", CableColor));
         Shape(bulb.transform, "Glass", PrimitiveType.Sphere, Vector3.zero, Vector3.one * BulbSize, GameAssets.Glowing("BulbGlass", BulbGlass));
 
         GameObject halo = Shape(bulb.transform, HaloName, PrimitiveType.Quad, Vector3.zero, Vector3.one * HaloSize,
@@ -174,10 +174,10 @@ public static class PropBuilder
 
     public static void MattressShapes(Transform mattress)
     {
-        Shape(mattress, "Mattress", PrimitiveType.Cube, Vector3.up * (MattressSize.y / 2f), MattressSize, Cloth);
-        Shape(mattress, "Pillow", PrimitiveType.Cube, new Vector3(0f, MattressSize.y + PillowSize.y / 2f, PillowForward), PillowSize, Cloth)
+        Shape(mattress, "Mattress", PrimitiveType.Cube, Vector3.up * (MattressSize.y * Proportions.Half), MattressSize, Cloth);
+        Shape(mattress, "Pillow", PrimitiveType.Cube, new Vector3(0f, MattressSize.y + PillowSize.y * Proportions.Half, PillowForward), PillowSize, Cloth)
             .transform.localRotation = Quaternion.Euler(0f, PillowTurn, 0f);
-        Shape(mattress, "Blanket", PrimitiveType.Cube, new Vector3(BlanketSideways, MattressSize.y + BlanketSize.y / 2f, BlanketForward), BlanketSize,
+        Shape(mattress, "Blanket", PrimitiveType.Cube, new Vector3(BlanketSideways, MattressSize.y + BlanketSize.y * Proportions.Half, BlanketForward), BlanketSize,
             GameAssets.Plain("Blanket", BlanketColor)).transform.localRotation = Quaternion.Euler(0f, BlanketTurn, BlanketTilt);
     }
 
@@ -190,7 +190,7 @@ public static class PropBuilder
 
     public static void JournalShapes(Transform journal)
     {
-        Shape(journal, "Cover", PrimitiveType.Cube, Vector3.up * (JournalSize.y / 2f), JournalSize, GameAssets.Plain("JournalCover", JournalCover))
+        Shape(journal, "Cover", PrimitiveType.Cube, Vector3.up * (JournalSize.y * Proportions.Half), JournalSize, GameAssets.Plain("JournalCover", JournalCover))
             .transform.localRotation = Quaternion.Euler(0f, JournalTurn, 0f);
         // A loose page next to it catches the light and the eye.
         Shape(journal, "Page", PrimitiveType.Cube, PagePlace, PageSize, GameAssets.Plain("Paper", PaperColor))
@@ -204,7 +204,7 @@ public static class PropBuilder
         // A quad primitive is seen from its -Z side, and the hero looks north (+Z) at this wall, so it needs no turning.
         GameObject marks = Shape(parent, "Tally Marks", PrimitiveType.Quad, Vector3.zero, new Vector3(TallySize.x, TallySize.y, 1f),
             GameAssets.Decal("TallyMarks", "TallyMarks"));
-        marks.transform.position = floorPlace + new Vector3(TallySideways, TallyHeight, layout.tileSize / 2f - DecalGap);
+        marks.transform.position = floorPlace + new Vector3(TallySideways, TallyHeight, layout.tileSize * Proportions.Half - DecalGap);
     }
 
     /// <summary>
@@ -217,7 +217,7 @@ public static class PropBuilder
             GameAssets.Decal("TallyMarks", "TallyMarks"));
         // A quad is seen from its -Z side, so its -Z must face the open tile, where the player stands.
         marks.transform.SetPositionAndRotation(
-            layout.TileCenter(wallTile) + toOpen * (layout.tileSize / 2f + DecalGap) + Vector3.up * TallyHeight, Quaternion.LookRotation(-toOpen));
+            layout.TileCenter(wallTile) + toOpen * (layout.tileSize * Proportions.Half + DecalGap) + Vector3.up * TallyHeight, Quaternion.LookRotation(-toOpen));
     }
 
     /// <summary>
@@ -227,7 +227,7 @@ public static class PropBuilder
     public static GameObject Door(LevelLayout layout, Vector2Int place, string name = "Cell Door")
     {
         bool passEastWest = layout.IsWall(place.x, place.y - 1) && layout.IsWall(place.x, place.y + 1);
-        float half = layout.tileSize / 2f;
+        float half = layout.tileSize * Proportions.Half;
         float height = TunnelBuilder.DoorHeight;
 
         var hinge = new GameObject(name);
@@ -235,7 +235,7 @@ public static class PropBuilder
         hinge.transform.rotation = Quaternion.Euler(0f, passEastWest ? 0f : QuarterTurn, 0f);
         hinge.transform.position = layout.TileCenter(place.x, place.y) + hinge.transform.forward * half;
 
-        GameObject panel = Shape(hinge.transform, "Panel", PrimitiveType.Cube, new Vector3(0f, height / 2f, -half),
+        GameObject panel = Shape(hinge.transform, "Panel", PrimitiveType.Cube, new Vector3(0f, height * Proportions.Half, -half),
             new Vector3(DoorThickness, height, layout.tileSize), Metal);
         // The panel keeps a collider on the walls layer, so a closed door stops the hero and hides him from the guard.
         panel.AddComponent<BoxCollider>();
@@ -244,7 +244,7 @@ public static class PropBuilder
         // The handle and the hatch are on the far edge from the hinge, on both faces of the door.
         foreach (float face in new[] { 1f, -1f })
         {
-            float outward = face * (DoorThickness / 2f + HandleSize.y / 2f);
+            float outward = face * (DoorThickness * Proportions.Half + HandleSize.y * Proportions.Half);
             Shape(hinge.transform, "Handle", PrimitiveType.Cube, new Vector3(outward, HandleHeight, -layout.tileSize + HandleFromEdge),
                 new Vector3(HandleSize.y, HandleSize.x, HandleSize.z), GameAssets.Plain("Cable", CableColor));
         }
@@ -258,10 +258,10 @@ public static class PropBuilder
         var water = new GameObject("Water Bottle");
         water.transform.position = floorPlace;
 
-        GameObject crate = Shape(water.transform, "Crate", PrimitiveType.Cube, Vector3.up * (CrateSize.y / 2f), CrateSize, Wood);
+        GameObject crate = Shape(water.transform, "Crate", PrimitiveType.Cube, Vector3.up * (CrateSize.y * Proportions.Half), CrateSize, Wood);
         crate.transform.localRotation = Quaternion.Euler(0f, CrateTurn, 0f);
         crate.AddComponent<BoxCollider>();
-        GameObject small = Shape(water.transform, "Small Crate", PrimitiveType.Cube, new Vector3(SmallCrateSideways, SmallCrateSize.y / 2f, SmallCrateForward), SmallCrateSize, Wood);
+        GameObject small = Shape(water.transform, "Small Crate", PrimitiveType.Cube, new Vector3(SmallCrateSideways, SmallCrateSize.y * Proportions.Half, SmallCrateForward), SmallCrateSize, Wood);
         small.transform.localRotation = Quaternion.Euler(0f, SmallCrateTurn, 0f);
         small.AddComponent<BoxCollider>();
 
@@ -277,7 +277,7 @@ public static class PropBuilder
     {
         // A cylinder primitive is 2 units tall, so the Y scale is half the bottle's height.
         Shape(parent, "Water", PrimitiveType.Cylinder, Vector3.up * BottleSize.y, BottleSize, GameAssets.Glowing("Water", WaterColor));
-        Shape(parent, "Cap", PrimitiveType.Cylinder, Vector3.up * (BottleSize.y * 2f + BottleCapSize.y), BottleCapSize, GameAssets.Plain("Paper", PaperColor));
+        Shape(parent, "Cap", PrimitiveType.Cylinder, Vector3.up * (BottleSize.y * Proportions.CylinderHeight + BottleCapSize.y), BottleCapSize, GameAssets.Plain("Paper", PaperColor));
     }
 
     public static void Puddle(Transform parent, Vector3 floorPlace)
@@ -297,7 +297,7 @@ public static class PropBuilder
     /// </summary>
     public static void PipeAndCable(Transform parent, LevelLayout layout, Vector3 floorPlace, Vector3 along)
     {
-        float half = layout.tileSize / 2f;
+        float half = layout.tileSize * Proportions.Half;
         Vector3 sideways = Vector3.Cross(Vector3.up, along);
         // Unity's cylinder stands along Y, so it is laid down along the corridor.
         Quaternion lying = Quaternion.FromToRotation(Vector3.up, along);

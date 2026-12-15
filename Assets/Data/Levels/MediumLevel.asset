@@ -16,7 +16,7 @@ MonoBehaviour:
   sceneName: LevelMedium
   caption: Day 140.
   layout: {fileID: 11400000, guid: 9f0e61615be0642c4b5067df53ad94d5, type: 2}
-  cameraConeAngle: 45
+  cameraConeAngle: 30
   cameraSweepAngle: 90
   cameraSweepSeconds: 12
   cameraRange: 9
@@ -27,7 +27,7 @@ MonoBehaviour:
   endThought: Day 140. Three meters. The light holds.
   nextScene: LevelHard
   isLastLevel: 0
-  showsTaskMarker: 0
+  showsTaskMarker: 1
   findTheMarks: 0
   bringFood: 1
   foodIsOptional: 1

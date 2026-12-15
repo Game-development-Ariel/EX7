@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The list of the level's tasks on the screen, like the headings of the hero's journal: an empty mark before a task
-/// that is still open and a full one before a task that is done. When all are done it says to go back to the mattress.
+/// that is still open and a full one before a task that is done. Under the next task it says how to do it. When all are done it says to go back to the mattress.
 /// </summary>
 public class TaskList : MonoBehaviour
 {
@@ -17,11 +17,14 @@ public class TaskList : MonoBehaviour
     [Tooltip("Written between a task's title and its progress")]
     [SerializeField] private string gapBeforeProgress = "  ";
     [SerializeField] private string optionalNote = "  (if I can)";
+    [Tooltip("Written before the line that says how to do the next task")]
+    [SerializeField] private string beforeHint = "       ";
     [SerializeField] private string wayBack = ">  back to the mattress";
 
     private void Update()
     {
         var lines = new StringBuilder();
+        LevelTask next = tasks.NextTask;
         foreach (LevelTask task in tasks.Tasks)
         {
             lines.Append(task.IsDone ? doneMark : openMark).Append(task.Title);
@@ -34,6 +37,10 @@ public class TaskList : MonoBehaviour
                 lines.Append(optionalNote);
             }
             lines.Append('\n');
+            if (task == next && task.Hint != "")
+            {
+                lines.Append(beforeHint).Append(task.Hint).Append('\n');
+            }
         }
         if (round.OnlyTheWayBackIsLeft)
         {

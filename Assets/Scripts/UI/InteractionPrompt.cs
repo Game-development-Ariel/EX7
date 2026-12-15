@@ -32,6 +32,13 @@ public class InteractionPrompt : MonoBehaviour
         {
             return;
         }
+        if (thing.IsLocked)
+        {
+            // No key: pressing does nothing yet. The words say what is missing.
+            words.text = thing.Prompt;
+            bar.SetActive(false);
+            return;
+        }
         bool takesTime = thing.HoldSeconds > 0f;
         words.text = (takesTime ? keyForHolding : keyForOnePress) + thing.Prompt;
         bar.SetActive(takesTime);

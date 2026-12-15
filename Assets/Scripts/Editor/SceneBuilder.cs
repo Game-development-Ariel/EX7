@@ -164,7 +164,7 @@ public static class SceneBuilder
         BoxCollider trigger = mattress.AddComponent<BoxCollider>();
         trigger.isTrigger = true;
         trigger.size = MattressTriggerSize;
-        trigger.center = new Vector3(0f, MattressTriggerSize.y / 2f, 0f);
+        trigger.center = new Vector3(0f, MattressTriggerSize.y * Proportions.Half, 0f);
         mattress.AddComponent<MattressGoal>();
         PropBuilder.MattressShapes(mattress.transform);
         // The counting wall is the wall the mattress lies against.
@@ -186,7 +186,7 @@ public static class SceneBuilder
 
         // The tutorial's arrow floats above this point: the middle of the doorway, so it is seen from both sides of the wall.
         Transform arrowSpot = SetupTools.Child(hinge.transform, ArrowSpotName).transform;
-        arrowSpot.localPosition = new Vector3(0f, DoorArrowHeight, -layout.tileSize / 2f);
+        arrowSpot.localPosition = new Vector3(0f, DoorArrowHeight, -layout.tileSize * Proportions.Half);
 
         SetupTools.MakeUsable(hinge, "open the door", 0f, true);
         Door door = hinge.AddComponent<Door>();
@@ -268,6 +268,10 @@ public static class SceneBuilder
         SetupTools.SetField(guide, "shape", shape);
     }
 
+    // The corners of the arrow head (0 is the tip), three for every triangle:
+    // four sides that meet at the tip, and two triangles that close the top.
+    private static readonly int[] ArrowTriangles = { 0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1, 1, 3, 2, 1, 4, 3 };
+
     /// <summary>An arrow head that points down: a pyramid with its tip at the bottom. Saved as an asset so the scene can keep it.</summary>
     private static Mesh ArrowMesh()
     {
@@ -281,8 +285,7 @@ public static class SceneBuilder
             new Vector3(ArrowHalfWidth, ArrowHeight, ArrowHalfWidth),
             new Vector3(-ArrowHalfWidth, ArrowHeight, ArrowHalfWidth),
         };
-        // Four sides that meet at the tip, and two triangles that close the top.
-        mesh.triangles = new[] { 0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1, 1, 3, 2, 1, 4, 3 };
+        mesh.triangles = ArrowTriangles;
         mesh.RecalculateNormals();
         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ArrowMeshPath));
         AssetDatabase.CreateAsset(mesh, ArrowMeshPath);

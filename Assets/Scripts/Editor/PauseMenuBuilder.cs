@@ -88,12 +88,12 @@ public static class PauseMenuBuilder
     /// <summary>One row: a label on the left and a slider on the right. The slider is a thin track, the filled part, and a handle.</summary>
     private static Slider AddSlider(Transform parent, string label, Font font, float row, float lowest, float highest)
     {
-        Text text = MenuBuilder.AddText(parent, label + " Label", font, LabelFontSize, LabelColor, new Vector2(LabelRight - LabelSize.x / 2f, row), LabelSize);
+        Text text = MenuBuilder.AddText(parent, label + " Label", font, LabelFontSize, LabelColor, new Vector2(LabelRight - LabelSize.x * Proportions.Half, row), LabelSize);
         text.alignment = TextAnchor.MiddleRight;
         text.text = label;
 
         // The slider's own rectangle is taller than the track, so it is easy to hit with the mouse.
-        Image area = MenuBuilder.AddImage(parent, label + " Slider", null, Color.clear, new Vector2(TrackLeft + TrackSize.x / 2f, row), new Vector2(TrackSize.x, HandleSize.y));
+        Image area = MenuBuilder.AddImage(parent, label + " Slider", null, Color.clear, new Vector2(TrackLeft + TrackSize.x * Proportions.Half, row), new Vector2(TrackSize.x, HandleSize.y));
         area.raycastTarget = true;
         MenuBuilder.AddImage(area.transform, "Track", null, TrackColor, Vector2.zero, TrackSize);
 

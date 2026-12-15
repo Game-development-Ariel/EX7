@@ -20,6 +20,9 @@ public class Pickup : MonoBehaviour
 
     public ItemKind Kind => kind;
 
+    /// <summary>True while the thing lies in its place, and the hero can take it.</summary>
+    public bool IsInItsPlace => interactable.enabled;
+
     private void Awake()
     {
         interactable = GetComponent<Interactable>();

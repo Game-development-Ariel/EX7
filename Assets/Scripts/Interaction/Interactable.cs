@@ -21,7 +21,18 @@ public class Interactable : MonoBehaviour
     [Tooltip("True for a thing that is used one time only, like a door that stays open")]
     [SerializeField] private bool worksOnce = true;
 
-    public string Prompt => prompt;
+    [Tooltip("The words shown while the thing is locked, for example: it needs light first")]
+    [SerializeField] private string promptWhileLocked = "";
+
+    [Tooltip("True while the thing can't be used yet. The hero still sees the words that say what is missing")]
+    [SerializeField] private bool isLocked;
+
+    /// <summary>The words on the screen: what the key does, or what is missing while the thing is locked.</summary>
+    public string Prompt => isLocked ? promptWhileLocked : prompt;
+
+    /// <summary>True while the thing can't be used yet.</summary>
+    public bool IsLocked => isLocked;
+
     public float Reach => reach;
 
     /// <summary>Seconds of holding the key. The dig site changes it: digging is slower in the dark.</summary>
@@ -48,6 +59,10 @@ public class Interactable : MonoBehaviour
     /// <summary>The hero holds the key on this thing for one more frame. When the holding is complete the thing is used.</summary>
     public void Hold(float seconds)
     {
+        if (isLocked)
+        {
+            return;
+        }
         IsBeingHeld = true;
         // A thing with no holding time is done on the first frame.
         Progress = holdSeconds > 0f ? Mathf.Clamp01(Progress + seconds / holdSeconds) : 1f;
@@ -61,6 +76,12 @@ public class Interactable : MonoBehaviour
     public void Release()
     {
         IsBeingHeld = false;
+    }
+
+    /// <summary>What was missing is here: from now on the thing can be used.</summary>
+    public void Unlock()
+    {
+        isLocked = false;
     }
 
     private void Use()

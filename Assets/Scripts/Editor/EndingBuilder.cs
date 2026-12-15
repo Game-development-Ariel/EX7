@@ -247,8 +247,8 @@ public static class EndingBuilder
         for (int i = 0; i < StarCount; i++)
         {
             // Anywhere in the sky: a random number from 0 to 1, moved to go from minus half to half, times the sky's size.
-            float x = ((float)random.NextDouble() - 0.5f) * SkySize.x;
-            float y = ((float)random.NextDouble() - 0.5f) * SkySize.y;
+            float x = ((float)random.NextDouble() - Proportions.Half) * SkySize.x;
+            float y = ((float)random.NextDouble() - Proportions.Half) * SkySize.y;
             // A number from 0 to 1 that says how strong this star is. Squared, most of the stars come out small and faint.
             float strength = (float)random.NextDouble();
             strength *= strength;
@@ -351,8 +351,8 @@ public static class EndingBuilder
             if (placeInGroup == 0)
             {
                 // A new group starts. Its room is counted from the middle of the wall: the middle column and the middle row are at 0.
-                float column = group % GroupsInRow - (GroupsInRow - 1) / 2f;
-                float row = (GroupRows - 1) / 2f - group / GroupsInRow;
+                float column = group % GroupsInRow - (GroupsInRow - 1) * Proportions.Half;
+                float row = (GroupRows - 1) * Proportions.Half - group / GroupsInRow;
                 groupPlace = new Vector2(column * GroupRoom.x + Shake(random, GroupShift), row * GroupRoom.y + Shake(random, GroupShift));
             }
 
@@ -360,7 +360,7 @@ public static class EndingBuilder
             if (placeInGroup < UprightLines)
             {
                 // One of the four upright lines, side by side around the middle of the group.
-                float x = (placeInGroup - (UprightLines - 1) / 2f) * LineSpacing;
+                float x = (placeInGroup - (UprightLines - 1) * Proportions.Half) * LineSpacing;
                 var size = new Vector2(LineWidth, LineHeight + Shake(random, LineHeightChange));
                 mark = MenuBuilder.AddImage(parent, "Mark", null, MarkColor, groupPlace + new Vector2(x, 0f), size);
                 mark.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Shake(random, LineLean));
@@ -380,7 +380,7 @@ public static class EndingBuilder
     private static float Shake(System.Random random, float amount)
     {
         // NextDouble is from 0 to 1. Doubled and moved down by 1 it is from -1 to 1.
-        return ((float)random.NextDouble() * 2f - 1f) * amount;
+        return ((float)random.NextDouble() - Proportions.Half) / Proportions.Half * amount;
     }
 
     /// <summary>The background of the release. It starts see-through, and the Sunrise script gives it its colors.</summary>

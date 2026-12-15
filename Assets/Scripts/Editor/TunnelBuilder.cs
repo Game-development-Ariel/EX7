@@ -134,7 +134,7 @@ public static class TunnelBuilder
     {
         var parts = new MeshParts(TunnelMaterials, MetersPerTexture);
         Vector3 center = layout.TileCenter(column, row);
-        float half = layout.tileSize / 2f;
+        float half = layout.tileSize * Proportions.Half;
 
         Vector3 east = Vector3.right * half;
         Vector3 north = Vector3.forward * half;
@@ -271,7 +271,7 @@ public static class TunnelBuilder
     private static void AddWallCollider(Transform parent, LevelLayout layout, int column, int row)
     {
         GameObject wall = SetupTools.Child(parent, $"Wall {column},{row}");
-        wall.transform.position = layout.TileCenter(column, row) + Vector3.up * (layout.wallHeight / 2f);
+        wall.transform.position = layout.TileCenter(column, row) + Vector3.up * (layout.wallHeight * Proportions.Half);
         wall.AddComponent<BoxCollider>().size = new Vector3(layout.tileSize, layout.wallHeight, layout.tileSize);
         // On the walls layer, so the guard's eyes are blocked by it.
         wall.layer = LayerMask.NameToLayer(GameAssets.WallsLayer);
@@ -284,7 +284,7 @@ public static class TunnelBuilder
         Vector3 first = layout.TileCenter(0, 0);
         Vector3 last = layout.TileCenter(layout.ColumnCount - 1, layout.RowCount - 1);
         // The top of the box is at height 0, where the floor is drawn.
-        floor.transform.position = new Vector3((first.x + last.x) / 2f, -FloorColliderThickness / 2f, (first.z + last.z) / 2f);
+        floor.transform.position = new Vector3((first.x + last.x) * Proportions.Half, -FloorColliderThickness * Proportions.Half, (first.z + last.z) * Proportions.Half);
         floor.AddComponent<BoxCollider>().size = new Vector3(layout.ColumnCount * layout.tileSize, FloorColliderThickness, layout.RowCount * layout.tileSize);
         floor.isStatic = true;
     }

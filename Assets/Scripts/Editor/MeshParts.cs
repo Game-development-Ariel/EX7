@@ -8,6 +8,12 @@ using UnityEngine;
 /// </summary>
 public class MeshParts
 {
+    // The order in which the corners of a piece are joined into triangles. "Turned" is the same piece, seen from its other side.
+    private static readonly int[] FourCorners = { 0, 1, 2, 0, 2, 3 };
+    private static readonly int[] FourCornersTurned = { 0, 2, 1, 0, 3, 2 };
+    private static readonly int[] ThreeCorners = { 0, 1, 2 };
+    private static readonly int[] ThreeCornersTurned = { 0, 2, 1 };
+
     // A piece whose facing direction has more than this much of "up" or "down" in it is a floor or a ceiling, and not a wall.
     private const float FacesUpOrDown = 0.7f;
 
@@ -46,7 +52,7 @@ public class MeshParts
 
         // Unity shows a triangle from the side where its corners go clockwise. The cross product points to that side.
         bool seenFromFacing = Vector3.Dot(Vector3.Cross(b - a, c - a), normalA + normalB + normalC + normalD) > 0f;
-        int[] order = seenFromFacing ? new[] { 0, 1, 2, 0, 2, 3 } : new[] { 0, 2, 1, 0, 3, 2 };
+        int[] order = seenFromFacing ? FourCorners : FourCornersTurned;
         foreach (int corner in order)
         {
             triangles[material].Add(first + corner);
@@ -62,7 +68,7 @@ public class MeshParts
         uvs.AddRange(new[] { FlatUv(a, facing) / metersPerTexture, FlatUv(b, facing) / metersPerTexture, FlatUv(c, facing) / metersPerTexture });
 
         bool seenFromFacing = Vector3.Dot(Vector3.Cross(b - a, c - a), facing) > 0f;
-        int[] order = seenFromFacing ? new[] { 0, 1, 2 } : new[] { 0, 2, 1 };
+        int[] order = seenFromFacing ? ThreeCorners : ThreeCornersTurned;
         foreach (int corner in order)
         {
             triangles[material].Add(first + corner);

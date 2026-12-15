@@ -11,6 +11,10 @@ public static class ProjectBuilder
 {
     // Outside the project folder (next to it), so the build never gets into git.
     private const string WebGLFolder = "../ex7-webgl-build";
+    private const string TestWebGLFolder = "../ex7-webgl-build-test";
+
+    // With this word the test menu (Assets/Testing) is compiled into the build. Without it the menu does not exist.
+    private const string TestMenuDefine = "TUNNEL_TEST_MENU";
 
     /// <summary>
     /// Builds every scene from code: the levels first, and then the tutorial, whose main menu has a button for every level.
@@ -28,23 +32,36 @@ public static class ProjectBuilder
     [MenuItem("Tools/Tunnel/Build WebGL")]
     public static void BuildWebGL()
     {
+        BuildWebGL(WebGLFolder);
+    }
+
+    /// <summary>Builds the game with the test menu (the T key) into ../ex7-webgl-build-test. For us only: never upload it.</summary>
+    [MenuItem("Tools/Tunnel/Build Test WebGL")]
+    public static void BuildTestWebGL()
+    {
+        BuildWebGL(TestWebGLFolder, TestMenuDefine);
+    }
+
+    private static void BuildWebGL(string folder, params string[] extraDefines)
+    {
         // Gzip with the fallback loader works on itch.io, which doesn't send the compression headers.
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
         PlayerSettings.WebGL.decompressionFallback = true;
 
-        Directory.CreateDirectory(WebGLFolder);
+        Directory.CreateDirectory(folder);
         var options = new BuildPlayerOptions
         {
             // The tutorial with the main menu first, and then every level.
             scenes = GameAssets.ScenesInTheBuild(),
-            locationPathName = WebGLFolder,
+            locationPathName = folder,
             target = BuildTarget.WebGL,
+            extraScriptingDefines = extraDefines,
         };
         BuildResult result = BuildPipeline.BuildPlayer(options).summary.result;
         Debug.Log("WebGL build: " + result);
         if (result == BuildResult.Succeeded)
         {
-            MakeThePageFillTheWindow();
+            MakeThePageFillTheWindow(folder);
         }
     }
 
@@ -53,9 +70,9 @@ public static class ProjectBuilder
     /// On a phone the page fills the window instead. After the build, the computer gets the phone's behavior:
     /// the game fills the window at any size, and the HUD scales with it.
     /// </summary>
-    private static void MakeThePageFillTheWindow()
+    private static void MakeThePageFillTheWindow(string folder)
     {
-        string page = WebGLFolder + "/index.html";
+        string page = folder + "/index.html";
         string fixedSize =
             $"canvas.style.width = \"{PlayerSettings.defaultWebScreenWidth}px\";\n" +
             $"        canvas.style.height = \"{PlayerSettings.defaultWebScreenHeight}px\";";

@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// Builds the digging of a level on top of its map: a block of earth on every meter that is not dug yet (with its rough face,
-/// sometimes a stone, and the heap it leaves), the spoon that lies in the hole, the tunnel as a dark place behind a cloth,
+/// sometimes a stone, and the heap it leaves), the spoon that waits in the hole, the tunnel as a dark place behind a cloth,
 /// the guards' ears at its mouth, the hero's hand with the spoon, the earth that flies, and the sounds.
 /// LevelGameBuilder calls it for a level whose map has earth to dig.
 /// </summary>
@@ -30,7 +30,7 @@ public static class DigBuilder
     private const float StoneThingInFrontOfEarth = 0.1f;
     private const int StoneSeed = 140; // A fixed seed, so the stones are in the same places every time the level is built.
 
-    // ---- the spoon lies this far in front of the first block of earth, and is taken from this close
+    // ---- the spoon stands this far in front of the first block of earth, and is taken from this close
     private const float SpoonInFrontOfEarth = 0.3f;
     private const float SpoonReach = 1.3f;
 
@@ -95,7 +95,7 @@ public static class DigBuilder
         HeapsOfDugMeters(things, layout, steps, dressing, digLayers);
 
         Vector2Int standTile = TileBefore(toDig[0], steps);
-        DigTool tool = Spoon(things, layout, toDig[0], standTile);
+        DigTool tool = Spoon(things, layout, toDig[0], standTile, EarthOf(toDig[0], dressing, digLayers));
         built.Spoon = tool.GetComponent<Interactable>();
 
         SetupTools.SetArray(digSite, "blocks", blocks.ToArray());
@@ -148,7 +148,7 @@ public static class DigBuilder
         block.layer = LayerMask.NameToLayer(GameAssets.WallsLayer);
         BoxCollider wall = block.AddComponent<BoxCollider>();
         wall.size = new Vector3(layout.tileSize, layout.wallHeight, layout.tileSize);
-        wall.center = Vector3.up * (layout.wallHeight / 2f);
+        wall.center = Vector3.up * (layout.wallHeight * Proportions.Half);
         Transform[] pieces = DigPropBuilder.EarthFace(block.transform, layout, earth);
         if (isRoot)
         {
@@ -188,9 +188,9 @@ public static class DigBuilder
     {
         float atPart = Mathf.Lerp(EarliestStone, LatestStone, (float)random.NextDouble());
         GameObject thing = SetupTools.Child(things, "Stone to Loosen");
-        float halfTile = layout.tileSize / 2f;
+        float halfTile = layout.tileSize * Proportions.Half;
         thing.transform.SetPositionAndRotation(block.transform.TransformPoint(Vector3.forward * (halfTile + StoneThingInFrontOfEarth)), block.transform.rotation);
-        Interactable knock = SetupTools.MakeUsable(thing, "a stone. work it loose", 0f, false);
+        Interactable knock = SetupTools.MakeUsable(thing, "knock the stone loose, again and again", 0f, false);
         SetupTools.SetNumber(knock, "reach", layout.tileSize);
 
         // In the thing's own space the face is behind it: the block's front, and then the part of the meter that is dug by then.
@@ -219,16 +219,16 @@ public static class DigBuilder
         }
     }
 
-    /// <summary>The spoon, on the earth in front of the first block, inside the tile he digs it from.</summary>
-    private static DigTool Spoon(Transform things, LevelLayout layout, Vector2Int firstBlock, Vector2Int standTile)
+    /// <summary>The spoon, stuck in the earth in front of the first block, inside the tile he digs it from.</summary>
+    private static DigTool Spoon(Transform things, LevelLayout layout, Vector2Int firstBlock, Vector2Int standTile, Material earth)
     {
         Vector3 towardDigger = LevelLayout.WorldDirection(standTile - firstBlock);
         GameObject place = SetupTools.Child(things, "Spoon to Take");
-        place.transform.position = layout.TileCenter(firstBlock) + towardDigger * (layout.tileSize / 2f + SpoonInFrontOfEarth);
+        place.transform.position = layout.TileCenter(firstBlock) + towardDigger * (layout.tileSize * Proportions.Half + SpoonInFrontOfEarth);
         Interactable take = SetupTools.MakeUsable(place, "take the spoon", 0f, true);
         SetupTools.SetNumber(take, "reach", SpoonReach);
         DigTool tool = place.AddComponent<DigTool>();
-        SetupTools.SetField(tool, "lying", DigPropBuilder.LyingSpoon(place.transform));
+        SetupTools.SetField(tool, "waiting", DigPropBuilder.SpoonInTheEarth(place.transform, earth));
         return tool;
     }
 
@@ -241,7 +241,7 @@ public static class DigBuilder
         Vector2Int sandbags = layout.FindAll(LevelLayout.Sandbags)[0];
         var mouth = new GameObject("Dig Tunnel");
         Vector3 toCorridor = LevelLayout.WorldDirection(CorridorSide(layout, sandbags));
-        mouth.transform.SetPositionAndRotation(layout.TileCenter(sandbags) + toCorridor * (layout.tileSize / 2f), Quaternion.LookRotation(-toCorridor));
+        mouth.transform.SetPositionAndRotation(layout.TileCenter(sandbags) + toCorridor * (layout.tileSize * Proportions.Half), Quaternion.LookRotation(-toCorridor));
         DigTunnel tunnel = mouth.AddComponent<DigTunnel>();
         SetupTools.SetField(tunnel, "hero", hero);
         SetupTools.SetNumber(tunnel, "tileSize", layout.tileSize);
@@ -272,10 +272,10 @@ public static class DigBuilder
         return Vector2Int.zero;
     }
 
-    /// <summary>The sack cloth over the mouth of the tunnel. It is built under the pile of bags he pulled aside, so it is there when they are.</summary>
+    /// <summary>The cloth over the mouth of the tunnel. It is built under the pile of bags he pulled aside, so it is there when they are, and it gathers on their side.</summary>
     public static void HangCloth(DigTunnel tunnel, Transform pulledAsidePile, LevelLayout layout)
     {
-        DigPropBuilder.Cloth(pulledAsidePile, layout, tunnel.transform.position, tunnel.transform.forward);
+        DigPropBuilder.Cloth(pulledAsidePile, layout, tunnel, pulledAsidePile.position);
     }
 
     private static void BuildDarknessAndEars(GameObject site, DigTunnel tunnel, DigSite digSite, Transform head, LevelGame built)

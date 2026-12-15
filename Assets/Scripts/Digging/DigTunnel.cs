@@ -19,4 +19,7 @@ public class DigTunnel : MonoBehaviour
 
     /// <summary>The mouth of the tunnel: where its sound and its light come out to the corridor.</summary>
     public Vector3 Mouth => transform.position;
+
+    /// <summary>The hero's place seen from the mouth: Z is how deep he is in the tunnel, and a negative Z is the corridor.</summary>
+    public Vector3 HeroFromMouth => transform.InverseTransformPoint(hero.position);
 }

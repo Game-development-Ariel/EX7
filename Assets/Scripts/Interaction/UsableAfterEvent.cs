@@ -1,8 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// A thing that can be used only after something else happened. The thing starts turned off, and when the event
-/// is raised it is turned on. On day 140 the sandbags wait for the lamp: without light there is no digging.
+/// A thing that can be used only after something else happened. The thing starts locked, and when the event
+/// is raised it is unlocked. On day 140 the sandbags wait for the lamp: without light there is no digging.
 /// </summary>
 [RequireComponent(typeof(Interactable))]
 public class UsableAfterEvent : MonoBehaviour
@@ -22,6 +22,6 @@ public class UsableAfterEvent : MonoBehaviour
 
     private void MakeUsable()
     {
-        GetComponent<Interactable>().enabled = true;
+        GetComponent<Interactable>().Unlock();
     }
 }

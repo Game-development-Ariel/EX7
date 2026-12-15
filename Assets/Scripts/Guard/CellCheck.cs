@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// The rule of the last night: one guard leaves the guards' room about every minute and looks into the cell.
+/// The rule of the last night: one guard leaves the guards' room about every two minutes and looks into the cell.
 /// If the hero is not on his mattress when the guard reaches the cell door, he is caught, wherever he is.
 /// A little before the guard leaves, CellCheckComing is raised: the hero hears him get up, and the player knows it is time to go back.
 /// </summary>

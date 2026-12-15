@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "LightInTheTunnel",
+        "LightInTheTunnel.Testing",
         "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

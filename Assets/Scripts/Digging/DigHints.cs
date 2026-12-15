@@ -64,7 +64,7 @@ public class DigHints : MonoBehaviour
             saidDarkness = true;
             thoughts.Show(firstDarkness, longSeconds);
         }
-        if (!saidBattery && lamp.HasBattery && lamp.BatteryPart <= 0f)
+        if (!saidBattery && lamp.IsEmpty)
         {
             saidBattery = true;
             thoughts.Show(batteryDied, longSeconds);

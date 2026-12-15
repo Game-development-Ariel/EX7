@@ -333,10 +333,12 @@ public class DangerForecast
     {
         // Room for each rounded coordinate, and for the number of the place.
         const long Room = 4096;
+        // Added to every number, so places on both sides of zero fit in the room.
+        const long MiddleOfRoom = Room / 2;
         const long RoomForPlace = Room * Room;
-        long x = Mathf.RoundToInt(eyePosition.x / SightGrid) + Room / 2;
-        long y = Mathf.RoundToInt(eyePosition.y / SightGrid) + Room / 2;
-        long z = Mathf.RoundToInt(eyePosition.z / SightGrid) + Room / 2;
+        long x = Mathf.RoundToInt(eyePosition.x / SightGrid) + MiddleOfRoom;
+        long y = Mathf.RoundToInt(eyePosition.y / SightGrid) + MiddleOfRoom;
+        long z = Mathf.RoundToInt(eyePosition.z / SightGrid) + MiddleOfRoom;
         return ((x * Room + y) * Room + z) * RoomForPlace + placeNumber;
     }
 

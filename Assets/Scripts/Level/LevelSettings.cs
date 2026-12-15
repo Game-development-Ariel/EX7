@@ -45,7 +45,7 @@ public class LevelSettings : ScriptableObject
     [Tooltip("True for the last level: it ends at the way out and not on the mattress, and the ending starts by itself")]
     public bool isLastLevel;
 
-    [Tooltip("True to mark the next task on the screen. Only the easy level: the journal helps less in every level")]
+    [Tooltip("True to mark the next task on the screen, and the mattress while he carries something")]
     public bool showsTaskMarker;
 
     [Header("Tasks")]

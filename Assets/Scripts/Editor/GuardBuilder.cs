@@ -83,7 +83,7 @@ public static class GuardBuilder
         CapsuleCollider body = guard.AddComponent<CapsuleCollider>();
         body.height = BodyHeight;
         body.radius = BodyRadius;
-        body.center = Vector3.up * (BodyHeight / 2f);
+        body.center = Vector3.up * (BodyHeight * Proportions.Half);
         GuardWalk walk = guard.AddComponent<GuardWalk>();
         SetupTools.SetArray(walk, "route", points);
         SetupTools.SetField(walk, "startWalking", GameAssets.OpeningFinished);
@@ -149,7 +149,7 @@ public static class GuardBuilder
         foreach (Transform leg in new[] { leftLeg, rightLeg })
         {
             // The foot is at the bottom of the leg (a capsule of Y scale s is 2s long) and points forward.
-            PropBuilder.Shape(leg, "Foot", PrimitiveType.Cube, new Vector3(0f, -LimbScale.y * 2f + FootScale.y / 2f, FootForward), FootScale, vest);
+            PropBuilder.Shape(leg, "Foot", PrimitiveType.Cube, new Vector3(0f, -LimbScale.y * Proportions.CylinderHeight + FootScale.y * Proportions.Half, FootForward), FootScale, vest);
         }
 
         GuardBody body = guard.AddComponent<GuardBody>();
@@ -208,7 +208,7 @@ public static class GuardBuilder
             mesh.Clear();
         }
         // Half the cone's angle and its length give the radius of its wide end.
-        float radius = Mathf.Tan(angle / 2f * Mathf.Deg2Rad) * length;
+        float radius = Mathf.Tan(angle * Proportions.Half * Mathf.Deg2Rad) * length;
         var vertices = new List<Vector3>();
         var colors = new List<Color>();
         var triangles = new List<int>();
@@ -224,7 +224,11 @@ public static class GuardBuilder
             vertices.Add(new Vector3(Mathf.Cos(angleA) * radius, Mathf.Sin(angleA) * radius, length));
             vertices.Add(new Vector3(Mathf.Cos(angleB) * radius, Mathf.Sin(angleB) * radius, length));
             colors.AddRange(new[] { bright, clear, clear });
-            triangles.AddRange(new[] { first, first + 1, first + 2 });
+            // The three corners that were just added: the eye, and the two on the far circle.
+            for (int corner = first; corner < vertices.Count; corner++)
+            {
+                triangles.Add(corner);
+            }
         }
         mesh.SetVertices(vertices);
         mesh.SetColors(colors);

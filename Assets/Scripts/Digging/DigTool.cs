@@ -1,14 +1,14 @@
 using UnityEngine;
 
 /// <summary>
-/// The thing he digs with: a bent spoon that those before him left in the hole. It lies in the tunnel until he takes it.
+/// The thing he digs with: a bent spoon that those before him left in the hole. It stands in the earth of the tunnel until he takes it.
 /// From then on it is his for the rest of the level, and it stays in the tunnel: he never carries it past the guards.
 /// </summary>
 [RequireComponent(typeof(Interactable))]
 public class DigTool : MonoBehaviour
 {
-    [Tooltip("The spoon as it lies on the earth. It is hidden when he takes it")]
-    [SerializeField] private GameObject lying;
+    [Tooltip("The spoon as it waits in the earth, with its light. It is hidden when he takes it")]
+    [SerializeField] private GameObject waiting;
 
     private Interactable interactable;
 
@@ -42,6 +42,6 @@ public class DigTool : MonoBehaviour
     private void Take()
     {
         IsFound = true;
-        lying.SetActive(false);
+        waiting.SetActive(false);
     }
 }

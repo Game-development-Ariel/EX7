@@ -15,6 +15,9 @@ public class LevelBotTests
     private const float EasyLimitSeconds = 400f;
     private const float TutorialLimitSeconds = 300f;
 
+    // The most game seconds the smart bot gets for the medium and for the hard level.
+    private const float LongLevelLimitSeconds = 600f;
+
     // The game seconds the simple bot gets. Its day ends long before, one way or the other.
     private const float SimpleLimitSeconds = 600f;
 
@@ -49,6 +52,18 @@ public class LevelBotTests
 
         Assert.IsTrue(run.Result.Won, "The smart bot should win the easy level. " + run.Result);
         Assert.IsFalse(run.Result.DayLost);
+    }
+
+    [UnityTest]
+    [Timeout(TestLimitMilliseconds)]
+    public IEnumerator SmartBot_FinishesTheLongLevels_WithTheDefaultNumbers(
+        [Values(GameFiles.Medium, GameFiles.Hard)] string level, [Values(0, 1, 2)] int seed)
+    {
+        run = new LevelRun();
+        yield return run.Play(level, LevelRun.BotKind.Smart, null, seed, LongLevelLimitSeconds);
+
+        UnityEngine.Debug.Log("Long level: " + run.Result);
+        Assert.IsTrue(run.Result.Won, "A careful player should be able to finish the level. " + run.Result);
     }
 
     [UnityTest]

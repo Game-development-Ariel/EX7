@@ -9,6 +9,25 @@ using UnityEngine;
 /// </summary>
 public static class GameAssets
 {
+    // The hope of the frozen days: what the fear of the first day takes, and what the one action of every other day gives.
+    private const int HopeLostToFear = -5;
+    private const int HopeFromFrozenDayAction = 5;
+
+    // How strong every part of the picture is in each moment of the opening film, from 0 (not there) to 1 (full).
+    private const float NightEdges = 0.4f;
+    private const float DawnSun = 0.45f;
+    private const float DawnBeams = 0.8f;
+    private const float DawnEdges = 0.3f;
+    private const float SunriseBeams = 0.45f;
+    private const float SunriseEdges = 0.25f;
+    private const float AttackSmoke = 0.7f;
+    private const float AttackShake = 0.6f;
+    private const float AttackEdges = 0.6f;
+    private const float FallingRockets = 0.4f;
+    private const float FallingSmoke = 0.9f;
+    private const float FallingShake = 0.35f;
+    private const float FallingEdges = 0.85f;
+
     public const string ScenePath = "Assets/Scenes/Tutorial.unity";
     public const string ScenesFolder = "Assets/Scenes/";
     public const string WallsLayer = "Walls";
@@ -248,7 +267,7 @@ public static class GameAssets
             {
                 title = "Day 1",
                 whatHappens = "A mattress. A rope on my leg.\nSteps come close, and go away.",
-                hopeChangeByItself = -5,
+                hopeChangeByItself = HopeLostToFear,
                 reasonByItself = "laughter behind the door",
                 action = "close your eyes",
                 thoughtAfterAction = "They are laughing. I shut my eyes.",
@@ -259,7 +278,7 @@ public static class GameAssets
                 title = "Day 2",
                 whatHappens = "The door opens. A tray on the floor:\nhalf a pita, a small bottle of salty water.",
                 action = "eat and drink",
-                hopeChangeFromAction = 5,
+                hopeChangeFromAction = HopeFromFrozenDayAction,
                 reasonFromAction = "food and water",
                 thoughtAfterAction = "They hear everything.",
                 thoughtWhenTryingToWalk = "They hear everything.",
@@ -269,7 +288,7 @@ public static class GameAssets
                 title = "Day 3",
                 whatHappens = "The tray again. The water is salty,\nand my throat still burns.",
                 action = "eat, and scratch a line on the wall",
-                hopeChangeFromAction = 5,
+                hopeChangeFromAction = HopeFromFrozenDayAction,
                 reasonFromAction = "food and water",
                 thoughtAfterAction = "One line on the wall, next to theirs.\nSomeone counted here before me.",
                 thoughtWhenTryingToWalk = "I can't.",
@@ -279,7 +298,7 @@ public static class GameAssets
                 title = "Day 4",
                 whatHappens = "The tray. A guard walks by in the corridor.",
                 action = "eat, and listen",
-                hopeChangeFromAction = 5,
+                hopeChangeFromAction = HopeFromFrozenDayAction,
                 reasonFromAction = "food and water",
                 thoughtAfterAction = "One... two... three...\nHe walks around, and he always comes back.",
                 thoughtWhenTryingToWalk = "Maybe. A little more.",
@@ -290,7 +309,7 @@ public static class GameAssets
                 subtitle = "T H E   P I T",
                 whatHappens = "No tray today. My mouth is dry.\nThe rope on my leg is loose.",
                 action = "look at the bracelet",
-                hopeChangeFromAction = 5,
+                hopeChangeFromAction = HopeFromFrozenDayAction,
                 reasonFromAction = "the bracelet from the festival",
                 thoughtAfterAction = "If I don't move today, I will never move.",
                 thoughtWhenTryingToWalk = "",
@@ -325,16 +344,16 @@ public static class GameAssets
                 skyBottom = NightSkyBottom,
                 dance = 1f,
                 beams = 1f,
-                edges = 0.4f,
+                edges = NightEdges,
             };
             var dawn = new OpeningLook
             {
                 skyTop = DawnSkyTop,
                 skyBottom = DawnSkyBottom,
-                sun = 0.45f,
+                sun = DawnSun,
                 dance = 1f,
-                beams = 0.8f,
-                edges = 0.3f,
+                beams = DawnBeams,
+                edges = DawnEdges,
             };
             var sunrise = new OpeningLook
             {
@@ -342,9 +361,9 @@ public static class GameAssets
                 skyBottom = SunriseSkyBottom,
                 sun = 1f,
                 dance = 1f,
-                beams = 0.45f,
+                beams = SunriseBeams,
                 bracelet = 1f,
-                edges = 0.25f,
+                edges = SunriseEdges,
             };
             var attack = new OpeningLook
             {
@@ -353,9 +372,9 @@ public static class GameAssets
                 sun = 1f,
                 panic = 1f,
                 rockets = 1f,
-                smoke = 0.7f,
-                shake = 0.6f,
-                edges = 0.6f,
+                smoke = AttackSmoke,
+                shake = AttackShake,
+                edges = AttackEdges,
             };
             var falling = new OpeningLook
             {
@@ -363,11 +382,11 @@ public static class GameAssets
                 skyBottom = FallingSkyBottom,
                 sun = 1f,
                 panic = 1f,
-                rockets = 0.4f,
-                smoke = 0.9f,
+                rockets = FallingRockets,
+                smoke = FallingSmoke,
                 fall = 1f,
-                shake = 0.35f,
-                edges = 0.85f,
+                shake = FallingShake,
+                edges = FallingEdges,
             };
             var taken = new OpeningLook
             {

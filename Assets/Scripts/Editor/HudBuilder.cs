@@ -58,11 +58,11 @@ public static class HudBuilder
     private static readonly Vector2 HopeReasonSize = new Vector2(700f, 34f);
     private const int HopeReasonFontSize = 22;
 
-    // The lamp's battery: a small bar under the hope's reason, with the word "lamp" to its right.
+    // The lamp's battery: a small bar under the hope's reason, with the state of the lamp to its right.
     private static readonly Vector2 BatteryBarPosition = new Vector2(40f, -118f);
     private static readonly Vector2 BatteryBarSize = new Vector2(220f, 14f);
     private static readonly Vector2 BatteryLabelPosition = new Vector2(232f, 6f);
-    private static readonly Vector2 BatteryLabelSize = new Vector2(200f, 26f);
+    private static readonly Vector2 BatteryLabelSize = new Vector2(460f, 26f);
     private const int BatteryLabelFontSize = 20;
 
     // The list of the day's tasks, in the top right corner: clear enough to read at a glance, quieter than the thoughts.
@@ -268,7 +268,7 @@ public static class HudBuilder
         SetupTools.SetField(reason, "line", line);
     }
 
-    /// <summary>The lamp's battery: a small bar under the hope bar, shown only on the last night.</summary>
+    /// <summary>The lamp's battery: a small bar under the hope bar with the state of the lamp, shown from the moment he has one.</summary>
     private static void BuildBatteryBar(GameObject hud, Lamp lamp, Font font)
     {
         Image back = AddImage(hud.transform, "Battery Bar", Color.white);
@@ -280,11 +280,11 @@ public static class HudBuilder
         fill.fillMethod = Image.FillMethod.Horizontal;
         Stretch(fill.rectTransform);
         Text label = AddText(back.transform, "Label", TopLeft, BatteryLabelPosition, BatteryLabelSize, font, BatteryLabelFontSize, TextAnchor.MiddleLeft);
-        label.text = "lamp";
         label.color = QuietTextColor;
 
         BatteryBar bar = hud.AddComponent<BatteryBar>();
         SetupTools.SetField(bar, "lamp", lamp);
+        SetupTools.SetField(bar, "label", label);
         SetupTools.SetField(bar, "bar", back.gameObject);
         SetupTools.SetField(bar, "fill", fill);
     }

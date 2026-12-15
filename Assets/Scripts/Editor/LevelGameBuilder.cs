@@ -271,6 +271,7 @@ public static class LevelGameBuilder
         UseTask task = AddTask<UseTask>(taskParent, "Find the marks of those before me",
             "Lines in the wall. Someone counted the days here.\n\"Though I walk through the valley of the shadow of death,\nI will fear no evil, for You are with me.\"",
             HopeFromMarks, "I am not the first", false, place.transform);
+        SetupTools.SetText(task, "hint", "follow the marker, and hold E at the lines on the wall");
         SetupTools.SetField(task, "thing", marks);
         return task;
     }
@@ -296,6 +297,7 @@ public static class LevelGameBuilder
                 UseTask task = AddTask<UseTask>(taskParent, "The soft wall",
                     "\"The sandbags by the turn. The sand there is soft.\"\nThere is a place to dig. But not in the dark.",
                     HopeFromSandbags, "a place to dig", false, place.transform);
+                SetupTools.SetText(task, "hint", "hold E at the sandbags by the turn");
                 SetupTools.SetField(task, "thing", touch);
                 tasks.Add(task);
             }
@@ -307,16 +309,21 @@ public static class LevelGameBuilder
                 Interactable move = SetupTools.MakeUsable(place, "pull the sandbags aside", MoveSandbagsSeconds, true);
                 if (level.buildTheLamp)
                 {
-                    // Until the lamp is built the bags can't be moved: the thing is off, and LampBuilt turns it on.
-                    move.enabled = false;
+                    // Until the lamp is built the bags can't be moved: the thing is locked and says why, and LampBuilt unlocks it.
+                    SetupTools.SetFlag(move, "isLocked", true);
+                    SetupTools.SetText(move, "promptWhileLocked", "too dark to dig. First I need a lamp: 2 cables and a bulb");
                     SetupTools.SetField(place.AddComponent<UsableAfterEvent>(), "gameEvent", GameAssets.LampBuilt);
                 }
                 SandbagWall wall = place.AddComponent<SandbagWall>();
                 SetupTools.SetField(wall, "fullWall", fullWall);
+                SetupTools.SetArray(wall, "bags", LevelPropBuilder.BagsOf(fullWall.transform));
+                SetupTools.SetField(wall, "fullWallBlock", fullWall.GetComponentInChildren<BoxCollider>());
+                SetupTools.SetNumber(wall, "pilePlace", LevelPropBuilder.SandbagSize.z * Proportions.Half);
                 SetupTools.SetField(wall, "pulledAside", aside);
                 SetupTools.SetField(wall, "digSite", digSite);
                 UseTask task = AddTask<UseTask>(taskParent, "Pull the sandbags aside",
                     "Behind the bags, a small hole.\nSomeone started to dig here before me.", 0, "", false, place.transform);
+                SetupTools.SetText(task, "hint", "hold E at the sandbags by the turn");
                 SetupTools.SetField(task, "thing", move);
                 tasks.Add(task);
             }
@@ -370,7 +377,8 @@ public static class LevelGameBuilder
         SetupTools.SetField(task, "stash", stash);
         SetupTools.SetField(task, "carrier", carrier);
         SetupTools.SetField(task, "raisedWhenDone", GameAssets.LampBuilt);
-        SetNeeds(task, (ItemKind.Cable, cables), (ItemKind.Bulb, 1));
+        SetupTools.SetText(task, "hint", "take them with E, and bring them to the mattress. One at a time is safer");
+        SetNeeds(task, pickups, (ItemKind.Cable, cables), (ItemKind.Bulb, 1));
         return task;
     }
 
@@ -382,7 +390,8 @@ public static class LevelGameBuilder
             HopeFromFood, "food and water", level.foodIsOptional, PlaceOf(pickups, ItemKind.Food));
         SetupTools.SetField(task, "stash", stash);
         SetupTools.SetField(task, "carrier", carrier);
-        SetNeeds(task, (ItemKind.Food, 1), (ItemKind.Water, 1));
+        SetupTools.SetText(task, "hint", "take the bread and the water with E, and bring them to the mattress");
+        SetNeeds(task, pickups, (ItemKind.Food, 1), (ItemKind.Water, 1));
         return task;
     }
 
@@ -397,6 +406,7 @@ public static class LevelGameBuilder
             ? "The spoon, where I left it.\nThe cloth hides me. Not my noise. Not my light."
             : "A spoon, bent, its edge worn down.\nSomeone dug here with it. Now it is mine.";
         UseTask task = AddTask<UseTask>(taskParent, title, thought, 0, "", false, spoon.transform);
+        SetupTools.SetText(task, "hint", "behind the sandbags. Take it with E");
         SetupTools.SetField(task, "thing", spoon);
         return task;
     }
@@ -406,6 +416,9 @@ public static class LevelGameBuilder
         string title = level.isLastLevel ? "Dig to the root, and through it" : "Dig behind the sandbags";
         string thought = level.isLastLevel ? "" : "Three meters. The light holds.\nEnough for today.";
         DigTask task = AddTask<DigTask>(taskParent, title, thought, 0, "", false, digSite.transform);
+        SetupTools.SetText(task, "hint", level.isLastLevel
+            ? "F lights the lamp, hold E to dig. When the chair scrapes, run back to the mattress"
+            : "F lights the lamp, hold E to dig. When steps come close: stop, and lamp off");
         SetupTools.SetField(task, "digSite", digSite);
         SetupTools.SetNumber(task, "meters", meters);
         return task;
@@ -424,8 +437,19 @@ public static class LevelGameBuilder
         return task;
     }
 
-    private static void SetNeeds(StashTask task, params (ItemKind Kind, int Count)[] needs)
+    /// <summary>What a task of bringing things home needs, and the things on the map that fit it.</summary>
+    private static void SetNeeds(StashTask task, List<Pickup> pickups, params (ItemKind Kind, int Count)[] needs)
     {
+        var things = new List<Object>();
+        foreach (Pickup pickup in pickups)
+        {
+            if (System.Array.Exists(needs, need => need.Kind == pickup.Kind))
+            {
+                things.Add(pickup);
+            }
+        }
+        SetupTools.SetArray(task, "things", things.ToArray());
+
         var fields = new UnityEditor.SerializedObject(task);
         UnityEditor.SerializedProperty list = fields.FindProperty("needs");
         list.arraySize = needs.Length;

@@ -1,0 +1,20 @@
+{
+    "name": "LightInTheTunnel.Testing",
+    "rootNamespace": "",
+    "references": [
+        "LightInTheTunnel",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR || TUNNEL_TEST_MENU"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

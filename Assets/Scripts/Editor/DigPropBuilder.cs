@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Builds the shapes of the digging from a few simple shapes each: the rough face of a block of earth, the stone inside it,
-/// the heap of loose earth a dug meter leaves, the sack cloth over the mouth of the tunnel, the spoon (lying on the earth,
+/// the heap of loose earth a dug meter leaves, the sack cloth over the mouth of the tunnel, the spoon (stuck in the earth,
 /// and in the hero's hand), the bulb of his lamp, and the earth and dust that fly when the spoon hits.
 /// Sizes are in meters.
 /// </summary>
@@ -52,11 +52,18 @@ public static class DigPropBuilder
 
     // ---- the sack cloth over the mouth of the tunnel
     private const float ClothThickness = 0.03f;
+    // The cloth is made of narrow folds, each a little wider than its share so no gap opens between two of them.
+    private const int ClothFolds = 10;
+    private const float FoldOverlap = 1.15f;
+    // The lower edge is torn: a fold can end up to this much higher than the others, in meters.
+    private const float ClothTear = 0.28f;
+    // Any fraction that doesn't repeat quickly, so the tears look random.
+    private const float TearSpread = 0.37f;
     // The cloth hangs from just under the ceiling and ends a little above the floor.
     private const float ClothBelowCeiling = 0.04f;
     private const float ClothAboveFloor = 0.22f;
     private const float ClothSmoothness = 0.05f;
-    private static readonly Color ClothTint = new Color(0.72f, 0.66f, 0.55f);
+    private static readonly Color ClothTint = new Color(0.3f, 0.29f, 0.31f); // Dark and gray, so it does not look like the sandbags.
     private const float RopeThickness = 0.035f;
     // A cylinder stands up. Turned a quarter of a circle it lies across the passage.
     private const float QuarterTurn = 90f;
@@ -66,9 +73,18 @@ public static class DigPropBuilder
     private static readonly Vector3 BowlSize = new Vector3(0.05f, 0.012f, 0.07f);
     // The bowl is bent up a little from the handle, in degrees, and its edge is worn from the digging.
     private const float BowlBend = -14f;
-    // The lying spoon is turned so it does not lie along the tunnel like a ruler.
-    private const float LyingSpoonTurn = 35f;
-    private const float LyingSpoonHeight = 0.012f;
+    // Until he takes it, the spoon stands in a small mound of earth with its handle up, so it is seen from the mouth of the tunnel.
+    private static readonly Vector3 SpoonMoundSize = new Vector3(0.5f, 0.3f, 0.45f);
+    // Its handle leans to the side. 90 degrees would be straight up.
+    private static readonly Vector3 StuckSpoonTurn = new Vector3(68f, 110f, 0f);
+    private const float StuckSpoonHandleHeight = 0.4f;
+    // A little bigger than the one in his hand, because it is seen from farther away.
+    private const float StuckSpoonSize = 1.4f;
+    // A weak light on it, like the one on the cables: behind the cloth there is no other light.
+    private static readonly Color SpoonGlowColor = new Color(1f, 0.85f, 0.6f);
+    private const float SpoonGlowRange = 1.6f;
+    private const float SpoonGlowIntensity = 0.6f;
+    private const float SpoonGlowHeight = 0.65f;
 
     // ---- the hero's hand and arm, as he sees them
     private static readonly Color SkinColor = new Color(0.27f, 0.2f, 0.155f);
@@ -140,7 +156,7 @@ public static class DigPropBuilder
         {
             for (int column = 0; column < FaceColumns; column++)
             {
-                var place = new Vector3((column - (FaceColumns - 1) / 2f) * width, (row + 0.5f) * height, 0f);
+                var place = new Vector3((column - (FaceColumns - 1) * Proportions.Half) * width, (row + Proportions.Half) * height, 0f);
                 var size = new Vector3(width * FaceOverlap, height * FaceOverlap, layout.tileSize);
                 Transform piece = PropBuilder.Shape(block, "Earth", PrimitiveType.Cube, place, size, earth).transform;
                 float roll = (random.NextDouble() < 0.5 ? 0f : UpsideDown) + Lean(random);
@@ -159,7 +175,7 @@ public static class DigPropBuilder
     {
         var lumps = new Transform[LumpsOnFace];
         var random = new System.Random(FaceSeed);
-        float halfWidth = layout.tileSize / 2f - LumpFromTheEdge;
+        float halfWidth = layout.tileSize * Proportions.Half - LumpFromTheEdge;
         for (int i = 0; i < LumpsOnFace; i++)
         {
             var place = new Vector3(Between(random, -halfWidth, halfWidth), Between(random, LumpFromTheEdge, layout.wallHeight - LumpFromTheEdge), 0f);
@@ -202,27 +218,42 @@ public static class DigPropBuilder
     }
 
     /// <summary>
-    /// The sack cloth that hangs over the mouth of the tunnel, across the whole passage. The hero walks through it.
+    /// The torn cloth that hangs over the mouth of the tunnel, across the whole passage. The hero walks through it,
+    /// and it gathers on the side of the given place when he comes close (TunnelCloth).
     /// The guards' eyes and the light of their flashlights don't: the cloth is on the walls layer as a trigger,
     /// which stops a line of sight and lets a body through.
     /// </summary>
-    public static GameObject Cloth(Transform parent, LevelLayout layout, Vector3 mouth, Vector3 intoTheTunnel)
+    public static GameObject Cloth(Transform parent, LevelLayout layout, DigTunnel tunnel, Vector3 gatherAt)
     {
         GameObject cloth = SetupTools.Child(parent, "Cloth over the Tunnel");
-        cloth.transform.SetPositionAndRotation(mouth, Quaternion.LookRotation(intoTheTunnel));
+        cloth.transform.SetPositionAndRotation(tunnel.transform.position, tunnel.transform.rotation);
         float height = layout.wallHeight - ClothBelowCeiling - ClothAboveFloor;
-        float middle = ClothAboveFloor + height / 2f;
+        float middle = ClothAboveFloor + height * Proportions.Half;
         var size = new Vector3(layout.tileSize, height, ClothThickness);
-        PropBuilder.Shape(cloth.transform, "Sack Cloth", PrimitiveType.Cube, Vector3.up * middle, size,
-            GameAssets.Surface("SackCloth", "Sack", ClothTint, ClothSmoothness));
+        Material sack = GameAssets.Surface("SackCloth", "Sack", ClothTint, ClothSmoothness);
+        float foldWidth = layout.tileSize / ClothFolds;
+        float top = ClothAboveFloor + height;
+        var folds = new Object[ClothFolds];
+        for (int i = 0; i < ClothFolds; i++)
+        {
+            float foldHeight = height - Waves.Spread(i, TearSpread) * ClothTear;
+            var place = new Vector3((i - (ClothFolds - 1) * Proportions.Half) * foldWidth, top - foldHeight * Proportions.Half, 0f);
+            folds[i] = PropBuilder.Shape(cloth.transform, "Fold", PrimitiveType.Cube, place,
+                new Vector3(foldWidth * FoldOverlap, foldHeight, ClothThickness), sack).transform;
+        }
+        TunnelCloth curtain = cloth.AddComponent<TunnelCloth>();
+        SetupTools.SetField(curtain, "tunnel", tunnel);
+        SetupTools.SetArray(curtain, "folds", folds);
+        float side = Mathf.Sign(cloth.transform.InverseTransformPoint(gatherAt).x);
+        SetupTools.SetNumber(curtain, "gatherPlace", side * layout.tileSize * Proportions.Half);
         // The rope it hangs on, from wall to wall. A cylinder primitive is 2 units long, so its Y scale is half its length.
         PropBuilder.Shape(cloth.transform, "Rope", PrimitiveType.Cylinder, Vector3.up * (layout.wallHeight - ClothBelowCeiling),
-            new Vector3(RopeThickness, layout.tileSize / 2f, RopeThickness), PropBuilder.CableBlack).transform.localRotation = Quaternion.Euler(0f, 0f, QuarterTurn);
+            new Vector3(RopeThickness, layout.tileSize * Proportions.Half, RopeThickness), PropBuilder.CableBlack).transform.localRotation = Quaternion.Euler(0f, 0f, QuarterTurn);
 
-        BoxCollider curtain = cloth.AddComponent<BoxCollider>();
-        curtain.isTrigger = true;
-        curtain.center = Vector3.up * middle;
-        curtain.size = size;
+        BoxCollider screen = cloth.AddComponent<BoxCollider>();
+        screen.isTrigger = true;
+        screen.center = Vector3.up * middle;
+        screen.size = size;
         cloth.layer = LayerMask.NameToLayer(GameAssets.WallsLayer);
         return cloth;
     }
@@ -231,21 +262,28 @@ public static class DigPropBuilder
     public static Transform Spoon(Transform parent, string name)
     {
         Transform spoon = SetupTools.Child(parent, name).transform;
-        PropBuilder.Shape(spoon, "Handle", PrimitiveType.Cube, Vector3.forward * (HandleSize.z / 2f), HandleSize, PropBuilder.Metal);
+        PropBuilder.Shape(spoon, "Handle", PrimitiveType.Cube, Vector3.forward * (HandleSize.z * Proportions.Half), HandleSize, PropBuilder.Metal);
         Transform bend = SetupTools.Child(spoon, "Bend").transform;
         bend.localPosition = Vector3.forward * HandleSize.z;
         bend.localRotation = Quaternion.Euler(BowlBend, 0f, 0f);
-        PropBuilder.Shape(bend, "Bowl", PrimitiveType.Sphere, Vector3.forward * (BowlSize.z / 2f), BowlSize, PropBuilder.Metal);
+        PropBuilder.Shape(bend, "Bowl", PrimitiveType.Sphere, Vector3.forward * (BowlSize.z * Proportions.Half), BowlSize, PropBuilder.Metal);
         return spoon;
     }
 
-    /// <summary>The spoon as it lies on the earth, where those before him left it.</summary>
-    public static GameObject LyingSpoon(Transform parent)
+    /// <summary>
+    /// The spoon stuck in a small mound of earth, where those before him left it, with a weak light on it.
+    /// Returns what is hidden when he takes it: the spoon with its light. The mound stays.
+    /// </summary>
+    public static GameObject SpoonInTheEarth(Transform parent, Material earth)
     {
-        Transform spoon = Spoon(parent, "Spoon on the Earth");
-        spoon.localPosition = Vector3.up * LyingSpoonHeight;
-        spoon.localRotation = Quaternion.Euler(0f, LyingSpoonTurn, 0f);
-        return spoon.gameObject;
+        PropBuilder.Shape(parent, "Spoon Mound", PrimitiveType.Sphere, Vector3.zero, SpoonMoundSize, earth);
+        GameObject toTake = SetupTools.Child(parent, "Spoon in the Earth");
+        Transform spoon = Spoon(toTake.transform, "Spoon");
+        spoon.localPosition = Vector3.up * StuckSpoonHandleHeight;
+        spoon.localRotation = Quaternion.Euler(StuckSpoonTurn);
+        spoon.localScale = Vector3.one * StuckSpoonSize;
+        PropBuilder.Glow(toTake.transform, SpoonGlowColor, SpoonGlowRange, SpoonGlowIntensity).transform.localPosition = Vector3.up * SpoonGlowHeight;
+        return toTake;
     }
 
     /// <summary>The hero's right hand with the spoon, as he sees it: a sleeve, a fist, and the spoon out of its front.</summary>

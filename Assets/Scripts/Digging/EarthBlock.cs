@@ -11,6 +11,12 @@ public class EarthBlock : MonoBehaviour
     // A piece of the face is never thinner than this, in meters, so it does not flicker with the wall behind it.
     private const float ThinnestPiece = 0.02f;
 
+    // From the middle of a thing to its edge. The block's own place is the middle of its tile.
+    private const float Half = 0.5f;
+
+    // The hollow grows and shrinks over the whole meter like half a wave: nothing at the start, deepest in the middle.
+    private const float WavesInAMeter = 0.5f;
+
     [Tooltip("The pieces of the face. Each is a box that reaches from the far end of the tile to the face")]
     [SerializeField] private Transform[] pieces = new Transform[0];
 
@@ -73,7 +79,7 @@ public class EarthBlock : MonoBehaviour
     public Vector3 FacePoint => transform.TransformPoint(new Vector3(0f, hitHeight, FaceDistance));
 
     // How far the face is from the middle of the tile, toward the digger.
-    private float FaceDistance => depth / 2f - dugPart * depth;
+    private float FaceDistance => depth * Half - dugPart * depth;
 
     private void Awake()
     {
@@ -118,7 +124,7 @@ public class EarthBlock : MonoBehaviour
         dugPart = Mathf.Clamp01(part);
         float left = depth * (1f - dugPart);
         // The hollow is there only while the meter is being dug: a whole meter and a finished one have none.
-        float hollow = hollowDepth * Waves.Sine(dugPart / 2f);
+        float hollow = hollowDepth * Waves.Sine(dugPart * WavesInAMeter);
         for (int i = 0; i < pieces.Length; i++)
         {
             Transform piece = pieces[i];
@@ -134,9 +140,9 @@ public class EarthBlock : MonoBehaviour
             scale.z = length;
             piece.localScale = scale;
             // The far end of the piece stays at the far end of the tile.
-            place.z = -depth / 2f + length / 2f;
+            place.z = -depth * Half + length * Half;
             piece.localPosition = place;
-            endOfPiece[i] = -depth / 2f + length;
+            endOfPiece[i] = -depth * Half + length;
         }
         for (int i = 0; i < lumps.Length; i++)
         {
@@ -146,6 +152,6 @@ public class EarthBlock : MonoBehaviour
             lumps[i].localPosition = place;
         }
         wall.size = new Vector3(wall.size.x, wall.size.y, Mathf.Max(ThinnestPiece, left));
-        wall.center = new Vector3(wall.center.x, wall.center.y, -depth / 2f + wall.size.z / 2f);
+        wall.center = new Vector3(wall.center.x, wall.center.y, -depth * Half + wall.size.z * Half);
     }
 }

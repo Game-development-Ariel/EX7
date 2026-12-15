@@ -7,6 +7,9 @@ using UnityEngine;
 /// </summary>
 public class DigHands : MonoBehaviour
 {
+    // A jab is half a wave: the hand goes out and comes back.
+    private const float WavesInAJab = 0.5f;
+
     [SerializeField] private DigSite digSite;
     [SerializeField] private DigStrokes strokes;
 
@@ -59,7 +62,7 @@ public class DigHands : MonoBehaviour
 
         jabLeft = Mathf.Max(0f, jabLeft - Time.deltaTime);
         // A jab goes in and out once: half a sine wave over its time.
-        float jab = Waves.Sine(jabLeft / jabSeconds / 2f);
+        float jab = Waves.Sine(jabLeft / jabSeconds * WavesInAJab);
         float reach = Mathf.Max(strokes.Reach, jab);
 
         Vector3 held = Vector3.Lerp(downPlace, readyPlace, Mathf.SmoothStep(0f, 1f, raised));

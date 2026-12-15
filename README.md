@@ -414,11 +414,12 @@ flowchart LR
 | [GuardRouteTests](Assets/Tests/EditMode/GuardRouteTests.cs) | מסלול סביב טבעת תקין, קטע דרך סלע או באלכסון הוא בעיה (גם הקטע שחוזר להתחלה), ואילו משבצות השומר דורך עליהן |
 | [LevelZonesTests](Assets/Tests/EditMode/LevelZonesTests.cs) | התא והמסדרון נבדלים בדלת, חפץ שייך לאזור שסביבו, אין חפצים בפתח, במעבר צר או בדרך של שומר, הפיזור השווה, ושכבות האדמה |
 | [CameraSweepTests](Assets/Tests/EditMode/CameraSweepTests.cs) | המצלמה מתחילה באמצע, מגיעה לשני הקצוות ברבע ובשלושה רבעים, וחוזרת אחרי סיבוב שלם, בלי לעבור את הקצוות. גם בין 10 מצלמות אין שתיים שמסתובבות כמעט יחד |
-| [LevelAssetsTests](Assets/Tests/EditMode/LevelAssetsTests.cs) | הנכסים האמיתיים: כל מפה מלבן של תווים מהמקרא, עם מזרן ודלת אחת. כל שומר יכול ללכת במסלול שלו. כל רמה קשה מהקודמת (יותר שומרים ומצלמות, וחרוט רחב יותר) |
+| [LevelAssetsTests](Assets/Tests/EditMode/LevelAssetsTests.cs) | הנכסים האמיתיים: כל מפה מלבן של תווים מהמקרא, עם מזרן ודלת אחת. כל שומר יכול ללכת במסלול שלו. כל רמה קשה מהקודמת (יותר שומרים ומצלמות, וחרוט שלא צר יותר) |
 | [HopeStatesTests](Assets/Tests/EditMode/HopeStatesTests.cs) | הגבולות של ארבעת מצבי התקווה, ושיותר תקווה אף פעם לא מאטה את ההליכה או מאריכה את העבודה. גם בייאוש הוא עדיין הולך ועובד |
 | [PrayerRulesTests](Assets/Tests/EditMode/PrayerRulesTests.cs) | תפילה ראשונה נותנת הכול, שנייה חצי, שלישית כלום, וההמתנה בין תפילות |
 | [StrokeRulesTests](Assets/Tests/EditMode/StrokeRulesTests.cs) | מכות החפירה: כמה מכות במטר, מתי מכה פוגעת, כמה אדמה נעלמה אחרי כל מכה, ואיפה הכף בכל רגע של התנופה |
 | [HearingRulesTests](Assets/Tests/EditMode/HearingRulesTests.cs) | האוזניים של השומרים: חושך ושקט בטוחים, אור או רעש מסגירים, מחוץ למנהרה הכלל לא חל, מתי שומר "מתקרב", והחשד שמתמלא ומתרוקן |
+| [ClothRulesTests](Assets/Tests/EditMode/ClothRulesTests.cs) | הבד שעל פתח המנהרה: מתי הוא נפתח לפי המרחק של הגיבור ([ClothRules](Assets/Scripts/Digging/ClothRules.cs)) |
 | [TunnelRulesTests](Assets/Tests/EditMode/TunnelRulesTests.cs) | האם מקום נמצא בתוך המנהרה: אמצע משבצת, קצה, מחוץ לה, והגובה לא נחשב |
 | [DayCounterTests](Assets/Tests/EditMode/DayCounterTests.cs) | המונה של הסוף: מתחיל ביום 1, נגמר בדיוק ב-738, אף פעם לא הולך אחורה ולא מדלג על היום האחרון |
 
@@ -427,7 +428,7 @@ flowchart LR
 | קובץ | מה נבדק |
 |---|---|
 | [LevelBotTests](Assets/Tests/PlayMode/LevelBotTests.cs) | אפשר לסיים את שלב הלימוד. הבוט החכם מסיים את הרמה הקלה, הבינונית והקשה עם ערכי ברירת המחדל (הבינונית והקשה משלוש נקודות התחלה). הבוט החכם נתפס פחות מהבוט הפשוט. אפשר לנצח גם אחרי תפיסה. התקווה נשארת בין 0 לתקרה. יום שאבד לא מנוצח אחר כך, ואחרי ניצחון אין תפיסה ואין הפסד |
-| [TestMenuTests](Assets/Tests/PlayMode/TestMenuTests.cs) | תפריט הבדיקה: אפשר לסיים איתו כל משימה, ולהגיע לכל חפץ בכל רמה |
+| [TestMenuTests](Assets/Tests/PlayMode/TestMenuTests.cs) | תפריט הבדיקה: אפשר לסיים איתו כל משימה, ולהגיע לכל חפץ בכל רמה. ובעזרתו: הסמן מצביע על המטר שחופרים עכשיו, והמילה מופיעה על השק הלבן רק אחרי שהגיבור כתב אותה |
 | [PlaytestExperiments](Assets/Tests/PlayMode/PlaytestExperiments.cs) | הניסויים של שאלות בדיקת המשחק (קטגוריה Experiment). לא רצים עם הבדיקות הרגילות |
 
 ## בדיקות משחק ובוטים (מטלה 7, חלקים ב ו-ג)
@@ -457,7 +458,7 @@ flowchart LR
 | [SceneTuning](Assets/Tests/PlayMode/SceneTuning.cs) | משנה מספר של הרמה לניסוי אחד, על הרכיבים של הסצנה הטעונה. קובצי הסצנה והרמה לא משתנים |
 | [FastClock](Assets/Tests/PlayMode/FastClock.cs), [GameFiles](Assets/Tests/PlayMode/GameFiles.cs) | השעון המהיר והשקט של הבדיקות, והטעינה של נכסי האירועים והרמות |
 
-**איך מריצים.** ב-Unity: Window > General > Test Runner, לשונית PlayMode, ואז Run All. הבדיקות הרגילות רצות בערך דקה. הניסויים מסומנים `[Explicit]` ובקטגוריה `Experiment`, ולכן לא רצים עם Run All: בוחרים את הקטגוריה Experiment ברשימת הקטגוריות (או מסמנים ניסוי אחד) ומריצים. משורת הפקודה:
+**איך מריצים.** ב-Unity: Window > General > Test Runner, לשונית PlayMode, ואז Run All. הבדיקות הרגילות רצות כמה דקות. הניסויים מסומנים `[Explicit]` ובקטגוריה `Experiment`, ולכן לא רצים עם Run All: בוחרים את הקטגוריה Experiment ברשימת הקטגוריות (או מסמנים ניסוי אחד) ומריצים. משורת הפקודה:
 
 ```
 Unity -batchmode -projectPath <התיקייה> -runTests -testPlatform PlayMode -testResults results.xml
@@ -492,7 +493,7 @@ Unity -batchmode -projectPath <התיקייה> -runTests -testPlatform PlayMode 
 
 **בדפדפן:** לכל הפלטפורמות יש נכס רינדור אחד (`Assets/Settings/Mobile_RPAsset`), עם צללים לאורות נקודתיים. בלי זה כל המשטחים המוארים יוצאים שחורים ב-WebGL, אז לא לכבות שם את Additional Lights > Cast Shadows. בנייה לדפדפן: `Tools > Tunnel > Build WebGL` (יוצאת לתיקייה `../ex7-webgl-build`, מחוץ למאגר).
 
-**תפריט בדיקה, רק בשבילנו:** בעורך, ובבנייה נפרדת (`Tools > Tunnel > Build Test WebGL`, לתיקייה `../ex7-webgl-build-test`), המקש T פותח תפריט שקופץ לכל שלב, מסיים את המשימה הבאה, שם את הגיבור ליד כל חפץ ומפעיל הפצצה, בדיקת תא או את נקודת השבירה. בוחרים בחיצים ומפעילים ב-Enter. הקוד נמצא ב-[Assets/Testing](Assets/Testing), ב-assembly נפרד שלא נכנס לבנייה הרגילה, וקוד המשחק לא מכיר אותו.
+**תפריט בדיקה, רק בשבילנו:** בעורך, ובבנייה נפרדת (`Tools > Tunnel > Build Test WebGL`, לתיקייה `../ex7-webgl-build-test`), המקש T פותח תפריט שקופץ לכל שלב, מסיים את המשימה הבאה, שם את הגיבור ליד כל חפץ ומפעיל הפצצה, בדיקת תא או את נקודת השבירה. בוחרים בחיצים ומפעילים ב-Enter. הקוד ([TestMenu](Assets/Testing/TestMenu.cs) ו-[TestActions](Assets/Testing/TestActions.cs)) נמצא ב-[Assets/Testing](Assets/Testing), ב-assembly נפרד שלא נכנס לבנייה הרגילה, וקוד המשחק לא מכיר אותו.
 
 ## קרדיטים
 

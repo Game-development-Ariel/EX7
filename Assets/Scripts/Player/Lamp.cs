@@ -19,7 +19,7 @@ public class Lamp : MonoBehaviour
     [Tooltip("True when the hero has the lamp from the start of the level (the last night)")]
     [SerializeField] private bool isBuilt;
 
-    [Tooltip("Seconds the lamp can be lit in this level. 0 means it never runs out. 80 on the last night")]
+    [Tooltip("Seconds the lamp can be lit in this level. 0 means it never runs out. 60 on day 140 and 80 on the last night")]
     [SerializeField] private float batterySeconds;
 
     [Tooltip("Raised when the parts are home. The lamp is built then. Can be empty when he has it from the start")]

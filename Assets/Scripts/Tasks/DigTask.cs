@@ -10,5 +10,8 @@ public class DigTask : LevelTask
 
     public override bool IsDone => digSite.MetersDug >= meters;
 
-    public override string Progress => digSite.MetersDug + " of " + meters;
+    [Tooltip("Written between the two numbers of the progress, like the word in \"1 of 3\"")]
+    [SerializeField] private string wordBetweenNumbers = " of ";
+
+    public override string Progress => digSite.MetersDug + wordBetweenNumbers + meters;
 }

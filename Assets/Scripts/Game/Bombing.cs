@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// The bombings of the later levels: every minute and a half or so a far explosion shakes the tunnel, and the power falls
-/// for a few seconds. PowerOut is raised, and then PowerBack. While the power is out the security cameras are blind
+/// for a few seconds. PowerOut is raised, and then PowerBack. When the script is turned off (the day ended) the bombings stop. While the power is out the security cameras are blind
 /// and the bulbs are dark: a chance to cross, not a must.
 /// </summary>
 public class Bombing : MonoBehaviour
@@ -26,6 +26,9 @@ public class Bombing : MonoBehaviour
     private void OnDisable()
     {
         heroAwake.Unsubscribe(Begin);
+        // Turning the script off does not stop a routine that is already running, so it is stopped here.
+        // Without this the bombings would go on after the day ended, and turn the cameras on again.
+        StopAllCoroutines();
     }
 
     private void Begin()

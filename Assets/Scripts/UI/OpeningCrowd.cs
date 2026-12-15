@@ -68,7 +68,7 @@ public class OpeningCrowd : MonoBehaviour
             float side = -Waves.Alternate(i);
 
             // |sin| is a bounce: up and down once every beat, never below the ground.
-            float jump = Mathf.Abs(Mathf.Sin((beats + offset) * Mathf.PI)) * jumpHeight * energy * look.dance * dancer.rect.height;
+            float jump = Mathf.Abs(Mathf.Sin((beats + offset) * Waves.HalfTurn)) * jumpHeight * energy * look.dance * dancer.rect.height;
             ranAway[i] += look.panic * runSpeed * energy * dancer.rect.width * passed;
 
             dancer.anchoredPosition = homes[i] + new Vector2(side * ranAway[i], jump);

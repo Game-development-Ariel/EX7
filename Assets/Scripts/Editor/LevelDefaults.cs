@@ -23,24 +23,27 @@ public static class LevelDefaults
     // The vision: the guard of the electrical room "sits twenty seconds" before he walks.
     private const float SeatedSeconds = 20f;
     // The guard who checks the cell waits in the guards' room this long, so with his walk there and back
-    // his whole round is about sixty seconds, as in the vision.
-    private const float CellCheckWaitSeconds = 27f;
+    // his whole round is about a minute and a half. The vision says sixty seconds, but the bots of the playtest
+    // showed that a careful trip to the dig and back takes about that long, so no time was left to dig.
+    private const float CellCheckWaitSeconds = 55f;
     // He looks at the cell door this long before he goes back.
     private const float AtTheDoorSeconds = 3f;
     // The tutorial's guard stands a moment at every corner of the ring.
     private const float TutorialStopSeconds = 1.5f;
+    // A tile of a route that the guard walks through without standing.
+    private const float NoStop = 0f;
     private const float WalkingSpeed = 1.4f;
 
     // The cameras of each level. The cone angles are from topic 1.2 of the design (45, 60, 75 degrees).
     // The hardest level's camera turns fastest: the design has a camera that turns every eight seconds.
     private const float EasyCone = 45f;
-    private const float MediumCone = 60f;
-    private const float HardCone = 75f;
+    private const float MediumCone = 45f;
+    private const float HardCone = 60f;
     private const float NormalSweep = 90f;
     private const float WideSweep = 120f;
     private const float EasySweepSeconds = 12f;
-    private const float MediumSweepSeconds = 10f;
-    private const float HardSweepSeconds = 8f;
+    private const float MediumSweepSeconds = 12f;
+    private const float HardSweepSeconds = 10f;
 
     private static readonly string[] TutorialRows =
     {
@@ -115,13 +118,75 @@ public static class LevelDefaults
         "##################################",
     };
 
+    // The tiles the guards walk between, as (column, row) on the maps above. Row 0 is the top row, which is the north.
+
+    // The tutorial map: the four corners of the ring corridor.
+    private static readonly Vector2Int TutorialRingNorthWest = new Vector2Int(6, 2);
+    private static readonly Vector2Int TutorialRingNorthEast = new Vector2Int(16, 2);
+    private static readonly Vector2Int TutorialRingSouthEast = new Vector2Int(16, 6);
+    private static readonly Vector2Int TutorialRingSouthWest = new Vector2Int(6, 6);
+
+    // The easy map: from the guards' room west along the corridor, south at the junction, east, and south into the storeroom.
+    private static readonly Vector2Int EasyGuardRoomEntrance = new Vector2Int(18, 3);
+    private static readonly Vector2Int EasyJunction = new Vector2Int(11, 3);
+    private static readonly Vector2Int EasySouthCorner = new Vector2Int(11, 7);
+    private static readonly Vector2Int EasyTurnToStoreroom = new Vector2Int(16, 7);
+    private static readonly Vector2Int EasyStoreroom = new Vector2Int(16, 9);
+
+    // The medium and the hard maps: the same route, two rows lower.
+    private static readonly Vector2Int GuardRoomEntrance = new Vector2Int(18, 5);
+    private static readonly Vector2Int Junction = new Vector2Int(11, 5);
+    private static readonly Vector2Int SouthCorner = new Vector2Int(11, 9);
+    private static readonly Vector2Int TurnToStoreroom = new Vector2Int(16, 9);
+    private static readonly Vector2Int Storeroom = new Vector2Int(16, 11);
+
+    // The medium and the hard maps: the electrical room, north of the corridor.
+    private static readonly Vector2Int ElectricalRoomSeat = new Vector2Int(15, 2);
+    private static readonly Vector2Int ElectricalRoomAboveItsDoor = new Vector2Int(13, 2);
+    private static readonly Vector2Int CorridorBelowElectricalRoom = new Vector2Int(13, 5);
+
+    // The hard map: the way of the guard who checks the cell.
+    private static readonly Vector2Int GuardRoomWaitingPlace = new Vector2Int(20, 4);
+    private static readonly Vector2Int GuardRoomOnCorridorRow = new Vector2Int(20, 5);
+    private static readonly Vector2Int OutsideCellDoor = new Vector2Int(8, 5);
+
+    // The floor color of every area.
+    private static readonly Color CellFloorTint = new Color(0.78f, 0.74f, 0.7f);
+    private static readonly Color CorridorFloorTint = new Color(0.95f, 0.9f, 0.85f);
+    private static readonly Color GuardRoomFloorTint = new Color(1f, 0.86f, 0.7f);
+    private static readonly Color StoreroomFloorTint = new Color(0.92f, 0.85f, 0.68f);
+    private static readonly Color ElectricalRoomFloorTint = new Color(0.7f, 0.76f, 0.82f);
+    private static readonly Color DugTunnelFloorTint = new Color(0.85f, 0.75f, 0.55f);
+
+    // The earth of the tunnel he digs, layer by layer.
+    private static readonly Color SandColor = new Color(0.85f, 0.75f, 0.55f);
+    private static readonly Color WetEarthColor = new Color(0.48f, 0.34f, 0.24f);
+    private static readonly Color DarkEarthColor = new Color(0.25f, 0.19f, 0.15f);
+
+    // The soft light over a quiet place.
+    private static readonly Color QuietLightColor = new Color(1f, 0.8f, 0.55f);
+
+    // How many of each thing stand in an area. Most things are there once.
+    private const int OneOfIt = 1;
+    // Four bulbs and not more: every light is worked out again in every frame, and in the browser that is what slows a level down.
+    private const int CorridorBulbs = 4;
+    private const int CorridorPalestinianFlags = 3;
+    private const int CorridorHamasFlags = 2;
+    private const int GuardRoomChairs = 3;
+    private const int GuardRoomMattresses = 2;
+    private const int StoreroomCrates = 3;
+    private const int StoreroomWaterPacks = 2;
+    private const int StoreroomFlourSacks = 2;
+    private const int ElectricalRoomPanels = 3;
+
     public static void FillTutorial(LevelLayout layout)
     {
         layout.rows = TutorialRows;
         // Around the ring, standing a moment at every corner.
         layout.guards = new List<GuardRoute>
         {
-            Route((6, 2, TutorialStopSeconds), (16, 2, TutorialStopSeconds), (16, 6, TutorialStopSeconds), (6, 6, TutorialStopSeconds)),
+            Route((TutorialRingNorthWest, TutorialStopSeconds), (TutorialRingNorthEast, TutorialStopSeconds),
+                (TutorialRingSouthEast, TutorialStopSeconds), (TutorialRingSouthWest, TutorialStopSeconds)),
         };
     }
 
@@ -172,10 +237,10 @@ public static class LevelDefaults
         level.foodIsOptional = true;
         level.buildTheLamp = true;
         level.hasBreakingPoint = true;
-        level.hopeAtStart = 40;
+        level.hopeAtStart = 50;
         level.hopeCeiling = 75;
         level.hopeLostPerMinute = 3f;
-        level.hopeLostWhenCaught = 10;
+        level.hopeLostWhenCaught = 8;
         level.prayerSeconds = 5f;
         level.secondsBetweenPrayers = 90f;
         level.verses = new[] { LiftMyEyes, WaitForTheLord };
@@ -198,7 +263,7 @@ public static class LevelDefaults
         level.hopeAtStart = 50;
         level.hopeCeiling = 60;
         level.hopeLostPerMinute = 3f;
-        level.hopeLostWhenCaught = 20;
+        level.hopeLostWhenCaught = 15;
         level.prayerSeconds = 6f;
         level.secondsBetweenPrayers = 120f;
         level.verses = new[] { HopeForYourFuture, LiftMyEyes };
@@ -218,7 +283,8 @@ public static class LevelDefaults
     {
         return new List<GuardRoute>
         {
-            Route((18, 3, PatrolEndSeconds), (11, 3, 0f), (11, 7, 0f), (16, 7, 0f), (16, 9, PatrolEndSeconds), (16, 7, 0f), (11, 7, 0f), (11, 3, 0f)),
+            Route((EasyGuardRoomEntrance, PatrolEndSeconds), (EasyJunction, NoStop), (EasySouthCorner, NoStop), (EasyTurnToStoreroom, NoStop),
+                (EasyStoreroom, PatrolEndSeconds), (EasyTurnToStoreroom, NoStop), (EasySouthCorner, NoStop), (EasyJunction, NoStop)),
         };
     }
 
@@ -228,8 +294,10 @@ public static class LevelDefaults
     {
         return new List<GuardRoute>
         {
-            Route((18, 5, PatrolEndSeconds), (11, 5, 0f), (11, 9, 0f), (16, 9, 0f), (16, 11, PatrolEndSeconds), (16, 9, 0f), (11, 9, 0f), (11, 5, 0f)),
-            Route((15, 2, SeatedSeconds), (13, 2, 0f), (13, 5, 0f), (11, 5, 0f), (11, 9, 0f), (11, 5, 0f), (13, 5, 0f), (13, 2, 0f)),
+            Route((GuardRoomEntrance, PatrolEndSeconds), (Junction, NoStop), (SouthCorner, NoStop), (TurnToStoreroom, NoStop),
+                (Storeroom, PatrolEndSeconds), (TurnToStoreroom, NoStop), (SouthCorner, NoStop), (Junction, NoStop)),
+            Route((ElectricalRoomSeat, SeatedSeconds), (ElectricalRoomAboveItsDoor, NoStop), (CorridorBelowElectricalRoom, NoStop), (Junction, NoStop),
+                (SouthCorner, NoStop), (Junction, NoStop), (CorridorBelowElectricalRoom, NoStop), (ElectricalRoomAboveItsDoor, NoStop)),
         };
     }
 
@@ -238,16 +306,17 @@ public static class LevelDefaults
     private static List<GuardRoute> HardGuards()
     {
         List<GuardRoute> guards = MediumGuards();
-        guards.Add(Route((20, 4, CellCheckWaitSeconds), (20, 5, 0f), (8, 5, AtTheDoorSeconds), (20, 5, 0f)));
+        guards.Add(Route((GuardRoomWaitingPlace, CellCheckWaitSeconds), (GuardRoomOnCorridorRow, NoStop),
+            (OutsideCellDoor, AtTheDoorSeconds), (GuardRoomOnCorridorRow, NoStop)));
         return guards;
     }
 
-    private static GuardRoute Route(params (int Column, int Row, float Seconds)[] stops)
+    private static GuardRoute Route(params (Vector2Int Tile, float Seconds)[] stops)
     {
         var route = new GuardRoute { speed = WalkingSpeed };
-        foreach ((int column, int row, float seconds) in stops)
+        foreach ((Vector2Int tile, float seconds) in stops)
         {
-            route.stops.Add(new RouteStop { tile = new Vector2Int(column, row), seconds = seconds });
+            route.stops.Add(new RouteStop { tile = tile, seconds = seconds });
         }
         return route;
     }
@@ -295,28 +364,28 @@ public static class LevelDefaults
         // Soft colors, as decided for the game: every area has its own floor, so the player knows where he is.
         dressing.zones = new List<ZoneDressing>
         {
-            Dress(Zone.Cell, new Color(0.78f, 0.74f, 0.7f),
-                (PropKind.Bucket, 1), (PropKind.Journal, 1)),
+            Dress(Zone.Cell, CellFloorTint,
+                (PropKind.Bucket, OneOfIt), (PropKind.Journal, OneOfIt)),
             // Topic 8: hanging lamps, Palestinian flags and Hamas symbols along the corridors. The pipes and cables are on every corridor tile anyway.
-            // Four bulbs and not more: every light is worked out again in every frame, and in the browser that is what slows a level down.
-            Dress(Zone.Corridor, new Color(0.95f, 0.9f, 0.85f),
-                (PropKind.HangingBulb, 4), (PropKind.PalestinianFlag, 3), (PropKind.HamasFlag, 2)),
+            Dress(Zone.Corridor, CorridorFloorTint,
+                (PropKind.HangingBulb, CorridorBulbs), (PropKind.PalestinianFlag, CorridorPalestinianFlags), (PropKind.HamasFlag, CorridorHamasFlags)),
             // Topic 8: a strong light, plastic chairs, tea, a radio, a fan, a weapon against the wall, mattresses, snacks, flags and a map.
-            Dress(Zone.GuardRoom, new Color(1f, 0.86f, 0.7f),
-                (PropKind.StrongLamp, 1), (PropKind.PlasticChair, 3), (PropKind.TeaTable, 1), (PropKind.Radio, 1), (PropKind.Fan, 1),
-                (PropKind.Rifle, 1), (PropKind.GuardMattress, 2), (PropKind.SnackBags, 1),
-                (PropKind.PalestinianFlag, 1), (PropKind.HamasFlag, 1), (PropKind.WallMap, 1)),
+            Dress(Zone.GuardRoom, GuardRoomFloorTint,
+                (PropKind.StrongLamp, OneOfIt), (PropKind.PlasticChair, GuardRoomChairs), (PropKind.TeaTable, OneOfIt), (PropKind.Radio, OneOfIt),
+                (PropKind.Fan, OneOfIt), (PropKind.Rifle, OneOfIt), (PropKind.GuardMattress, GuardRoomMattresses), (PropKind.SnackBags, OneOfIt),
+                (PropKind.PalestinianFlag, OneOfIt), (PropKind.HamasFlag, OneOfIt), (PropKind.WallMap, OneOfIt)),
             // Topic 8: humanitarian aid crates, bottles of water and sacks of flour.
-            Dress(Zone.Storeroom, new Color(0.92f, 0.85f, 0.68f),
-                (PropKind.HangingBulb, 1), (PropKind.AidCrate, 3), (PropKind.WaterPack, 2), (PropKind.FlourSack, 2)),
+            Dress(Zone.Storeroom, StoreroomFloorTint,
+                (PropKind.HangingBulb, OneOfIt), (PropKind.AidCrate, StoreroomCrates), (PropKind.WaterPack, StoreroomWaterPacks),
+                (PropKind.FlourSack, StoreroomFlourSacks)),
             // Topic 8: old electric panels and broken lamps.
-            Dress(Zone.ElectricalRoom, new Color(0.7f, 0.76f, 0.82f),
-                (PropKind.BrokenLamp, 1), (PropKind.ElectricPanel, 3)),
-            Dress(Zone.DugTunnel, new Color(0.85f, 0.75f, 0.55f)),
+            Dress(Zone.ElectricalRoom, ElectricalRoomFloorTint,
+                (PropKind.BrokenLamp, OneOfIt), (PropKind.ElectricPanel, ElectricalRoomPanels)),
+            Dress(Zone.DugTunnel, DugTunnelFloorTint),
         };
         // Topic 8: "sand, then wet brown earth, then dark earth, and at the end the root".
-        dressing.earthLayers = new[] { new Color(0.85f, 0.75f, 0.55f), new Color(0.48f, 0.34f, 0.24f), new Color(0.25f, 0.19f, 0.15f) };
-        dressing.quietLightColor = new Color(1f, 0.8f, 0.55f);
+        dressing.earthLayers = new[] { SandColor, WetEarthColor, DarkEarthColor };
+        dressing.quietLightColor = QuietLightColor;
         dressing.quietLightIntensity = 0.6f;
         dressing.quietLightRange = 2.2f;
         EditorUtility.SetDirty(dressing);

@@ -43,7 +43,7 @@ public class CameraSweep : MonoBehaviour
     /// </summary>
     public static float Yaw(float middleYaw, float sweepAngle, float sweepSeconds, float time)
     {
-        float wave = Mathf.Sin(2f * Mathf.PI * time / sweepSeconds);
+        float wave = Mathf.Sin(Waves.FullTurn * time / sweepSeconds);
         return middleYaw + sweepAngle / 2f * wave;
     }
 

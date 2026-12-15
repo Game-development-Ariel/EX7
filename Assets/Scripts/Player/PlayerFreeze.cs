@@ -9,6 +9,9 @@ public class PlayerFreeze : MonoBehaviour
     [SerializeField] private FirstPersonMovement movement;
     [SerializeField] private MouseLook look;
 
+    [Tooltip("Catches the mouse for the game on a click. It stops with the look, so a click in a menu stays a click")]
+    [SerializeField] private MouseCatcher mouse;
+
     [Tooltip("The hero's hands (the action key). They stop with the legs")]
     [SerializeField] private Interactor hands;
 
@@ -80,6 +83,7 @@ public class PlayerFreeze : MonoBehaviour
     {
         movement.enabled = !frozen;
         look.enabled = !frozen;
+        mouse.enabled = !frozen;
         hands.enabled = !frozen;
     }
 }

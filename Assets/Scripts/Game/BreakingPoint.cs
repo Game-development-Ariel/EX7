@@ -19,7 +19,8 @@ public class BreakingPoint : MonoBehaviour
     [Header("The breaking")]
     [Tooltip("What the guards say, line after line")]
     [TextArea]
-    [SerializeField] private string[] guardsLines =
+    [SerializeField]
+    private string[] guardsLines =
     {
         "A voice behind the wall:\n\"At his home they don't talk about him any more.\"",
         "\"Nobody is coming for you.\"",
@@ -30,6 +31,7 @@ public class BreakingPoint : MonoBehaviour
     [Tooltip("The hope after the guards' words. 15 in the design: despair")]
     [SerializeField] private int hopeWhenBroken = 15;
 
+    [Tooltip("The short reason shown next to the hope bar when the hope changes")]
     [SerializeField] private string reasonWhenBroken = "they say I am forgotten";
 
     [TextArea]
@@ -37,7 +39,8 @@ public class BreakingPoint : MonoBehaviour
 
     [Header("The page")]
     [TextArea]
-    [SerializeField] private string page =
+    [SerializeField]
+    private string page =
         "Two pages of the journal, stuck together:\n\"They told me that too. It is their tool, not the truth.\nAt home they do not forget.\"";
 
     [SerializeField] private float pageSeconds = 12f;
@@ -45,6 +48,7 @@ public class BreakingPoint : MonoBehaviour
     [Tooltip("The hope after reading the page. 40 in the design")]
     [SerializeField] private int hopeAfterPage = 40;
 
+    [Tooltip("The short reason shown next to the hope bar when the hope changes")]
     [SerializeField] private string reasonAfterPage = "a page from those before me";
 
     // True from the guards' words until the page is read.

@@ -92,7 +92,8 @@
 |---|---|
 | [MainMenu](Assets/Scripts/UI/MainMenu.cs), [ImageFlicker](Assets/Scripts/UI/ImageFlicker.cs) | התפריט הראשי: שני דפים, דעיכה ביציאה, והרמת GameStarted. ImageFlicker הוא האור שמהבהב מאחורי הכותרת |
 | [PauseMenu](Assets/Scripts/UI/PauseMenu.cs) | החלון שנפתח ב-Esc: עוצר את הזמן ואת הצליל, ומציע הגדרות מהירות, Restart (ישר לשלב, בלי התפריט והסרט) ו-Main menu. בדפדפן ה-Esc הראשון רק משחרר את העכבר, ולכן החלון נפתח גם כשהעכבר משתחרר |
-| [GameSettings](Assets/Scripts/Game/GameSettings.cs), [SessionStart](Assets/Scripts/Game/SessionStart.cs) | ההגדרות של השחקן: נשמרות ב-PlayerPrefs ומופעלות על הצליל, על העכבר ועל חשיפת התמונה. SessionStart הוא הפתק "להתחיל ישר בשלב" ששורד טעינה מחדש של הסצנה |
+| [GameSettings](Assets/Scripts/Game/GameSettings.cs), [RestartNote](Assets/Scripts/Game/RestartNote.cs) | ההגדרות של השחקן: נשמרות ב-PlayerPrefs ומופעלות על הצליל, על העכבר ועל חשיפת התמונה. RestartNote הוא הפתק "להתחיל ישר בשלב": נכתב ב-PlayerPrefs לפני הטעינה מחדש של הסצנה, ונמחק מיד כשקוראים אותו |
+| [DefaultKeys](Assets/Scripts/Game/DefaultKeys.cs), [SceneNumbers](Assets/Scripts/Game/SceneNumbers.cs) | קבועים במקום אחד: המקשים של ברירת המחדל לכל הפעולות, והמספר של סצנת התפריט |
 | [OpeningTimeline](Assets/Scripts/Opening/OpeningTimeline.cs), [OpeningBeat](Assets/Scripts/Opening/OpeningBeat.cs) | הסרט כנתונים: רשימת חלקים, ולכל חלק זמן התחלה, כיתוב, המראה הרצוי, מהירות המעבר וצליל. משנים אותם ב-Inspector, בנכס [OpeningTimeline](Assets/Data/OpeningTimeline.asset) |
 | [OpeningLook](Assets/Scripts/Opening/OpeningLook.cs) | המראה של התמונה ברגע אחד: צבעי השמיים, ועוצמה מ-0 עד 1 לכל שכבה (ריקוד, אלומות, צמיד, בהלה, רקטות, עשן, נפילה, ידיים, שוליים, רעידה) |
 | [OpeningFilm](Assets/Scripts/Opening/OpeningFilm.cs) | מחכה ל-GameStarted מהתפריט, מנגן את ציר הזמן, מקרב את המראה שעל המסך למראה של החלק הנוכחי, מטפל בדילוג ובקפיאה, ובסוף מרים את OpeningFinished |
@@ -123,6 +124,7 @@
 |---|---|
 | [FirstPersonMovement](Assets/Scripts/Player/FirstPersonMovement.cs) | הליכה בתלת-ממד עם CharacterController, האצה רכה וכוח משיכה |
 | [MouseLook](Assets/Scripts/Player/MouseLook.cs) | מבט עם העכבר: הגוף מסתובב לצדדים, והראש נוטה למעלה ולמטה |
+| [MouseCatcher](Assets/Scripts/Player/MouseCatcher.cs) | תופס את העכבר בלחיצה ומשחרר אותו ב-Esc. PlayerFreeze מכבה אותו כשאין שליטה |
 | [HeadBob](Assets/Scripts/Player/HeadBob.cs), [HeroSteps](Assets/Scripts/Audio/HeroSteps.cs) | הראש עולה ויורד בהליכה, וצליל צעד נשמע בדיוק כשהרגל נוחתת |
 | [TurnMeter](Assets/Scripts/Player/TurnMeter.cs) | סופר כמה מעלות הגיבור הסתובב (לצעד הראשון) |
 | [Hope](Assets/Scripts/Player/Hope.cs), [HopeLight](Assets/Scripts/Player/HopeLight.cs) | התקווה (עם רצפה), והאור סביב הגיבור שגדל איתה |
@@ -279,7 +281,7 @@ flowchart LR
 * בחזון שומר 2 הולך "מחדר החשמל עד הפנייה". כאן הוא יוצא דרך הדלת של החדר, ולכן היא פתוחה תמיד.
 * במסתור שבתוך המסדרון יש ערימת ארגזים לעמוד מאחוריה. מסתור בקצה סגור הוא גומחה, והסלע עצמו מסתיר.
 * כתובות בערבית עוד אין, כי לפי מסמך העיצוב כל כיתוב בערבית נבדק קודם עם דובר ערבית. בדגל חמאס הכתב מצויר כקווים לבנים.
-* רוחב המצלמות (45, 60, 75 מעלות) לקוח מנושא 1.2, שם אלה שלוש רמות קושי של אותו שלב. כאן, כדי שכל רמה תהיה קשה מהקודמת, כל שלב קיבל רמה אחת. ברמה הקשה שתי המצלמות מסתובבות מהר (בנושא 1.2 רק אחת).
+* רוחב המצלמות (45, 60, 75 מעלות) לקוח מנושא 1.2, שם אלה שלוש רמות קושי של אותו שלב. כאן, כדי שכל רמה תהיה קשה מהקודמת, כל שלב קיבל רמה אחת. ברמה הקשה שתי המצלמות מסתובבות מהר (בנושא 1.2 רק אחת). אחרי הבדיקות עם הבוטים (חלק ג) הקלנו: בבינונית החרוט 45 מעלות ובקשה 60, והסיבוב איטי יותר. הפרטים ב-[docs/playtest-questions.md](docs/playtest-questions.md).
 
 ## המשחק ברמות (מטלה 7)
 
@@ -289,8 +291,9 @@ flowchart LR
 |---|---|---|---|
 | **המשימות** | למצוא את סימני הספירה, לגעת בקיר השקים, להביא אוכל ומים למזרן | לקחת שני כבלים ונורה ולבנות מנורה ליד המזרן, להזיז את השקים, לחפור 3 מטרים. אוכל: רשות | לחפור 7 מטרים ואת השורש. אוכל, ולכתוב "חטוף" על שק: רשות |
 | **איך נגמר** | חוזרים למזרן | חוזרים למזרן | השורש נשבר, ועוברים לסוף |
-| **תקווה בהתחלה / תקרה** | 50 / 90 | 40 / 75 | 50 / 60 |
-| **מחיר היתפסות** | 5 | 10 | 20 |
+| **תקווה בהתחלה / תקרה** | 50 / 90 | 50 / 75 | 50 / 60 |
+| **מחיר היתפסות** | 5 | 8 | 15 |
+| **חרוט המצלמה / שניות לסיבוב** | 45° / 12 | 45° / 12 | 60° / 10 |
 | **עזרה על המסך** | סמן שמצביע על המשימה הבאה | אין סמן | אין סמן |
 | **מה חדש** | תפילה, הקשבה | מנורה, חפירה, הפצצות, נקודת השבירה | בדיקת התא, סוללה למנורה |
 
@@ -306,11 +309,11 @@ flowchart LR
 
 **הפצצות (בינונית וקשה).** כל דקה וחצי בערך פיצוץ רחוק מרעיד את המנהרה, והחשמל נופל לכמה שניות: המצלמות עיוורות והנורות כבות. זו הזדמנות לעבור, לא חובה.
 
-**בדיקת התא (קשה).** השומר השלישי יוצא מחדר השומרים בערך כל דקה ומסתכל לתוך התא. כמה שניות לפני כן הגיבור שומע כיסא נגרר, ומופיעה אזהרה במחשבות שלו. מי שלא על המזרן כשהשומר מגיע לדלת נתפס, בכל מקום שהוא נמצא. לכן חופרים בגיחות קצרות. למנורה יש סוללה של 65 שניות, והפס שלה מופיע על המסך: צריך להחליט מתי להדליק.
+**בדיקת התא (קשה).** השומר השלישי יוצא מחדר השומרים בערך כל דקה ומסתכל לתוך התא. כמה שניות לפני כן הגיבור שומע כיסא נגרר, ומופיעה אזהרה במחשבות שלו. מי שלא על המזרן כשהשומר מגיע לדלת נתפס, בכל מקום שהוא נמצא. לכן חופרים בגיחות קצרות. למנורה יש סוללה של 65 שניות, והפס שלה מופיע על המסך. המנורה נדלקת לבד בזמן חפירה, והסוללה מתרוקנת רק אז. כשהיא נגמרת חופרים בחושך, וכל מטר לוקח פי שניים.
 
 **היום אבוד.** תקווה אפס בפעם השנייה: העיניים נסגרות, והיום מתחיל מחדש. אין "Game Over": לפי מסמך העיצוב הגיבור לא מת, הוא מנסה שוב.
 
-**הסוף.** אחרי השורש: ידיים באדמה, אוויר קר, שמיים עם כוכבים, והמונה שרץ מיום 1 עד יום 738 על קיר של סימני ספירה. בסוף זריחה ושורה אחת. Enter חוזר לתפריט.
+**הסוף.** אחרי השורש: ידיים באדמה, אוויר קר, שמיים עם כוכבים, והמונה שרץ מיום 141 (היום שאחרי הרמה הבינונית) עד יום 738 על קיר של סימני ספירה. בסוף זריחה ושורה אחת. Enter חוזר לתפריט.
 
 **איך נשמרת האפשרות לנצח.** שלושה כללים בקוד, כדי שרמה לא תיתקע: תקווה נמוכה רק מאטה (יש [רצפה למהירות](Assets/Scripts/Player/FirstPersonMovement.cs)), חפץ שאבד חוזר תמיד למקומו, ומה שכבר נעשה (משימה, מטר, חפץ במחבוא) לא הולך לאיבוד כשנתפסים.
 
@@ -321,7 +324,7 @@ flowchart LR
 | מחלקה | מה היא עושה |
 |---|---|
 | [Interactable](Assets/Scripts/Interaction/Interactable.cs) | דבר שאפשר להשתמש בו: הכיתוב, המרחק, כמה שניות מחזיקים, והאם הוא עובד פעם אחת. מעלה `Used` כשהשתמשו בו |
-| [Interactor](Assets/Scripts/Interaction/Interactor.cs) | על הגיבור: מבין הדברים שבהישג יד בוחר את זה שהוא מסתכל עליו הכי ישר, ומעביר לו את ההחזקה של E |
+| [Interactor](Assets/Scripts/Interaction/Interactor.cs) | על הגיבור: מבין הדברים שבהישג יד בוחר את זה שהוא מסתכל עליו הכי ישר, ומעביר לו את ההחזקה של E. את הרשימה של הדברים בסצנה הוא מקבל מהבנאי, בשדה `things` |
 | [ShownWhenUsed](Assets/Scripts/Interaction/ShownWhenUsed.cs) | מראה אובייקט כשהשתמשו בדבר (הכתובת על השק) |
 | [UsableAfterEvent](Assets/Scripts/Interaction/UsableAfterEvent.cs) | דבר שאפשר להשתמש בו רק אחרי שקרה משהו אחר: את השקים של יום 140 מזיזים רק אחרי שהמנורה נבנתה |
 | [Pickup](Assets/Scripts/Items/Pickup.cs), [ItemKind](Assets/Scripts/Items/ItemKind.cs) | חפץ שלוקחים (אוכל, מים, כבל, נורה), שיודע לחזור למקומו |
@@ -392,6 +395,51 @@ flowchart LR
 | [HopeStatesTests](Assets/Tests/EditMode/HopeStatesTests.cs) | הגבולות של ארבעת מצבי התקווה, ושיותר תקווה אף פעם לא מאטה את ההליכה או מאריכה את העבודה. גם בייאוש הוא עדיין הולך ועובד |
 | [PrayerRulesTests](Assets/Tests/EditMode/PrayerRulesTests.cs) | תפילה ראשונה נותנת הכול, שנייה חצי, שלישית כלום, וההמתנה בין תפילות |
 | [DayCounterTests](Assets/Tests/EditMode/DayCounterTests.cs) | המונה של הסוף: מתחיל ביום 1, נגמר בדיוק ב-738, אף פעם לא הולך אחורה ולא מדלג על היום האחרון |
+
+בדיקות המשחק (PlayMode), שבהן בוט משחק בסצנות האמיתיות, נמצאות ב-[Assets/Tests/PlayMode](Assets/Tests/PlayMode) ומפורטות בפרק הבא:
+
+| קובץ | מה נבדק |
+|---|---|
+| [LevelBotTests](Assets/Tests/PlayMode/LevelBotTests.cs) | אפשר לסיים את שלב הלימוד. הבוט החכם מסיים את הרמה הקלה עם ערכי ברירת המחדל. הבוט החכם נתפס פחות מהבוט הפשוט. אפשר לנצח גם אחרי תפיסה. התקווה נשארת בין 0 לתקרה. יום שאבד לא מנוצח אחר כך, ואחרי ניצחון אין תפיסה ואין הפסד |
+| [PlaytestExperiments](Assets/Tests/PlayMode/PlaytestExperiments.cs) | הניסויים של שאלות בדיקת המשחק (קטגוריה Experiment). לא רצים עם הבדיקות הרגילות |
+
+## בדיקות משחק ובוטים (מטלה 7, חלקים ב ו-ג)
+
+השאלות שרצינו לבדוק במשחק, הערכים שניסינו, הטבלאות שנמדדו והתשובות: [docs/playtest-questions.md](docs/playtest-questions.md).
+
+הבדיקות נמצאות ב-[Assets/Tests/PlayMode](Assets/Tests/PlayMode). בוט משחק בסצנה האמיתית דרך מקלדת ועכבר מדומים (Input System), והשעון רץ מהר ובלי קול.
+
+| קובץ | מה הוא עושה |
+|---|---|
+| [SimpleBot](Assets/Tests/PlayMode/SimpleBot.cs) | הבוט הפשוט: הולך בדרך הקצרה למשימה הבאה ומתעלם מהשומרים. מודד כמה עולה חוסר זהירות |
+| [SmartBot](Assets/Tests/PlayMode/SmartBot.cs) | הבוט החכם: שחקן זהיר. מחכה מאחורי פינה, חוצה כשהמצלמה מסתכלת הצידה או כשהחשמל נופל, חוזר למזרן לפני בדיקת התא, ומתפלל כשהתקווה נמוכה |
+| [OneMistakeBot](Assets/Tests/PlayMode/OneMistakeBot.cs) | משחק כמו הבוט הפשוט עד התפיסה הראשונה, ומאז כמו הבוט החכם |
+| [TutorialBot](Assets/Tests/PlayMode/TutorialBot.cs) | משחק בשלב הלימוד: הולך לאן שהחץ של השלב הנוכחי מצביע |
+| [LevelBot](Assets/Tests/PlayMode/LevelBot.cs), [IBot](Assets/Tests/PlayMode/IBot.cs) | הבסיס של הבוטים: העולם שהבוט רואה, המפה, הידיים והמטרות |
+| [BotBody](Assets/Tests/PlayMode/BotBody.cs), [FakeInput](Assets/Tests/PlayMode/FakeInput.cs) | הידיים של הבוט: מקש W, מקש E ותזוזות עכבר, דרך מקלדת ועכבר מדומים. הבוט לא מזיז את הגיבור ישירות |
+| [BotGoals](Assets/Tests/PlayMode/BotGoals.cs) | מה החפץ הבא שצריך להגיע אליו, לפי רשימת המשימות של הרמה |
+| [LevelMap](Assets/Tests/PlayMode/LevelMap.cs), [LevelWorld](Assets/Tests/PlayMode/LevelWorld.cs) | המפה כפי שהבוט זוכר אותה (דלת שנפתחה, אדמה שנחפרה), והרכיבים של הסצנה שהבוט מסתכל עליהם |
+| [CarefulWalker](Assets/Tests/PlayMode/CarefulWalker.cs) | ההליכה הזהירה: מתכנן דרך שנשארת בחושך, הולך לפיה בזמן, ומתכנן מחדש כשהעולם משתנה |
+| [DangerForecast](Assets/Tests/PlayMode/DangerForecast.cs) | התחזית: לכל רגע בדקה הקרובה ולכל נקודה, האם אור של שומר או מצלמה ייפול עליה |
+| [GuardForecast](Assets/Tests/PlayMode/GuardForecast.cs), [CameraForecast](Assets/Tests/PlayMode/CameraForecast.cs), [IWatcherForecast](Assets/Tests/PlayMode/IWatcherForecast.cs), [EyePose](Assets/Tests/PlayMode/EyePose.cs) | איפה כל שומר וכל מצלמה יהיו ולאן יסתכלו. נלמד ממה שרואים: המקום, הכיוון והקצב |
+| [TimePlanner](Assets/Tests/PlayMode/TimePlanner.cs), [TimePlan](Assets/Tests/PlayMode/TimePlan.cs) | חיפוש דרך במרחב ובזמן: באיזו משבצת להיות בכל רגע |
+| [PowerWatch](Assets/Tests/PlayMode/PowerWatch.cs), [CellCheckWatch](Assets/Tests/PlayMode/CellCheckWatch.cs) | מקשיבים לאירועי החשמל ולאזהרה של בדיקת התא |
+| [LevelRun](Assets/Tests/PlayMode/LevelRun.cs) | ריצה אחת של בוט ברמה, מטעינת הסצנה עד סוף היום |
+| [RunRecorder](Assets/Tests/PlayMode/RunRecorder.cs), [RunResult](Assets/Tests/PlayMode/RunResult.cs) | רושמים מה קרה בריצה, מתוך האירועים של המשחק: תפיסות, תקווה, תפילות, משימות, מטרים |
+| [ResultsTable](Assets/Tests/PlayMode/ResultsTable.cs) | כותב את טבלת התוצאות של ניסוי לתיקייה `PlaytestResults` (מחוץ ל-Assets) |
+| [SceneTuning](Assets/Tests/PlayMode/SceneTuning.cs) | משנה מספר של הרמה לניסוי אחד, על הרכיבים של הסצנה הטעונה. קובצי הסצנה והרמה לא משתנים |
+| [FastClock](Assets/Tests/PlayMode/FastClock.cs), [GameFiles](Assets/Tests/PlayMode/GameFiles.cs) | השעון המהיר והשקט של הבדיקות, והטעינה של נכסי האירועים והרמות |
+
+**איך מריצים.** ב-Unity: Window > General > Test Runner, לשונית PlayMode, ואז Run All. הבדיקות הרגילות רצות בערך דקה. הניסויים מסומנים `[Explicit]` ובקטגוריה `Experiment`, ולכן לא רצים עם Run All: בוחרים את הקטגוריה Experiment ברשימת הקטגוריות (או מסמנים ניסוי אחד) ומריצים. משורת הפקודה:
+
+```
+Unity -batchmode -projectPath <התיקייה> -runTests -testPlatform PlayMode -testResults results.xml
+Unity -batchmode -projectPath <התיקייה> -runTests -testPlatform PlayMode -testCategory Experiment -testResults experiments.xml
+```
+
+כל ניסוי כותב טבלה לקובץ בתיקייה `PlaytestResults` ליד `Assets`, וגם ליומן הבדיקה.
+
+**הכלל של הארכיטקטורה.** קוד המשחק לא מכיר את הבדיקות: אין בו שום התייחסות לבוטים, ואין בו ענף שקיים רק בשביל בדיקה. הקשר הוא לכיוון אחד. הבוט פועל רק דרך קלט מדומה של שחקן, ורואה רק מה ששחקן רואה ושומע: המקום והכיוון של השומרים והמצלמות, רשימת המשימות, והאירועים של המשחק (נכסי ה-GameEvent כמו PlayerCaught, PowerOut ו-CellCheckComing, ואירועי C# כמו `Interactable.Used`). הבדיקות נרשמות לאירועים האלה ומתנתקות מהם בסוף הריצה. גם בניסויים המשחק לא יודע שמשנים לו מספר: `SceneTuning` כותב לשדות של הרכיבים בסצנה הטעונה, אותם שדות שרואים ב-Inspector.
 
 ## מה עוד לא בנוי
 

@@ -9,6 +9,9 @@ public static class Waves
     /// <summary>One full turn, in radians. A sine wave repeats itself after this.</summary>
     public const float FullTurn = 2f * Mathf.PI;
 
+    /// <summary>Half a turn, in radians. A sine wave goes from zero to its top and back to zero in this.</summary>
+    public const float HalfTurn = Mathf.PI;
+
     /// <summary>Music speed is given in beats per minute, and the game clock counts seconds.</summary>
     public const float SecondsPerMinute = 60f;
 

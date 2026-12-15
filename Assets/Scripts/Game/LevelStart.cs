@@ -26,7 +26,7 @@ public class LevelStart : MonoBehaviour
     {
         // "Restart" in the pause window asks to skip the menu and the film, and only the tutorial's scene reads it.
         // A level has neither, so the note is cleared here, before it could make a later visit to the menu skip it.
-        SessionStart.GoStraightToStage = false;
+        RestartNote.Clear();
         openingFinished.Raise();
     }
 

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEngine;
 
 /// <summary>
 /// Tests of the real level assets in the project: every map uses only the legend, is a rectangle, has a mattress and a
@@ -54,7 +53,7 @@ public class LevelAssetsTests
     }
 
     [Test]
-    public void EveryLevelHasMoreEyesAndWiderCamerasThanTheOneBefore()
+    public void EveryLevelHasMoreEyesThanTheOneBeforeAndCamerasNoNarrower()
     {
         int eyesBefore = 0;
         float coneBefore = 0f;
@@ -66,7 +65,8 @@ public class LevelAssetsTests
             int eyes = layout.guards.Count + cameras;
 
             Assert.Greater(eyes, eyesBefore, level.name);
-            Assert.Greater(level.cameraConeAngle, coneBefore, level.name);
+            // The playtest bots showed that a wider cone on the medium level closes the junction, so it may stay the same.
+            Assert.GreaterOrEqual(level.cameraConeAngle, coneBefore, level.name);
             eyesBefore = eyes;
             coneBefore = level.cameraConeAngle;
         }

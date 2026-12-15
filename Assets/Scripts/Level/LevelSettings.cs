@@ -20,7 +20,7 @@ public class LevelSettings : ScriptableObject
     public LevelLayout layout;
 
     [Header("Security cameras")]
-    [Tooltip("The width of a camera's cone, in degrees. The design: 45 easy, 60 medium, 75 hard")]
+    [Tooltip("The width of a camera's cone, in degrees. The design: 45 easy, 60 medium, 75 hard. After the playtest bots: 45, 45, 60")]
     [Range(1f, 179f)] public float cameraConeAngle = 60f;
 
     [Tooltip("How far a camera turns from one side to the other, in degrees")]

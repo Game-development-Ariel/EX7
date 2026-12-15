@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -10,9 +9,6 @@ using UnityEngine;
 /// </summary>
 public class Interactable : MonoBehaviour
 {
-    // Every thing that can be used right now. The hero's Interactor looks through it for the closest one.
-    private static readonly List<Interactable> Active = new List<Interactable>();
-
     [Tooltip("The words shown next to the key, for example: take the bread")]
     [SerializeField] private string prompt = "use";
 
@@ -24,9 +20,6 @@ public class Interactable : MonoBehaviour
 
     [Tooltip("True for a thing that is used one time only, like a door that stays open")]
     [SerializeField] private bool worksOnce = true;
-
-    /// <summary>Every thing that can be used right now.</summary>
-    public static IReadOnlyList<Interactable> All => Active;
 
     public string Prompt => prompt;
     public float Reach => reach;
@@ -47,14 +40,8 @@ public class Interactable : MonoBehaviour
     /// <summary>Raised when the thing is used: after one press, or when the holding is complete.</summary>
     public event Action Used;
 
-    private void OnEnable()
-    {
-        Active.Add(this);
-    }
-
     private void OnDisable()
     {
-        Active.Remove(this);
         IsBeingHeld = false;
     }
 

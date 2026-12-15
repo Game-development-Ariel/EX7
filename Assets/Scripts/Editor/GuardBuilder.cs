@@ -23,6 +23,9 @@ public static class GuardBuilder
     private static readonly Vector3 VestScale = new Vector3(0.5f, 0.3f, 0.27f);
     private static readonly Vector3 ShouldersScale = new Vector3(0.58f, 0.11f, 0.2f);
     private static readonly Vector3 FootScale = new Vector3(0.11f, 0.07f, 0.27f);
+    // The vest sits a little above the middle of the torso, and a foot points this far forward of the leg.
+    private const float VestAboveTorsoMiddle = 0.02f;
+    private const float FootForward = 0.07f;
     // The rifle hangs across his back, from the left hip up to the right shoulder.
     private static readonly Vector3 RifleScale = new Vector3(0.05f, 0.95f, 0.07f);
     private static readonly Vector3 RiflePlace = new Vector3(0f, 0.35f, -0.17f);
@@ -39,6 +42,8 @@ public static class GuardBuilder
     private static readonly Color FlashlightColor = new Color(1f, 0.93f, 0.78f);
     private const float FlashlightRange = 10f;
     private const float FlashlightAngle = 56f;
+    // The part of the flashlight's cone, from its middle outward, that is fully bright. The rest fades to the edge.
+    private const float BrightPartOfFlashlight = 0.6f;
     private const float FlashlightIntensity = 16f;
 
     // The beam in the air: a see-through cone that is brightest at the flashlight and fades to nothing at its end.
@@ -123,7 +128,7 @@ public static class GuardBuilder
         upper.localPosition = Vector3.up * HipHeight;
         // A capsule primitive is 2 units tall, so its Y scale is half its height, and its middle is that far above the hip.
         PropBuilder.Shape(upper, "Torso", PrimitiveType.Capsule, Vector3.up * TorsoScale.y, TorsoScale, cloth);
-        PropBuilder.Shape(upper, "Vest", PrimitiveType.Cube, Vector3.up * (TorsoScale.y + 0.02f), VestScale, vest);
+        PropBuilder.Shape(upper, "Vest", PrimitiveType.Cube, Vector3.up * (TorsoScale.y + VestAboveTorsoMiddle), VestScale, vest);
         PropBuilder.Shape(upper, "Shoulders", PrimitiveType.Cube, Vector3.up * ShoulderHeight, ShouldersScale, cloth);
         PropBuilder.Shape(upper, "Rifle", PrimitiveType.Cube, RiflePlace, RifleScale, vest).transform.localRotation = Quaternion.Euler(0f, 0f, RifleLean);
         PropBuilder.Shape(upper, "Head", PrimitiveType.Sphere, Vector3.up * HeadHeight, Vector3.one * HeadSize, GameAssets.Plain("GuardHead", HeadColor));
@@ -137,7 +142,7 @@ public static class GuardBuilder
         foreach (Transform leg in new[] { leftLeg, rightLeg })
         {
             // The foot is at the bottom of the leg (a capsule of Y scale s is 2s long) and points forward.
-            PropBuilder.Shape(leg, "Foot", PrimitiveType.Cube, new Vector3(0f, -LimbScale.y * 2f + FootScale.y / 2f, 0.07f), FootScale, vest);
+            PropBuilder.Shape(leg, "Foot", PrimitiveType.Cube, new Vector3(0f, -LimbScale.y * 2f + FootScale.y / 2f, FootForward), FootScale, vest);
         }
 
         GuardBody body = guard.AddComponent<GuardBody>();
@@ -165,7 +170,7 @@ public static class GuardBuilder
         flashlight.color = FlashlightColor;
         flashlight.range = FlashlightRange;
         flashlight.spotAngle = FlashlightAngle;
-        flashlight.innerSpotAngle = FlashlightAngle * 0.6f;
+        flashlight.innerSpotAngle = FlashlightAngle * BrightPartOfFlashlight;
         flashlight.intensity = FlashlightIntensity;
         flashlight.shadows = LightShadows.Soft;
 
@@ -205,8 +210,8 @@ public static class GuardBuilder
 
         for (int i = 0; i < BeamSides; i++)
         {
-            float angleA = 2f * Mathf.PI * i / BeamSides;
-            float angleB = 2f * Mathf.PI * (i + 1) / BeamSides;
+            float angleA = Waves.FullTurn * i / BeamSides;
+            float angleB = Waves.FullTurn * (i + 1) / BeamSides;
             int first = vertices.Count;
             vertices.Add(Vector3.zero);
             vertices.Add(new Vector3(Mathf.Cos(angleA) * radius, Mathf.Sin(angleA) * radius, length));

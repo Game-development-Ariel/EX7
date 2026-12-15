@@ -4,17 +4,42 @@ using UnityEngine;
 /// <summary>
 /// A task that is done when the hero has brought things home: enough of every kind it needs is hidden under the mattress.
 /// Taking a thing is not enough. He has to get back with it, and a catch on the way sends it back.
+/// While he carries things the task needs, the list of tasks says so, so the player knows where to take them.
 /// </summary>
 public class StashTask : LevelTask
 {
     [SerializeField] private Stash stash;
+
+    [Tooltip("The hero's hands, to know what he carries on the way home")]
+    [SerializeField] private Carrier carrier;
 
     [Tooltip("What must be under the mattress, for example 2 cables and 1 bulb")]
     [SerializeField] private List<ItemNeed> needs = new List<ItemNeed>();
 
     public override bool IsDone => Brought() >= Needed();
 
-    public override string Progress => Brought() + " of " + Needed();
+    [Tooltip("Written between the two numbers of the progress, like the word in \"1 of 2\"")]
+    [SerializeField] private string wordBetweenNumbers = " of ";
+
+    [Tooltip("Written after the number of things in his hands, to tell the player where they go")]
+    [SerializeField] private string noteWhileCarrying = " in my hands: hide under the mattress";
+
+    [Tooltip("Written between the progress and the note about his hands")]
+    [SerializeField] private string beforeTheNote = ",  ";
+
+    public override string Progress
+    {
+        get
+        {
+            string progress = Brought() + wordBetweenNumbers + Needed();
+            int inHands = InHands();
+            if (inHands > 0)
+            {
+                progress += beforeTheNote + inHands + noteWhileCarrying;
+            }
+            return progress;
+        }
+    }
 
     private int Needed()
     {
@@ -24,6 +49,17 @@ public class StashTask : LevelTask
             needed += need.count;
         }
         return needed;
+    }
+
+    /// <summary>How many of the things he carries now are things this task needs.</summary>
+    private int InHands()
+    {
+        int inHands = 0;
+        foreach (ItemNeed need in needs)
+        {
+            inHands += carrier.CountOf(need.kind);
+        }
+        return inHands;
     }
 
     /// <summary>How many of the needed things are home. More than needed of one kind doesn't make up for another kind.</summary>

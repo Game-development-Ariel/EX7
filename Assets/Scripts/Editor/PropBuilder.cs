@@ -24,15 +24,36 @@ public static class PropBuilder
 
     // ---- the cell
     private static readonly Vector3 MattressSize = new Vector3(0.85f, 0.12f, 1.85f);
+    // The pillow lies at the head of the mattress, turned a little.
     private static readonly Vector3 PillowSize = new Vector3(0.5f, 0.1f, 0.3f);
+    private const float PillowForward = 0.7f;
+    private const float PillowTurn = 8f;
+    // The blanket lies over the foot of the mattress, thrown a little crooked.
     private static readonly Vector3 BlanketSize = new Vector3(0.8f, 0.05f, 0.9f);
     private static readonly Color BlanketColor = new Color(0.25f, 0.24f, 0.26f);
+    private const float BlanketSideways = 0.03f;
+    private const float BlanketForward = -0.4f;
+    private const float BlanketTurn = -6f;
+    private const float BlanketTilt = 2f;
+    // The bucket stands this far from the middle of its tile, in the corner.
     private static readonly Vector3 BucketSize = new Vector3(0.3f, 0.16f, 0.3f);
+    private const float BucketSideways = -0.35f;
+    private const float BucketForward = -0.3f;
+    // The journal, a loose page next to it, and a weak light above them.
     private static readonly Vector3 JournalSize = new Vector3(0.2f, 0.03f, 0.28f);
     private static readonly Color JournalCover = new Color(0.3f, 0.16f, 0.1f);
+    private const float JournalTurn = 25f;
     private static readonly Color PaperColor = new Color(0.85f, 0.8f, 0.65f);
+    private static readonly Vector3 PagePlace = new Vector3(0.22f, 0.005f, 0.08f);
+    private static readonly Vector3 PageSize = new Vector3(0.15f, 0.004f, 0.21f);
+    private const float PageTurn = -15f;
+    private const float JournalGlowRange = 2.2f;
+    private const float JournalGlowIntensity = 0.45f;
+    private const float JournalGlowHeight = 0.4f;
+    // The marks on the wall, a little to the side of the tile's middle.
     private static readonly Vector2 TallySize = new Vector2(1.1f, 0.9f);
     private const float TallyHeight = 1.25f;
+    private const float TallySideways = 0.3f;
     // A decal floats this far in front of its wall, so the two don't flicker through each other.
     private const float DecalGap = 0.01f;
 
@@ -40,18 +61,26 @@ public static class PropBuilder
     private const float DoorThickness = 0.07f;
     private static readonly Vector3 HandleSize = new Vector3(0.12f, 0.04f, 0.2f);
     private const float HandleHeight = 1.05f;
+    private const float HandleFromEdge = 0.2f; // How far the handle is from the edge of the door that opens.
     private static readonly Vector3 HatchSize = new Vector3(0.09f, 0.22f, 0.4f);
     private const float HatchHeight = 1.55f;
+    private const float QuarterTurn = 90f; // In degrees.
 
     // ---- the water
     private static readonly Vector3 CrateSize = new Vector3(0.7f, 0.6f, 0.7f);
+    private const float CrateTurn = 12f;
+    // The small crate stands next to the big one, turned the other way.
     private static readonly Vector3 SmallCrateSize = new Vector3(0.45f, 0.4f, 0.5f);
+    private const float SmallCrateSideways = 0.1f;
+    private const float SmallCrateForward = 0.55f;
+    private const float SmallCrateTurn = -20f;
     private static readonly Vector3 BottleSize = new Vector3(0.09f, 0.13f, 0.09f);
     private static readonly Vector3 BottleCapSize = new Vector3(0.04f, 0.015f, 0.04f);
     private static readonly Color WaterColor = new Color(0.55f, 0.95f, 1.5f); // Blue above 1, so it glows a little.
     private static readonly Color WaterGlow = new Color(0.55f, 0.8f, 1f);
     private const float WaterGlowRange = 3.5f;
     private const float WaterGlowIntensity = 0.9f;
+    private const float WaterGlowHeight = 0.35f; // Above the foot of the bottle.
 
     // ---- pipes and cables
     private const float PipeThickness = 0.09f;
@@ -60,13 +89,25 @@ public static class PropBuilder
     private const float CableHeight = 1.6f;
     private static readonly Color CableColor = new Color(0.05f, 0.05f, 0.05f);
 
+    // ---- the puddle
     private static readonly Color PuddleColor = new Color(0.03f, 0.035f, 0.04f);
+    private const float PuddleSmoothness = 0.95f;
     private const float PuddleSize = 1.1f;
     private const float PuddleThickness = 0.003f;
+    private const float PuddleNarrowing = 0.7f; // The puddle is this much narrower one way, so it is not a perfect circle.
+    private const float PuddleSideways = 0.1f;
+    private const float PuddleForward = -0.2f;
+    private const float PuddleTurn = 30f;
 
-    public static Material Metal => GameAssets.Surface("Metal", "Metal", Color.white, 0.45f, 0.6f);
-    public static Material Wood => GameAssets.Surface("Wood", "Wood", Color.white, 0.2f);
-    public static Material Cloth => GameAssets.Surface("Cloth", "Cloth", Color.white, 0.05f);
+    // ---- how shiny the materials are (0 is chalk, 1 is a mirror), and how much of the metal is bare metal
+    private const float MetalSmoothness = 0.45f;
+    private const float MetalMetallic = 0.6f;
+    private const float WoodSmoothness = 0.2f;
+    private const float ClothSmoothness = 0.05f;
+
+    public static Material Metal => GameAssets.Surface("Metal", "Metal", Color.white, MetalSmoothness, MetalMetallic);
+    public static Material Wood => GameAssets.Surface("Wood", "Wood", Color.white, WoodSmoothness);
+    public static Material Cloth => GameAssets.Surface("Cloth", "Cloth", Color.white, ClothSmoothness);
     public static Material CableBlack => GameAssets.Plain("Cable", CableColor);
 
     /// <summary>A child with a primitive shape and no collider. The position is relative to the parent.</summary>
@@ -134,27 +175,27 @@ public static class PropBuilder
     public static void MattressShapes(Transform mattress)
     {
         Shape(mattress, "Mattress", PrimitiveType.Cube, Vector3.up * (MattressSize.y / 2f), MattressSize, Cloth);
-        Shape(mattress, "Pillow", PrimitiveType.Cube, new Vector3(0f, MattressSize.y + PillowSize.y / 2f, 0.7f), PillowSize, Cloth)
-            .transform.localRotation = Quaternion.Euler(0f, 8f, 0f);
-        Shape(mattress, "Blanket", PrimitiveType.Cube, new Vector3(0.03f, MattressSize.y + BlanketSize.y / 2f, -0.4f), BlanketSize,
-            GameAssets.Plain("Blanket", BlanketColor)).transform.localRotation = Quaternion.Euler(0f, -6f, 2f);
+        Shape(mattress, "Pillow", PrimitiveType.Cube, new Vector3(0f, MattressSize.y + PillowSize.y / 2f, PillowForward), PillowSize, Cloth)
+            .transform.localRotation = Quaternion.Euler(0f, PillowTurn, 0f);
+        Shape(mattress, "Blanket", PrimitiveType.Cube, new Vector3(BlanketSideways, MattressSize.y + BlanketSize.y / 2f, BlanketForward), BlanketSize,
+            GameAssets.Plain("Blanket", BlanketColor)).transform.localRotation = Quaternion.Euler(0f, BlanketTurn, BlanketTilt);
     }
 
     public static void Bucket(Transform parent, Vector3 floorPlace)
     {
         GameObject bucket = Shape(parent, "Bucket", PrimitiveType.Cylinder, Vector3.zero, BucketSize, Metal);
         // The tile's corner, against the walls, and not its middle.
-        bucket.transform.position = floorPlace + new Vector3(-0.35f, BucketSize.y, -0.3f);
+        bucket.transform.position = floorPlace + new Vector3(BucketSideways, BucketSize.y, BucketForward);
     }
 
     public static void JournalShapes(Transform journal)
     {
         Shape(journal, "Cover", PrimitiveType.Cube, Vector3.up * (JournalSize.y / 2f), JournalSize, GameAssets.Plain("JournalCover", JournalCover))
-            .transform.localRotation = Quaternion.Euler(0f, 25f, 0f);
+            .transform.localRotation = Quaternion.Euler(0f, JournalTurn, 0f);
         // A loose page next to it catches the light and the eye.
-        Shape(journal, "Page", PrimitiveType.Cube, new Vector3(0.22f, 0.005f, 0.08f), new Vector3(0.15f, 0.004f, 0.21f), GameAssets.Plain("Paper", PaperColor))
-            .transform.localRotation = Quaternion.Euler(0f, -15f, 0f);
-        Glow(journal, PaperColor, 2.2f, 0.45f).transform.localPosition = Vector3.up * 0.4f;
+        Shape(journal, "Page", PrimitiveType.Cube, PagePlace, PageSize, GameAssets.Plain("Paper", PaperColor))
+            .transform.localRotation = Quaternion.Euler(0f, PageTurn, 0f);
+        Glow(journal, PaperColor, JournalGlowRange, JournalGlowIntensity).transform.localPosition = Vector3.up * JournalGlowHeight;
     }
 
     /// <summary>The marks scratched on the wall north of a tile: a see-through picture just in front of the concrete.</summary>
@@ -163,7 +204,7 @@ public static class PropBuilder
         // A quad primitive is seen from its -Z side, and the hero looks north (+Z) at this wall, so it needs no turning.
         GameObject marks = Shape(parent, "Tally Marks", PrimitiveType.Quad, Vector3.zero, new Vector3(TallySize.x, TallySize.y, 1f),
             GameAssets.Decal("TallyMarks", "TallyMarks"));
-        marks.transform.position = floorPlace + new Vector3(0.3f, TallyHeight, layout.tileSize / 2f - DecalGap);
+        marks.transform.position = floorPlace + new Vector3(TallySideways, TallyHeight, layout.tileSize / 2f - DecalGap);
     }
 
     /// <summary>
@@ -191,7 +232,7 @@ public static class PropBuilder
 
         var hinge = new GameObject(name);
         // The panel is built along the hinge's own Z. For a north-south passage the hinge is turned a quarter circle.
-        hinge.transform.rotation = Quaternion.Euler(0f, passEastWest ? 0f : 90f, 0f);
+        hinge.transform.rotation = Quaternion.Euler(0f, passEastWest ? 0f : QuarterTurn, 0f);
         hinge.transform.position = layout.TileCenter(place.x, place.y) + hinge.transform.forward * half;
 
         GameObject panel = Shape(hinge.transform, "Panel", PrimitiveType.Cube, new Vector3(0f, height / 2f, -half),
@@ -204,7 +245,7 @@ public static class PropBuilder
         foreach (float face in new[] { 1f, -1f })
         {
             float outward = face * (DoorThickness / 2f + HandleSize.y / 2f);
-            Shape(hinge.transform, "Handle", PrimitiveType.Cube, new Vector3(outward, HandleHeight, -layout.tileSize + 0.2f),
+            Shape(hinge.transform, "Handle", PrimitiveType.Cube, new Vector3(outward, HandleHeight, -layout.tileSize + HandleFromEdge),
                 new Vector3(HandleSize.y, HandleSize.x, HandleSize.z), GameAssets.Plain("Cable", CableColor));
         }
         Shape(hinge.transform, "Hatch", PrimitiveType.Cube, new Vector3(0f, HatchHeight, -half), HatchSize, GameAssets.Plain("Cable", CableColor));
@@ -218,16 +259,16 @@ public static class PropBuilder
         water.transform.position = floorPlace;
 
         GameObject crate = Shape(water.transform, "Crate", PrimitiveType.Cube, Vector3.up * (CrateSize.y / 2f), CrateSize, Wood);
-        crate.transform.localRotation = Quaternion.Euler(0f, 12f, 0f);
+        crate.transform.localRotation = Quaternion.Euler(0f, CrateTurn, 0f);
         crate.AddComponent<BoxCollider>();
-        GameObject small = Shape(water.transform, "Small Crate", PrimitiveType.Cube, new Vector3(0.1f, SmallCrateSize.y / 2f, 0.55f), SmallCrateSize, Wood);
-        small.transform.localRotation = Quaternion.Euler(0f, -20f, 0f);
+        GameObject small = Shape(water.transform, "Small Crate", PrimitiveType.Cube, new Vector3(SmallCrateSideways, SmallCrateSize.y / 2f, SmallCrateForward), SmallCrateSize, Wood);
+        small.transform.localRotation = Quaternion.Euler(0f, SmallCrateTurn, 0f);
         small.AddComponent<BoxCollider>();
 
         visibleBottle = SetupTools.Child(water.transform, "Visible Bottle");
         visibleBottle.transform.localPosition = Vector3.up * CrateSize.y;
         BottleShapes(visibleBottle.transform);
-        Glow(visibleBottle.transform, WaterGlow, WaterGlowRange, WaterGlowIntensity).transform.localPosition = Vector3.up * 0.35f;
+        Glow(visibleBottle.transform, WaterGlow, WaterGlowRange, WaterGlowIntensity).transform.localPosition = Vector3.up * WaterGlowHeight;
         return water;
     }
 
@@ -243,11 +284,11 @@ public static class PropBuilder
     {
         // Almost black and very smooth, so it mirrors the lights like still water.
         Material water = GameAssets.Plain("Puddle", PuddleColor);
-        water.SetFloat("_Smoothness", 0.95f);
+        water.SetFloat(GameAssets.SmoothnessProperty, PuddleSmoothness);
         // A cylinder squashed until it is a thin round plate.
-        GameObject puddle = Shape(parent, "Puddle", PrimitiveType.Cylinder, Vector3.zero, new Vector3(PuddleSize, PuddleThickness, PuddleSize * 0.7f), water);
-        puddle.transform.position = floorPlace + new Vector3(0.1f, PuddleThickness, -0.2f);
-        puddle.transform.rotation = Quaternion.Euler(0f, 30f, 0f);
+        GameObject puddle = Shape(parent, "Puddle", PrimitiveType.Cylinder, Vector3.zero, new Vector3(PuddleSize, PuddleThickness, PuddleSize * PuddleNarrowing), water);
+        puddle.transform.position = floorPlace + new Vector3(PuddleSideways, PuddleThickness, PuddleForward);
+        puddle.transform.rotation = Quaternion.Euler(0f, PuddleTurn, 0f);
     }
 
     /// <summary>

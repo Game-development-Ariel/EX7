@@ -12,9 +12,6 @@ using UnityEngine.UI;
 /// </summary>
 public class PauseMenu : MonoBehaviour
 {
-    // The main menu is in the first scene of the build: the tutorial's scene. The levels go back to it.
-    private const int MainMenuScene = 0;
-
     [SerializeField] private GameSettings settings;
 
     [Tooltip("The window itself. It is hidden while the game runs")]
@@ -43,9 +40,9 @@ public class PauseMenu : MonoBehaviour
     {
         if (pauseAction.bindings.Count == 0)
         {
-            pauseAction.AddBinding("<Keyboard>/escape");
-            pauseAction.AddBinding("<Keyboard>/p");
-            pauseAction.AddBinding("<Gamepad>/select");
+            pauseAction.AddBinding(DefaultKeys.Escape);
+            pauseAction.AddBinding(DefaultKeys.Pause);
+            pauseAction.AddBinding(DefaultKeys.PadPause);
         }
         window.SetActive(false);
     }
@@ -125,14 +122,14 @@ public class PauseMenu : MonoBehaviour
 
     private void RestartStage()
     {
-        SessionStart.GoStraightToStage = true;
+        RestartNote.Leave();
         Load(SceneManager.GetActiveScene().buildIndex);
     }
 
     private void LeaveToMainMenu()
     {
-        SessionStart.GoStraightToStage = false;
-        Load(MainMenuScene);
+        RestartNote.Clear();
+        Load(SceneNumbers.MainMenu);
     }
 
     private void Load(int sceneIndex)

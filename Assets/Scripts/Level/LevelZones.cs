@@ -29,6 +29,9 @@ public enum PropPlace
 /// </summary>
 public static class LevelZones
 {
+    // The middle of a part, as a part of it. PickEvenly takes the tile in the middle of every equal part.
+    private const float MiddleOfPart = 0.5f;
+
     /// <summary>The area of every tile one can stand on, and of the tunnel tiles that are not dug yet.</summary>
     public static Dictionary<Vector2Int, Zone> Map(LevelLayout layout)
     {
@@ -168,7 +171,7 @@ public static class LevelZones
         for (int i = 0; i < count; i++)
         {
             // The middle of part i, when the candidates are cut into "count" equal parts.
-            int index = (int)((i + 0.5f) * candidates.Count / count);
+            int index = (int)((i + MiddleOfPart) * candidates.Count / count);
             picked.Add(candidates[index]);
         }
         return picked;

@@ -21,6 +21,9 @@ public class RouteStop
 [Serializable]
 public class GuardRoute
 {
+    // A route with fewer stops than this has nowhere to walk to.
+    private const int FewestStops = 2;
+
     [Tooltip("The stops, in order. After the last he walks back to the first")]
     public List<RouteStop> stops = new List<RouteStop>();
 
@@ -34,7 +37,7 @@ public class GuardRoute
     public List<string> Problems(LevelLayout layout)
     {
         var problems = new List<string>();
-        if (stops.Count < 2)
+        if (stops.Count < FewestStops)
         {
             problems.Add("A route needs two stops at least.");
             return problems;

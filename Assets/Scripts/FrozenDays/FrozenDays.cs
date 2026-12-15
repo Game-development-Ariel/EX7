@@ -12,6 +12,9 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class FrozenDays : MonoBehaviour
 {
+    // Written between the reason and its number.
+    private const string GapBeforeNumber = "  ";
+
     [SerializeField] private FrozenDaysPlan plan;
     [SerializeField] private Hope hope;
     [SerializeField] private OpeningFilm film;
@@ -81,14 +84,14 @@ public class FrozenDays : MonoBehaviour
     {
         if (actionKey.bindings.Count == 0)
         {
-            actionKey.AddBinding("<Keyboard>/e");
-            actionKey.AddBinding("<Gamepad>/buttonWest");
+            actionKey.AddBinding(DefaultKeys.Action);
+            actionKey.AddBinding(DefaultKeys.PadAction);
         }
         if (walkKeys.bindings.Count == 0)
         {
-            foreach (string key in new[] { "w", "a", "s", "d", "upArrow", "downArrow", "leftArrow", "rightArrow" })
+            foreach (string key in DefaultKeys.Walking)
             {
-                walkKeys.AddBinding("<Keyboard>/" + key);
+                walkKeys.AddBinding(key);
             }
         }
     }
@@ -177,7 +180,7 @@ public class FrozenDays : MonoBehaviour
     /// <summary>"laughter behind the door" and -5 become "laughter behind the door  -5". A rise gets a plus sign.</summary>
     private static string WithNumber(string reason, int change)
     {
-        return reason + "  " + (change > 0 ? "+" : "") + change;
+        return reason + GapBeforeNumber + Hope.WithSign(change);
     }
 
     private void ChangeHope(int change)

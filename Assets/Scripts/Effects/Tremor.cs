@@ -7,6 +7,10 @@ using UnityEngine;
 /// </summary>
 public class Tremor : MonoBehaviour
 {
+    // Two unrelated lines of noise, one for looking up and down and one for tilting.
+    private const float PitchSeed = 0f;
+    private const float RollSeed = 1f;
+
     [SerializeField] private GameEvent shakeWhenRaised;
 
     [Tooltip("The strongest turn of the head, in degrees")]
@@ -56,8 +60,8 @@ public class Tremor : MonoBehaviour
         secondsLeft -= Time.deltaTime;
         float weaker = Mathf.Clamp01(secondsLeft / seconds);
         // Two smooth noises, one for looking up and down and one for tilting, so the shake has no pattern.
-        float pitch = Waves.Noise(Time.time * speed, 0f) * strength * weaker;
-        float roll = Waves.Noise(Time.time * speed, 1f) * strength * weaker;
+        float pitch = Waves.Noise(Time.time * speed, PitchSeed) * strength * weaker;
+        float roll = Waves.Noise(Time.time * speed, RollSeed) * strength * weaker;
         rotationBeforeShake = transform.localRotation;
         transform.localRotation *= Quaternion.Euler(pitch, 0f, roll);
         shakenRotation = transform.localRotation;

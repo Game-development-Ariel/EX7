@@ -63,6 +63,12 @@ public static class LevelGameBuilder
     // The cell check: the stops on a route are counted from 1 in the level's asset, and from 0 in the game.
     private const int FirstStopNumber = 1;
 
+    // The thoughts while digging: after how many meters each one comes.
+    // In the last level the root comes one meter before the end.
+    private const int MetersBeforeTheFirstThought = 1;
+    private const int MetersBeforeThePage = 4;
+    private const int MetersLeftAtTheRoot = 1;
+
     /// <summary>
     /// Builds the game of the level. The hero, the mattress and the guards are already built. digLayers is the earth layer of
     /// every tile of the tunnel he digs, and guardWalks are the guards in the order of the map's list.
@@ -98,7 +104,7 @@ public static class LevelGameBuilder
         // The lamp comes before the sandbags, in the list and in the game: without light there is no digging.
         if (level.buildTheLamp)
         {
-            tasks.Add(LampTask(taskParent, stash, pickups));
+            tasks.Add(LampTask(taskParent, stash, carrier, pickups));
         }
         BuildSandbags(level, things, taskParent, digSite, tasks);
         if (digSite != null)
@@ -107,7 +113,7 @@ public static class LevelGameBuilder
         }
         if (level.bringFood)
         {
-            tasks.Add(FoodTask(level, taskParent, stash, pickups));
+            tasks.Add(FoodTask(level, taskParent, stash, carrier, pickups));
         }
         BuildQuietPlaces(level, things, mattressObject.transform, hero.GetComponent<Prayer>());
 
@@ -338,7 +344,7 @@ public static class LevelGameBuilder
     }
 
     /// <summary>Stage 3 of the design, "we need light": two cables and a bulb, brought home. When they are home the lamp is built.</summary>
-    private static LevelTask LampTask(Transform taskParent, Stash stash, List<Pickup> pickups)
+    private static LevelTask LampTask(Transform taskParent, Stash stash, Carrier carrier, List<Pickup> pickups)
     {
         int cables = 0;
         foreach (Pickup pickup in pickups)
@@ -349,18 +355,20 @@ public static class LevelGameBuilder
             "Two cables and a bulb. My hands remember how.\nA light. The first light here that is mine.",
             HopeFromLamp, "my own light", false, PlaceOf(pickups, ItemKind.Cable));
         SetupTools.SetField(task, "stash", stash);
+        SetupTools.SetField(task, "carrier", carrier);
         SetupTools.SetField(task, "raisedWhenDone", GameAssets.LampBuilt);
         SetNeeds(task, (ItemKind.Cable, cables), (ItemKind.Bulb, 1));
         return task;
     }
 
     /// <summary>Food and water from the storeroom. On day 23 no tray comes, so it is a must. Later it only gives hope.</summary>
-    private static LevelTask FoodTask(LevelSettings level, Transform taskParent, Stash stash, List<Pickup> pickups)
+    private static LevelTask FoodTask(LevelSettings level, Transform taskParent, Stash stash, Carrier carrier, List<Pickup> pickups)
     {
         StashTask task = AddTask<StashTask>(taskParent, "Food and water from the storeroom",
             "Bread, and water that is not salty.\nI eat slowly. It has to last.",
             HopeFromFood, "food and water", level.foodIsOptional, PlaceOf(pickups, ItemKind.Food));
         SetupTools.SetField(task, "stash", stash);
+        SetupTools.SetField(task, "carrier", carrier);
         SetNeeds(task, (ItemKind.Food, 1), (ItemKind.Water, 1));
         return task;
     }
@@ -466,10 +474,10 @@ public static class LevelGameBuilder
         SetDigThoughts(thoughts, level.isLastLevel
             ? new[]
             {
-                (4, "A page, pressed into the earth by those before me:\n\"If you are reading this, keep digging from where I stopped.\""),
-                (toDig.Count - 1, "A root. The root of a tree.\nThere is a tree above me."),
+                (MetersBeforeThePage, "A page, pressed into the earth by those before me:\n\"If you are reading this, keep digging from where I stopped.\""),
+                (toDig.Count - MetersLeftAtTheRoot, "A root. The root of a tree.\nThere is a tree above me."),
             }
-            : new[] { (1, "The first meter.\n\"Those who sow in tears will reap with songs of joy.\"") });
+            : new[] { (MetersBeforeTheFirstThought, "The first meter.\n\"Those who sow in tears will reap with songs of joy.\"") });
         built.Thinkers.Add(thoughts);
         return digSite;
     }

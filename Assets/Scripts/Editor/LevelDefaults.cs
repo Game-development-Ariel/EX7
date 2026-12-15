@@ -23,9 +23,9 @@ public static class LevelDefaults
     // The vision: the guard of the electrical room "sits twenty seconds" before he walks.
     private const float SeatedSeconds = 20f;
     // The guard who checks the cell waits in the guards' room this long, so with his walk there and back
-    // his whole round is about a minute and a half. The vision says sixty seconds, but the bots of the playtest
+    // his whole round is about two minutes. The vision says sixty seconds, but the bots of the playtest
     // showed that a careful trip to the dig and back takes about that long, so no time was left to dig.
-    private const float CellCheckWaitSeconds = 55f;
+    private const float CellCheckWaitSeconds = 90f;
     // He looks at the cell door this long before he goes back.
     private const float AtTheDoorSeconds = 3f;
     // The tutorial's guard stands a moment at every corner of the ring.
@@ -34,11 +34,12 @@ public static class LevelDefaults
     private const float NoStop = 0f;
     private const float WalkingSpeed = 1.4f;
 
-    // The cameras of each level. The cone angles are from topic 1.2 of the design (45, 60, 75 degrees).
+    // The cameras of each level. Topic 1.2 of the design has cones of 45, 60 and 75 degrees. The playtest bot could not
+    // cross the junction of the medium level with 45 without being caught, and crossed it in every run with 30.
     // The hardest level's camera turns fastest: the design has a camera that turns every eight seconds.
-    private const float EasyCone = 45f;
-    private const float MediumCone = 45f;
-    private const float HardCone = 60f;
+    private const float EasyCone = 30f;
+    private const float MediumCone = 30f;
+    private const float HardCone = 30f;
     private const float NormalSweep = 90f;
     private const float WideSweep = 120f;
     private const float EasySweepSeconds = 12f;
@@ -235,6 +236,7 @@ public static class LevelDefaults
         level.nextScene = "LevelHard";
         level.bringFood = true;
         level.foodIsOptional = true;
+        level.showsTaskMarker = true;
         level.buildTheLamp = true;
         level.hasBreakingPoint = true;
         level.hopeAtStart = 50;
@@ -250,15 +252,16 @@ public static class LevelDefaults
     }
 
     // Stage 4, "the night": dig the last seven meters and the root, in a few trips. Three guards, and the third checks the cell
-    // about every minute: whoever is not on the mattress then is caught. The lamp has a battery of 65 seconds.
+    // about every two minutes: whoever is not on the mattress then is caught. The lamp has a battery of 65 seconds.
     private static void FillHard(LevelSettings level)
     {
-        level.openingThought = "Tonight. Seven meters, and I am out.\nHe looks into the cell every minute. I must be on the mattress when he does.";
+        level.openingThought = "Tonight. Seven meters, and I am out.\nHe looks into the cell every two minutes. I must be on the mattress when he does.";
         level.endThought = "The earth opens. Cold air.";
         level.nextScene = EndingBuilder.SceneName;
         level.isLastLevel = true;
         level.bringFood = true;
         level.foodIsOptional = true;
+        level.showsTaskMarker = true;
         level.canWriteOnSandbag = true;
         level.hopeAtStart = 50;
         level.hopeCeiling = 60;

@@ -16,7 +16,7 @@ MonoBehaviour:
   sceneName: LevelEasy
   caption: Day 23.
   layout: {fileID: 11400000, guid: d1e0c84576c824a7a97de9bf2701109e, type: 2}
-  cameraConeAngle: 45
+  cameraConeAngle: 30
   cameraSweepAngle: 90
   cameraSweepSeconds: 12
   cameraRange: 9

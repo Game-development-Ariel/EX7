@@ -16,6 +16,9 @@ public class StashTask : LevelTask
     [Tooltip("What must be under the mattress, for example 2 cables and 1 bulb")]
     [SerializeField] private List<ItemNeed> needs = new List<ItemNeed>();
 
+    [Tooltip("The things in the tunnel that this task needs. The marker points at the next one that was not taken yet")]
+    [SerializeField] private Pickup[] things = new Pickup[0];
+
     public override bool IsDone => Brought() >= Needed();
 
     [Tooltip("Written between the two numbers of the progress, like the word in \"1 of 2\"")]
@@ -38,6 +41,22 @@ public class StashTask : LevelTask
                 progress += beforeTheNote + inHands + noteWhileCarrying;
             }
             return progress;
+        }
+    }
+
+    /// <summary>The next thing that still lies in its place. When all were taken, the place of the task itself.</summary>
+    public override Transform Place
+    {
+        get
+        {
+            foreach (Pickup thing in things)
+            {
+                if (thing.IsInItsPlace)
+                {
+                    return thing.transform;
+                }
+            }
+            return base.Place;
         }
     }
 

@@ -30,8 +30,14 @@ public class Lamp : MonoBehaviour
     /// <summary>The part of the battery that is left, from 0 to 1.</summary>
     public float BatteryPart => HasBattery ? secondsLeft / batterySeconds : 1f;
 
+    /// <summary>The seconds of light that are left in the battery.</summary>
+    public float SecondsLeft => secondsLeft;
+
+    /// <summary>True when the battery ran out.</summary>
+    public bool IsEmpty => HasBattery && secondsLeft <= 0f;
+
     /// <summary>True while the lamp really gives light: it is built, it is wanted, and the battery is not empty.</summary>
-    public bool IsLit => isBuilt && wantsLight && (!HasBattery || secondsLeft > 0f);
+    public bool IsLit => isBuilt && wantsLight && !IsEmpty;
 
     private void Awake()
     {

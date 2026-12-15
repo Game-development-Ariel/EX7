@@ -310,7 +310,7 @@ flowchart LR
 
 **הפצצות (בינונית וקשה).** כל דקה וחצי בערך פיצוץ רחוק מרעיד את המנהרה, והחשמל נופל לכמה שניות: המצלמות עיוורות והנורות כבות. זו הזדמנות לעבור, לא חובה.
 
-**בדיקת התא (קשה).** השומר השלישי יוצא מחדר השומרים בערך כל שתי דקות ומסתכל לתוך התא. כמה שניות לפני כן הגיבור שומע כיסא נגרר, ומופיעה אזהרה במחשבות שלו. מי שלא על המזרן כשהשומר מגיע לדלת נתפס, בכל מקום שהוא נמצא. לכן חופרים בגיחות קצרות. למנורה יש סוללה של 65 שניות, והפס שלה מופיע על המסך. המנורה נדלקת לבד בזמן חפירה, והסוללה מתרוקנת רק אז. כשהיא נגמרת חופרים בחושך, וכל מטר לוקח פי שניים.
+**בדיקת התא (קשה).** השומר השלישי יוצא מחדר השומרים בערך כל שתי דקות ומסתכל לתוך התא. כמה שניות לפני כן הגיבור שומע כיסא נגרר, ומופיעה אזהרה במחשבות שלו. מי שלא על המזרן כשהשומר מגיע לדלת נתפס, בכל מקום שהוא נמצא. לכן חופרים בגיחות קצרות. למנורה יש סוללה של 65 שניות, והמצב שלה מופיע על המסך מהרגע שיש מנורה, גם ברמה הבינונית. המנורה נדלקת לבד בזמן חפירה, והסוללה מתרוקנת רק אז. כשהיא נגמרת חופרים בחושך, וכל מטר לוקח פי שניים.
 
 **היום אבוד.** תקווה אפס בפעם השנייה: העיניים נסגרות, והיום מתחיל מחדש. אין "Game Over": לפי מסמך העיצוב הגיבור לא מת, הוא מנסה שוב.
 
@@ -344,7 +344,7 @@ flowchart LR
 | [Bombing](Assets/Scripts/Game/Bombing.cs), [PowerCut](Assets/Scripts/Game/PowerCut.cs), [Tremor](Assets/Scripts/Effects/Tremor.cs) | ההפצצה שמפילה את החשמל, מה שנכבה בזמן הזה (מצלמה, נורה), והרעד של הראש |
 | [BreakingPoint](Assets/Scripts/Game/BreakingPoint.cs) | נקודת השבירה של יום 140 |
 | [CellCheck](Assets/Scripts/Guard/CellCheck.cs) | בדיקת התא ברמה הקשה: אזהרה, ואז מי שלא על המזרן נתפס |
-| [TaskList](Assets/Scripts/UI/TaskList.cs), [TaskMarker](Assets/Scripts/UI/TaskMarker.cs), [InteractionPrompt](Assets/Scripts/UI/InteractionPrompt.cs), [HopeReason](Assets/Scripts/UI/HopeReason.cs), [BatteryBar](Assets/Scripts/UI/BatteryBar.cs), [ListenMarkers](Assets/Scripts/UI/ListenMarkers.cs) | המסך: רשימת המשימות, הסמן למשימה הבאה, הכיתוב "E ..." עם פס ההחזקה, הסיבה לשינוי בתקווה, פס הסוללה, וסימני השומרים בזמן הקשבה |
+| [TaskList](Assets/Scripts/UI/TaskList.cs), [TaskMarker](Assets/Scripts/UI/TaskMarker.cs), [InteractionPrompt](Assets/Scripts/UI/InteractionPrompt.cs), [HopeReason](Assets/Scripts/UI/HopeReason.cs), [BatteryBar](Assets/Scripts/UI/BatteryBar.cs), [ListenMarkers](Assets/Scripts/UI/ListenMarkers.cs) | המסך: רשימת המשימות, הסמן למשימה הבאה, הכיתוב "E ..." עם פס ההחזקה, הסיבה לשינוי בתקווה, מצב המנורה (דולקת, כבויה או ריקה, וכמה שניות נשארו בסוללה), וסימני השומרים בזמן הקשבה |
 | [DiggingSound](Assets/Scripts/Audio/DiggingSound.cs) | צליל הגירוד באדמה, כל עוד חופרים |
 | [EndingFilm](Assets/Scripts/Ending/EndingFilm.cs), [DayCounter](Assets/Scripts/Ending/DayCounter.cs), [StarSky](Assets/Scripts/Ending/StarSky.cs), [EndingHands](Assets/Scripts/Ending/EndingHands.cs), [TallyWall](Assets/Scripts/Ending/TallyWall.cs), [EndingLine](Assets/Scripts/Ending/EndingLine.cs), [Sunrise](Assets/Scripts/Ending/Sunrise.cs) | הסוף: לוח הזמנים של הסצנה, המונה עד 738 (מאיץ ואז מאט), הכוכבים, הידיים, קיר הסימנים, שורות הטקסט והזריחה |
 

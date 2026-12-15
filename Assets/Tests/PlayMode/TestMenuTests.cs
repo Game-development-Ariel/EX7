@@ -22,6 +22,9 @@ public class TestMenuTests
     // Next to a thing means no farther than this, in meters, along the floor.
     private const float NextTo = 2f;
 
+    // The battery before it is filled, as a part of a full one.
+    private const float HalfBattery = 0.5f;
+
     private readonly FastClock clock = new FastClock();
 
     [UnityTearDown]
@@ -76,7 +79,7 @@ public class TestMenuTests
         yield return Open(GameFiles.Hard);
         Lamp lamp = Object.FindAnyObjectByType<Lamp>();
         float full = lamp.SecondsLeft;
-        TestActions.SetBattery(lamp, full / 2f);
+        TestActions.SetBattery(lamp, full * HalfBattery);
         Assert.Less(lamp.SecondsLeft, full);
 
         new TestActions().FillBattery();

@@ -159,7 +159,7 @@ public static class DigPropBuilder
                 var place = new Vector3((column - (FaceColumns - 1) * Proportions.Half) * width, (row + Proportions.Half) * height, 0f);
                 var size = new Vector3(width * FaceOverlap, height * FaceOverlap, layout.tileSize);
                 Transform piece = PropBuilder.Shape(block, "Earth", PrimitiveType.Cube, place, size, earth).transform;
-                float roll = (random.NextDouble() < 0.5 ? 0f : UpsideDown) + Lean(random);
+                float roll = (random.NextDouble() < Proportions.Half ? 0f : UpsideDown) + Lean(random);
                 piece.localRotation = Quaternion.Euler(Lean(random), Lean(random), roll);
                 pieces[row * FaceColumns + column] = piece;
             }

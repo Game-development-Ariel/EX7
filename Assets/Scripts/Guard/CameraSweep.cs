@@ -8,6 +8,9 @@ using UnityEngine;
 /// </summary>
 public class CameraSweep : MonoBehaviour
 {
+    // The camera turns half of the sweep to each side of its middle.
+    private const float HalfOfTheSweep = 0.5f;
+
     [Tooltip("How far it turns from one side to the other, in degrees")]
     [SerializeField] private float sweepAngle = 90f;
 
@@ -44,7 +47,7 @@ public class CameraSweep : MonoBehaviour
     public static float Yaw(float middleYaw, float sweepAngle, float sweepSeconds, float time)
     {
         float wave = Mathf.Sin(Waves.FullTurn * time / sweepSeconds);
-        return middleYaw + sweepAngle / 2f * wave;
+        return middleYaw + sweepAngle * HalfOfTheSweep * wave;
     }
 
     /// <summary>

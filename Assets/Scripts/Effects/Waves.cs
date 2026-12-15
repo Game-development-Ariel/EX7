@@ -21,6 +21,9 @@ public static class Waves
     // The middle of the range 0..1. Moving a -1..1 wave up by 1 and halving it gives 0..1, and the opposite turns 0..1 into -1..1.
     private const float Half = 0.5f;
 
+    // The remainder of dividing a place in a list by this tells even places from odd ones.
+    private const int EvenAndOdd = 2;
+
     /// <summary>A smooth wave from -1 to 1 that goes up and down once every cycle.</summary>
     public static float Sine(float cycles)
     {
@@ -51,7 +54,7 @@ public static class Waves
     /// <summary>1 for the items in even places and -1 for the odd ones, so neighbors move in opposite directions.</summary>
     public static float Alternate(int index)
     {
-        return index % 2 == 0 ? 1f : -1f;
+        return index % EvenAndOdd == 0 ? 1f : -1f;
     }
 
     /// <summary>Smooth noise from -1 to 1 that changes with time and never jumps. Each seed gives another, unrelated line of noise.</summary>

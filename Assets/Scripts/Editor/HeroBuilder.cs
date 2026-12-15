@@ -25,7 +25,7 @@ public static class HeroBuilder
         controller.height = HeroHeight;
         controller.radius = HeroRadius;
         // The object's position is at his feet, so the middle of the capsule is half his height up.
-        controller.center = new Vector3(0f, HeroHeight / 2f, 0f);
+        controller.center = new Vector3(0f, HeroHeight * Proportions.Half, 0f);
         // The default (0.001) ignores any move shorter than a millimeter. On a very fast computer one frame's step
         // is shorter than that, and the hero would not move at all.
         controller.minMoveDistance = 0f;

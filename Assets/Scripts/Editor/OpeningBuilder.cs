@@ -129,7 +129,7 @@ public static class OpeningBuilder
         BuildSky(hud, film, picture);
         BuildBeams(hud, film, picture);
         BuildTrails(hud, film, picture);
-        AddImage(picture, "Ground", null, GroundColor, new Vector2(0f, Horizon - Huge.y / 2f), Huge);
+        AddImage(picture, "Ground", null, GroundColor, new Vector2(0f, Horizon - Huge.y * Proportions.Half), Huge);
         BuildCrowdAndSmoke(hud, film, picture);
         BuildBracelet(hud, film, picture);
 
@@ -159,7 +159,7 @@ public static class OpeningBuilder
     {
         Image top = AddImage(picture, "Sky", null, Color.black, Vector2.zero, Huge);
         // The horizon glow is solid at its bottom edge, which sits on the horizon, so its middle is half of its height above it.
-        Image bottom = AddImage(picture, "Horizon Glow", Art("Horizon"), Color.black, new Vector2(0f, Horizon + HorizonGlowHeight / 2f), new Vector2(Huge.x, HorizonGlowHeight));
+        Image bottom = AddImage(picture, "Horizon Glow", Art("Horizon"), Color.black, new Vector2(0f, Horizon + HorizonGlowHeight * Proportions.Half), new Vector2(Huge.x, HorizonGlowHeight));
         RectTransform sun = SetupTools.Child(picture, "Sun").AddComponent<RectTransform>();
         Place(sun, SunPlace, Vector2.zero);
         Image glow = AddImage(sun, "Glow", GameAssets.GlowSprite, SunColor, Vector2.zero, Vector2.one * SunGlowWidth);
@@ -179,7 +179,7 @@ public static class OpeningBuilder
         for (int i = 0; i < BeamCount; i++)
         {
             // Spread evenly from left to right, each leaning a little toward the middle.
-            float across = (i + 0.5f) / BeamCount - 0.5f;
+            float across = (i + Proportions.Half) / BeamCount - Proportions.Half;
             Color color = PartyColors[i % PartyColors.Length];
             color.a = 0f;
             Image beam = AddImage(picture, "Beam " + i, Art("Beam"), color, new Vector2(across * BeamLineWidth, BeamTop), BeamSize);
@@ -220,10 +220,10 @@ public static class OpeningBuilder
             for (int i = 0; i < count; i++)
             {
                 // Evenly spread, then pushed a little to the side and up or down, so the row is not a ruler.
-                float x = ((i + 0.5f) / count - 0.5f) * width + ((float)random.NextDouble() - 0.5f) * width / count * DancerSideShift;
-                float y = feet + ((float)random.NextDouble() - 0.5f) * height * DancerHeightShift;
+                float x = ((i + Proportions.Half) / count - Proportions.Half) * width + ((float)random.NextDouble() - Proportions.Half) * width / count * DancerSideShift;
+                float y = feet + ((float)random.NextDouble() - Proportions.Half) * height * DancerHeightShift;
                 float size = height * (SmallestDancer + DancerSizeSpread * (float)random.NextDouble());
-                Image dancer = AddImage(picture, "Dancer", Art("Dancer" + random.Next(DancerPictures)), color, new Vector2(x, y), new Vector2(size / 2f, size));
+                Image dancer = AddImage(picture, "Dancer", Art("Dancer" + random.Next(DancerPictures)), color, new Vector2(x, y), new Vector2(size * Proportions.Half, size));
                 // The figure stands on its feet: it jumps and leans from the middle of its bottom edge.
                 dancer.rectTransform.pivot = BottomMiddle;
                 dancers.Add(dancer.rectTransform);
@@ -234,7 +234,7 @@ public static class OpeningBuilder
             {
                 for (int i = 0; i < CloudsBetweenRows; i++)
                 {
-                    float x = ((float)random.NextDouble() - 0.5f) * SmokeWidth;
+                    float x = ((float)random.NextDouble() - Proportions.Half) * SmokeWidth;
                     float size = SmallestCloud + CloudSizeSpread * (float)random.NextDouble();
                     clouds.Add(AddImage(picture, "Smoke", GameAssets.GlowSprite, CloudColor, new Vector2(x, feet + SmokeAboveFeet), Vector2.one * size));
                 }

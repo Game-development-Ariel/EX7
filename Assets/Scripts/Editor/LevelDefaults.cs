@@ -119,6 +119,66 @@ public static class LevelDefaults
         "##################################",
     };
 
+    // ---- the numbers of day 23
+    // The hope he wakes up with.
+    private const int EasyHopeAtStart = 50;
+    // The most hope he can have in the level.
+    private const int EasyHopeCeiling = 90;
+    // The hope that time itself takes, every minute.
+    private const float EasyHopeLostPerMinute = 3f;
+    // The hope a catch takes.
+    private const int EasyHopeLostWhenCaught = 5;
+    // Seconds the key is held for a prayer.
+    private const float EasyPrayerSeconds = 4f;
+    // Seconds he waits between prayers.
+    private const float EasySecondsBetweenPrayers = 60f;
+
+    // ---- the numbers of day 140
+    // The hope he wakes up with.
+    private const int MediumHopeAtStart = 50;
+    // The most hope he can have in the level.
+    private const int MediumHopeCeiling = 75;
+    // The hope that time itself takes, every minute.
+    private const float MediumHopeLostPerMinute = 3f;
+    // The hope a catch takes.
+    private const int MediumHopeLostWhenCaught = 8;
+    // Seconds the key is held for a prayer.
+    private const float MediumPrayerSeconds = 5f;
+    // Seconds he waits between prayers.
+    private const float MediumSecondsBetweenPrayers = 90f;
+    // Seconds to dig a meter with light and good hope.
+    private const float MediumDigSecondsPerMeter = 6f;
+    // Seconds from one bombing to the next.
+    private const float MediumSecondsBetweenBombings = 90f;
+    // Seconds the power stays out after a bombing.
+    private const float MediumSecondsWithoutPower = 5f;
+
+    // ---- the numbers of the last night
+    // The hope he wakes up with.
+    private const int HardHopeAtStart = 50;
+    // The most hope he can have in the level.
+    private const int HardHopeCeiling = 60;
+    // The hope that time itself takes, every minute.
+    private const float HardHopeLostPerMinute = 3f;
+    // The hope a catch takes.
+    private const int HardHopeLostWhenCaught = 15;
+    // Seconds the key is held for a prayer.
+    private const float HardPrayerSeconds = 6f;
+    // Seconds he waits between prayers.
+    private const float HardSecondsBetweenPrayers = 120f;
+    // Seconds to dig a meter with light and good hope.
+    private const float HardDigSecondsPerMeter = 6f;
+    // Seconds the battery of the lamp lasts.
+    private const float HardLampBatterySeconds = 65f;
+    // Seconds from one bombing to the next.
+    private const float HardSecondsBetweenBombings = 70f;
+    // Seconds the power stays out after a bombing.
+    private const float HardSecondsWithoutPower = 6f;
+    // Which guard of the list checks the cell, counted from 1.
+    private const int HardGuardWhoChecksTheCell = 3;
+    // Which stop of his route is the cell door, counted from 1.
+    private const int HardCellDoorStop = 3;
+
     // The tiles the guards walk between, as (column, row) on the maps above. Row 0 is the top row, which is the north.
 
     // The tutorial map: the four corners of the ring corridor.
@@ -165,6 +225,9 @@ public static class LevelDefaults
     private static readonly Color DarkEarthColor = new Color(0.25f, 0.19f, 0.15f);
 
     // The soft light over a quiet place.
+    private const float QuietLightIntensity = 0.6f;
+    // How far it reaches, in meters.
+    private const float QuietLightRange = 2.2f;
     private static readonly Color QuietLightColor = new Color(1f, 0.8f, 0.55f);
 
     // How many of each thing stand in an area. Most things are there once.
@@ -218,12 +281,12 @@ public static class LevelDefaults
         level.showsTaskMarker = true;
         level.findTheMarks = true;
         level.bringFood = true;
-        level.hopeAtStart = 50;
-        level.hopeCeiling = 90;
-        level.hopeLostPerMinute = 3f;
-        level.hopeLostWhenCaught = 5;
-        level.prayerSeconds = 4f;
-        level.secondsBetweenPrayers = 60f;
+        level.hopeAtStart = EasyHopeAtStart;
+        level.hopeCeiling = EasyHopeCeiling;
+        level.hopeLostPerMinute = EasyHopeLostPerMinute;
+        level.hopeLostWhenCaught = EasyHopeLostWhenCaught;
+        level.prayerSeconds = EasyPrayerSeconds;
+        level.secondsBetweenPrayers = EasySecondsBetweenPrayers;
         level.verses = new[] { WaitForTheLord, KeeperOfIsrael };
     }
 
@@ -239,16 +302,16 @@ public static class LevelDefaults
         level.showsTaskMarker = true;
         level.buildTheLamp = true;
         level.hasBreakingPoint = true;
-        level.hopeAtStart = 50;
-        level.hopeCeiling = 75;
-        level.hopeLostPerMinute = 3f;
-        level.hopeLostWhenCaught = 8;
-        level.prayerSeconds = 5f;
-        level.secondsBetweenPrayers = 90f;
+        level.hopeAtStart = MediumHopeAtStart;
+        level.hopeCeiling = MediumHopeCeiling;
+        level.hopeLostPerMinute = MediumHopeLostPerMinute;
+        level.hopeLostWhenCaught = MediumHopeLostWhenCaught;
+        level.prayerSeconds = MediumPrayerSeconds;
+        level.secondsBetweenPrayers = MediumSecondsBetweenPrayers;
         level.verses = new[] { LiftMyEyes, WaitForTheLord };
-        level.digSecondsPerMeter = 6f;
-        level.secondsBetweenBombings = 90f;
-        level.secondsWithoutPower = 5f;
+        level.digSecondsPerMeter = MediumDigSecondsPerMeter;
+        level.secondsBetweenBombings = MediumSecondsBetweenBombings;
+        level.secondsWithoutPower = MediumSecondsWithoutPower;
     }
 
     // Stage 4, "the night": dig the last seven meters and the root, in a few trips. Three guards, and the third checks the cell
@@ -263,21 +326,21 @@ public static class LevelDefaults
         level.foodIsOptional = true;
         level.showsTaskMarker = true;
         level.canWriteOnSandbag = true;
-        level.hopeAtStart = 50;
-        level.hopeCeiling = 60;
-        level.hopeLostPerMinute = 3f;
-        level.hopeLostWhenCaught = 15;
-        level.prayerSeconds = 6f;
-        level.secondsBetweenPrayers = 120f;
+        level.hopeAtStart = HardHopeAtStart;
+        level.hopeCeiling = HardHopeCeiling;
+        level.hopeLostPerMinute = HardHopeLostPerMinute;
+        level.hopeLostWhenCaught = HardHopeLostWhenCaught;
+        level.prayerSeconds = HardPrayerSeconds;
+        level.secondsBetweenPrayers = HardSecondsBetweenPrayers;
         level.verses = new[] { HopeForYourFuture, LiftMyEyes };
-        level.digSecondsPerMeter = 6f;
+        level.digSecondsPerMeter = HardDigSecondsPerMeter;
         level.startsWithLamp = true;
-        level.lampBatterySeconds = 65f;
-        level.secondsBetweenBombings = 70f;
-        level.secondsWithoutPower = 6f;
+        level.lampBatterySeconds = HardLampBatterySeconds;
+        level.secondsBetweenBombings = HardSecondsBetweenBombings;
+        level.secondsWithoutPower = HardSecondsWithoutPower;
         // The third guard of the list checks the cell, and the third stop of his route is the cell door.
-        level.guardWhoChecksTheCell = 3;
-        level.cellDoorStop = 3;
+        level.guardWhoChecksTheCell = HardGuardWhoChecksTheCell;
+        level.cellDoorStop = HardCellDoorStop;
     }
 
     // The vision: one guard leaves the guards' room, walks west to the junction, south, east, and south to the storeroom,
@@ -389,8 +452,8 @@ public static class LevelDefaults
         // Topic 8: "sand, then wet brown earth, then dark earth, and at the end the root".
         dressing.earthLayers = new[] { SandColor, WetEarthColor, DarkEarthColor };
         dressing.quietLightColor = QuietLightColor;
-        dressing.quietLightIntensity = 0.6f;
-        dressing.quietLightRange = 2.2f;
+        dressing.quietLightIntensity = QuietLightIntensity;
+        dressing.quietLightRange = QuietLightRange;
         EditorUtility.SetDirty(dressing);
         return dressing;
     }

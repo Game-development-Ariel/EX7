@@ -167,14 +167,14 @@ public static class OpeningArtFactory
     private static float BeamAlpha(float u, float v)
     {
         float width = BeamTopWidth + BeamWidening * (1f - v);
-        float acrossTheBeam = Mathf.Clamp01(1f - Mathf.Abs(u - 0.5f) * 2f / width);
+        float acrossTheBeam = Mathf.Clamp01(1f - FromMiddle(u) / width);
         return acrossTheBeam * acrossTheBeam * Mathf.Pow(v, BeamBrightnessCurve);
     }
 
     /// <summary>A rocket trail: bright at its head (the right end), fading back to nothing, and soft at its sides.</summary>
     private static float TrailAlpha(float u, float v)
     {
-        float acrossTheTrail = Mathf.Clamp01(1f - Mathf.Abs(v - 0.5f) * 2f);
+        float acrossTheTrail = Mathf.Clamp01(1f - FromMiddle(v));
         return u * u * u * acrossTheTrail * acrossTheTrail;
     }
 
@@ -211,7 +211,7 @@ public static class OpeningArtFactory
         {
             for (int x = 0; x < width; x++)
             {
-                pixels[y * width + x] = new Color(1f, 1f, 1f, alphaAt((x + 0.5f) / width, (y + 0.5f) / height));
+                pixels[y * width + x] = new Color(1f, 1f, 1f, alphaAt((x + Proportions.Half) / width, (y + Proportions.Half) / height));
             }
         }
         var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
@@ -228,5 +228,11 @@ public static class OpeningArtFactory
         importer.mipmapEnabled = false;
         importer.wrapMode = TextureWrapMode.Clamp;
         importer.SaveAndReimport();
+    }
+
+    /// <summary>How far a place on the picture is from its middle: 0 in the middle, and 1 at the edge.</summary>
+    private static float FromMiddle(float place)
+    {
+        return Mathf.Abs(place - Proportions.Half) / Proportions.Half;
     }
 }

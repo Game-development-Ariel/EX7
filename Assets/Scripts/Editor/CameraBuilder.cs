@@ -36,24 +36,24 @@ public static class CameraBuilder
         Vector3 toOpen = LevelLayout.WorldDirection(layout.FirstOpenSide(wallTile));
         var camera = new GameObject("Security Camera");
         camera.transform.SetPositionAndRotation(
-            layout.TileCenter(wallTile) + toOpen * (layout.tileSize / 2f + OutFromWall) + Vector3.up * MountHeight,
+            layout.TileCenter(wallTile) + toOpen * (layout.tileSize * Proportions.Half + OutFromWall) + Vector3.up * MountHeight,
             Quaternion.LookRotation(toOpen));
 
-        PropBuilder.Shape(camera.transform, "Bracket", PrimitiveType.Cube, Vector3.back * (OutFromWall / 2f), BracketSize, PropBuilder.Metal);
+        PropBuilder.Shape(camera.transform, "Bracket", PrimitiveType.Cube, Vector3.back * (OutFromWall * Proportions.Half), BracketSize, PropBuilder.Metal);
         // The head tilts down to the floor. The sweep turns the whole camera around the up axis, and the tilt stays.
         Transform head = SetupTools.Child(camera.transform, "Head").transform;
         head.localRotation = Quaternion.Euler(TiltDown, 0f, 0f);
         PropBuilder.Shape(head, "Body", PrimitiveType.Cube, Vector3.zero, BodySize, GameAssets.Plain("CameraBody", BodyColor));
-        PropBuilder.Shape(head, "Lens", PrimitiveType.Sphere, Vector3.forward * (BodySize.z / 2f), Vector3.one * LensSize,
+        PropBuilder.Shape(head, "Lens", PrimitiveType.Sphere, Vector3.forward * (BodySize.z * Proportions.Half), Vector3.one * LensSize,
             GameAssets.Glowing("CameraLens", LensColor));
 
         Light eye = SetupTools.Child(head, "Light").AddComponent<Light>();
-        eye.transform.localPosition = Vector3.forward * (BodySize.z / 2f);
+        eye.transform.localPosition = Vector3.forward * (BodySize.z * Proportions.Half);
         eye.type = LightType.Spot;
         eye.color = LightColor;
         eye.range = level.cameraRange;
         eye.spotAngle = level.cameraConeAngle;
-        eye.innerSpotAngle = level.cameraConeAngle / 2f;
+        eye.innerSpotAngle = level.cameraConeAngle * Proportions.Half;
         eye.intensity = LightIntensity;
         // So the light stops at the walls, as the camera's sight does. Hard shadows cost much less than soft ones in the browser,
         // and the edge of a camera's light can be sharp.

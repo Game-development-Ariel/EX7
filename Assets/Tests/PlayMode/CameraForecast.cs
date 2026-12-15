@@ -8,6 +8,9 @@ using UnityEngine;
 /// </summary>
 public class CameraForecast : IWatcherForecast
 {
+    // The camera stands in the middle of its sweep half way between its two ends.
+    private const float Half = 0.5f;
+
     // A change of direction smaller than this, in degrees, is not a real turn.
     private const float SmallestTurn = 0.0001f;
 
@@ -117,8 +120,8 @@ public class CameraForecast : IWatcherForecast
     {
         if (hasEnd && atTime - endTime > 0f)
         {
-            middle = (yaw + endYaw) / 2f;
-            halfSweep = Mathf.Abs(yaw - endYaw) / 2f;
+            middle = (yaw + endYaw) * Half;
+            halfSweep = Mathf.Abs(yaw - endYaw) * Half;
             secondsBetweenEnds = atTime - endTime;
             timeAtRightEnd = isRightEnd ? atTime : atTime + secondsBetweenEnds;
             isKnown = true;
